@@ -27,6 +27,8 @@ without losing their product boundaries.
   forward SemVer version and whose history can be exported and restored;
 - a VGT dependency-impact graph with shortest impact paths, cycle detection,
   unresolved-artifact reporting and version-linked impact reports;
+- VGT branch materialization and approval-gated forward merges that preserve
+  both parent versions, source-branch provenance and the merge impact report;
 - a neutral `PortableAuditRecord` used by both current audit products.
 - a DS-EOS PP-Grader research prototype that emits the same portable audit
   contract while keeping planetary-protection claims inside a professional

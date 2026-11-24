@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 import pytest
 
 from ics_cre_os.models import SourceRef
 from ics_cre_os.version import SemVer
 from ics_cre_os.vgt import (
+    ApprovalRecord,
     ArtifactDependency,
     ChangeKind,
     DependencyRelation,
@@ -12,6 +15,8 @@ from ics_cre_os.vgt import (
     VersionEntry,
     VersionRegistry,
 )
+
+REVIEWED_AT = datetime(2026, 11, 25, 1, 0, tzinfo=UTC)
 
 
 def entry(
@@ -167,3 +172,89 @@ def test_registry_records_and_round_trips_version_impact_report() -> None:
         registry.record_impact("2.1.0", report)
     with pytest.raises(KeyError, match="no impact report"):
         registry.impact_for("2.0.0")
+
+
+def test_branch_from_copies_only_the_selected_history() -> None:
+    main = VersionRegistry()
+    main.add(entry("2.0.0", "root", ChangeKind.MAJOR))
+    main.add(entry("2.1.0", "main", ChangeKind.MINOR, "2.0.0"))
+    main.add(entry("2.2.0", "later-main", ChangeKind.MINOR, "2.1.0"))
+    branch = main.branch_from("2.1.0")
+    assert [str(item.version) for item in branch.history()] == ["2.0.0", "2.1.0"]
+    branch.add(entry("2.1.1", "branch-fix", ChangeKind.PATCH, "2.1.0"))
+    assert str(main.latest.version) == "2.2.0"
+    assert str(branch.latest.version) == "2.1.1"
+
+
+def test_merge_requires_approval_and_records_impact() -> None:
+    main = VersionRegistry()
+    main.add(entry("2.0.0", "root", ChangeKind.MAJOR))
+    branch = main.branch_from("2.0.0")
+    branch.add(entry("2.0.1", "branch", ChangeKind.PATCH, "2.0.0"))
+    main.add(entry("2.1.0", "main", ChangeKind.MINOR, "2.0.0"))
+
+    graph = VersionDependencyGraph()
+    graph.add_dependency(
+        ArtifactDependency("api", "schema", DependencyRelation.REQUIRES)
+    )
+    impact = graph.analyze(["schema"])
+    approval = ApprovalRecord(
+        "governance-board",
+        "approval:merge-42",
+        REVIEWED_AT,
+    )
+    merged = main.merge(
+        branch.latest,
+        source_branch="fix/rollback-path",
+        snapshot_hash="merged-snapshot",
+        rationale="Merge the reviewed rollback-path fix.",
+        actor="release-engineer",
+        change_kind=ChangeKind.PATCH,
+        approval=approval,
+        impact=impact,
+    )
+    assert str(merged.entry.version) == "2.1.1"
+    assert merged.entry.parents == (
+        SemVer.parse("2.1.0"),
+        SemVer.parse("2.0.1"),
+    )
+    assert merged.entry.merge_sources == (SemVer.parse("2.0.1"),)
+    assert merged.entry.metadata["approval_ref"] == "approval:merge-42"
+    assert main.impact_for(merged.entry.version) == impact
+    assert merged.to_dict()["entry"]["version"] == "2.1.1"
+    assert merged.to_dict()["source_branch"] == "fix/rollback-path"
+
+    restored = VersionRegistry.from_dict(main.to_dict())
+    assert restored.latest == merged.entry
+    assert restored.impact_for("2.1.1") == impact
+
+    with pytest.raises(ValueError, match="already been merged"):
+        main.merge(
+            branch.latest,
+            source_branch="fix/rollback-path",
+            snapshot_hash="duplicate",
+            rationale="duplicate",
+            actor="release-engineer",
+            change_kind=ChangeKind.PATCH,
+            approval=approval,
+            impact=impact,
+        )
+
+    higher_minor = main.branch_from("2.1.1")
+    higher_minor.add(entry("2.2.0", "higher-minor", ChangeKind.MINOR, "2.1.1"))
+    with pytest.raises(ValueError, match="at least minor"):
+        main.merge(
+            higher_minor.latest,
+            source_branch="feature/higher-minor",
+            snapshot_hash="understated",
+            rationale="understated release",
+            actor="release-engineer",
+            change_kind=ChangeKind.PATCH,
+            approval=approval,
+            impact=impact,
+        )
+
+
+def test_merge_rejects_missing_approval_reference() -> None:
+    with pytest.raises(ValueError, match="approval_ref"):
+        ApprovalRecord("governance", "", REVIEWED_AT)

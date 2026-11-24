@@ -253,6 +253,21 @@ class VersionDependencyGraph:
 
 
 @dataclass(frozen=True)
+class ApprovalRecord:
+    approved_by: str
+    approval_ref: str
+    approved_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+
+    def __post_init__(self) -> None:
+        if not self.approved_by.strip():
+            raise ValueError("approved_by is required")
+        if not self.approval_ref.strip():
+            raise ValueError("approval_ref is required")
+        if self.approved_at.tzinfo is None:
+            raise ValueError("approved_at must include a timezone")
+
+
+@dataclass(frozen=True)
 class VersionEntry:
     version: SemVer
     snapshot_hash: str
@@ -263,6 +278,7 @@ class VersionEntry:
     sources: tuple[SourceRef, ...] = ()
     parents: tuple[SemVer, ...] = ()
     rollback_of: SemVer | None = None
+    merge_sources: tuple[SemVer, ...] = ()
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     metadata: dict[str, str] = field(default_factory=dict)
 
@@ -271,6 +287,7 @@ class VersionEntry:
         payload["version"] = str(self.version)
         payload["parents"] = [str(parent) for parent in self.parents]
         payload["rollback_of"] = str(self.rollback_of) if self.rollback_of else None
+        payload["merge_sources"] = [str(source) for source in self.merge_sources]
         return to_jsonable(payload)
 
 
@@ -289,6 +306,22 @@ class RollbackResult:
         )
         payload["superseded_version"] = str(self.superseded_version)
         return to_jsonable(payload)
+
+
+@dataclass(frozen=True)
+class MergeResult:
+    entry: VersionEntry
+    source_branch: str
+    source_entry: VersionEntry
+    impact: ImpactReport
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "entry": self.entry.to_dict(),
+            "source_branch": self.source_branch,
+            "source_entry": self.source_entry.to_dict(),
+            "impact": self.impact.to_dict(),
+        }
 
 
 class VersionRegistry:
@@ -330,6 +363,10 @@ class VersionRegistry:
                 )
             if previous not in entry.parents:
                 raise ValueError("new entry must name the current version as a parent")
+            if entry.merge_sources and not set(entry.merge_sources).issubset(
+                entry.parents
+            ):
+                raise ValueError("merge_sources must also be declared as parents")
         elif entry.parents:
             raise ValueError("first version must not declare parents")
 
@@ -413,6 +450,10 @@ class VersionRegistry:
                         if raw.get("rollback_of")
                         else None
                     ),
+                    merge_sources=tuple(
+                        SemVer.parse(version)
+                        for version in raw.get("merge_sources", ())
+                    ),
                     created_at=datetime.fromisoformat(created_at)
                     if created_at
                     else datetime.now(UTC),
@@ -425,6 +466,93 @@ class VersionRegistry:
                 ImpactReport.from_dict(raw["impact"]),
             )
         return registry
+
+    def branch_from(self, version: SemVer | str) -> VersionRegistry:
+        entry = self.get(version)
+        key = self._key(entry.version)
+        branch = VersionRegistry()
+        for historical in self._entries:
+            branch.add(historical)
+            if self._key(historical.version) in self._impacts:
+                branch.record_impact(
+                    historical.version,
+                    self._impacts[self._key(historical.version)],
+                )
+            if self._key(historical.version) == key:
+                break
+        return branch
+
+    def merge(
+        self,
+        source_entry: VersionEntry,
+        *,
+        source_branch: str,
+        snapshot_hash: str,
+        rationale: str,
+        actor: str,
+        change_kind: ChangeKind,
+        approval: ApprovalRecord,
+        impact: ImpactReport,
+    ) -> MergeResult:
+        if not source_branch.strip():
+            raise ValueError("source_branch is required")
+        if any(
+            self._key(entry.version) == self._key(source_entry.version)
+            for entry in self._entries
+        ):
+            raise ValueError("source version already exists in the target registry")
+        if any(source_entry.version in entry.merge_sources for entry in self._entries):
+            raise ValueError("source version has already been merged")
+        if change_kind not in {ChangeKind.MAJOR, ChangeKind.MINOR, ChangeKind.PATCH}:
+            raise ValueError("merge change_kind must be major, minor or patch")
+        if not impact.changed_artifacts:
+            raise ValueError("merge requires an impact report with changed artifacts")
+
+        current = self.latest
+        if (
+            source_entry.version.major > current.version.major
+            and change_kind != ChangeKind.MAJOR
+        ):
+            raise ValueError("merging a higher major branch requires a major release")
+        if (
+            source_entry.version.major == current.version.major
+            and source_entry.version.minor > current.version.minor
+            and change_kind == ChangeKind.PATCH
+        ):
+            raise ValueError("merging a higher minor branch requires at least minor")
+        if change_kind == ChangeKind.PATCH:
+            next_version = current.version.bump_patch()
+        elif change_kind == ChangeKind.MINOR:
+            next_version = current.version.bump_minor()
+        else:
+            next_version = current.version.bump_major()
+        entry = VersionEntry(
+            version=next_version,
+            snapshot_hash=snapshot_hash,
+            change_kind=change_kind,
+            rationale=rationale,
+            actor=actor,
+            approved_by=approval.approved_by,
+            sources=tuple(dict.fromkeys((*current.sources, *source_entry.sources))),
+            parents=tuple(dict.fromkeys((current.version, source_entry.version))),
+            merge_sources=(source_entry.version,),
+            metadata={
+                "operation": "merge",
+                "source_branch": source_branch,
+                "source_snapshot_hash": source_entry.snapshot_hash,
+                "approval_ref": approval.approval_ref,
+                "approved_at": approval.approved_at.isoformat(),
+                "impact_status": impact.status,
+            },
+        )
+        self.add(entry)
+        self.record_impact(entry.version, impact)
+        return MergeResult(
+            entry=entry,
+            source_branch=source_branch,
+            source_entry=source_entry,
+            impact=impact,
+        )
 
     def rollback(
         self,

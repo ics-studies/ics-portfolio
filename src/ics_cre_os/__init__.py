@@ -76,11 +76,13 @@ from .sstp import (
 )
 from .version import SemVer
 from .vgt import (
+    ApprovalRecord,
     ArtifactDependency,
     ChangeKind,
     DependencyRelation,
     ImpactPath,
     ImpactReport,
+    MergeResult,
     VersionDependencyGraph,
     VersionEntry,
     VersionRegistry,
@@ -91,6 +93,7 @@ __all__ = [
     "INDICATORS",
     "METRIC_DIMENSION_SPECS",
     "NDSS",
+    "ApprovalRecord",
     "ArtifactDependency",
     "AuditChangeReport",
     "CRCSPSolver",
@@ -120,6 +123,7 @@ __all__ = [
     "IndicatorDescriptor",
     "MBCLAssessment",
     "MBCLResult",
+    "MergeResult",
     "MetricComputation",
     "MetricDecisionSummary",
     "MetricEvidenceAssessment",
