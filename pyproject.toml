@@ -60,6 +60,7 @@ esg-commitment-audit-mcp = "esg_commitment_audit.mcp_server:main"
 ai-revisability-audit = "esg_commitment_audit.revisability_cli:main"
 esg-commitment-audit = "esg_commitment_audit.esg_cli:main"
 ics-cre-os = "ics_cre_os.cli:main"
+ics-cre-os-api = "ics_cre_os.api:main"
 ds-eos-pp-grader = "ics_ds_eos.cli:main"
 
 [tool.setuptools]

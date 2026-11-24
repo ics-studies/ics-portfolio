@@ -134,6 +134,21 @@ The output includes excluded actions, machine-readable redline or evidence-gap
 proofs, the ranking scores actually used, and metric details. It remains a
 decision-support report, not an institutional decision.
 
+## Local HTTP API
+
+```powershell
+ics-cre-os-api --host 127.0.0.1 --port 8787
+```
+
+Endpoints:
+
+- `GET /health`;
+- `POST /v1/decisions` using the same action and metric fields as the CLI.
+
+The API is loopback-only. It has no account, billing, tenant isolation, upload
+quota or public deployment controls and must not be exposed as a commercial
+service in this form.
+
 ## Validation
 
 ```powershell
