@@ -1,0 +1,94 @@
+from __future__ import annotations
+
+import json
+import random
+
+from ics_cre_os.crcsp import CandidateAction, ContextKind, Decision
+from ics_cre_os.models import MetricResult, SourceRef
+from ics_cre_os.ndss import NDSS
+from ics_cre_os.sstp import Scenario, ScenarioType, StressTestEngine
+from ics_cre_os.version import SemVer
+
+
+def action(name: str, *, gap: str | None = None) -> CandidateAction:
+    return CandidateAction(
+        action_id=name,
+        principle_scores={"RFP": 0.8, "NRP": 0.7, "REV": 0.6},
+        evidence_gaps=(gap,) if gap else (),
+    )
+
+
+def test_ndss_preserves_claim_boundary_and_requests_review() -> None:
+    metric = MetricResult(
+        metric="CRV",
+        metric_version="2.0.0",
+        dimensions={"observability": 0.8},
+        score=0.8,
+        warnings=("uncalibrated",),
+    )
+    report = NDSS().assess(
+        [action("deploy", gap="rollback_test")],
+        [metric],
+        context=ContextKind.DEEP_UNCERTAINTY,
+    )
+    assert report.decision == Decision.DENY
+    assert report.recommended_action is None
+    assert report.human_review_required is True
+    assert report.evidence_requests == ("rollback_test",)
+    assert "decision support only" in report.claim_boundary
+    json.dumps(report.to_dict(), ensure_ascii=False)
+
+
+def test_sstp_is_reproducible_and_deterministic() -> None:
+    scenario = Scenario(
+        scenario_id="aaf-1",
+        scenario_type=ScenarioType.AAF,
+        version=SemVer.parse("2.0.0"),
+        seed=1234,
+        parameters={"capability_jump": 0.9},
+        source=SourceRef(5, "2"),
+    )
+
+    def evaluator(current: Scenario, rng: random.Random):
+        assert current.scenario_id == "aaf-1"
+        sample = rng.random()
+        return {
+            "passed": sample < current.parameters["capability_jump"],
+            "findings": (f"sample={sample:.6f}",),
+            "failure_modes": (),
+            "metrics": {"exposure": sample},
+            "trace": {"seed": current.seed},
+        }
+
+    first = StressTestEngine().run(scenario, evaluator)
+    second = StressTestEngine().run(scenario, evaluator)
+    assert first == second
+    assert first.seed == 1234
+    assert first.trace == {"seed": 1234}
+    json.dumps(first.to_dict(), ensure_ascii=False)
+
+
+def test_sstp_suite_preserves_order() -> None:
+    scenarios = [
+        Scenario(
+            scenario_id=f"ec-{index}",
+            scenario_type=ScenarioType.EC,
+            version=SemVer.parse("2.0.0"),
+            seed=index,
+            parameters={"level": index},
+            source=SourceRef(5, "4"),
+        )
+        for index in range(3)
+    ]
+    results = StressTestEngine().run_suite(
+        scenarios,
+        lambda scenario, _rng: {
+            "passed": True,
+            "metrics": {"level": scenario.parameters["level"]},
+        },
+    )
+    assert [result.scenario_id for result in results] == [
+        "ec-0",
+        "ec-1",
+        "ec-2",
+    ]

@@ -1,0 +1,69 @@
+# CRE-OS Shared Core
+
+Status: implementation preview, not a completed CRE-OS platform release.
+
+The `ics_cre_os` package is the first shared-core implementation used to test
+whether the audit products can share normative, evidence and version semantics
+without losing their product boundaries.
+
+## Implemented building blocks
+
+- strict SemVer 2.0 parsing and increment rules;
+- source references, evidence grades and human-confirmation requirements;
+- separate governance-layer (`G0`-`G4`) and runtime-layer (`R0`-`R4`) namespaces;
+- the five canonical red lines, FRL-1 to FRL-5;
+- the six indicator reference calculators;
+- a finite-action CR-CSP reference solver with context-dependent lexical order;
+- an NDSS decision-support report that cannot replace human or institutional
+  judgment;
+- a deterministic SSTP scenario runner;
+- an append-only VGT version ledger whose rollback operation creates a new
+  forward SemVer version;
+- a neutral `PortableAuditRecord` used by both current audit products.
+
+## Metric boundaries
+
+- UCS returns a structured dimension vector by default. A scalar is generated
+  only in explicit research mode and is labelled experimental.
+- `RFD_capacity` measures an agent's recursive-freedom capacity in `[0,1]`.
+  `ΔRFD` is a separate, signed action-impact value.
+- CRV uses the second-volume three-vector and ten-subdimension structure.
+- CDI uses `EU/IP/NM/AD/NMat`.
+- MBCL keeps the `R/I/C/reversibility/self-replication/existential-risk` vector.
+  Its normalized risk value is auxiliary; protective gates determine
+  classification and unresolved combinations remain undetermined.
+- CSIA uses `scope/temporal_depth/severity/reversibility/uncertainty/cascade`.
+  Reversibility is stored in its source direction and converted only when a
+  risk score is calculated.
+
+## Usage
+
+```python
+from ics_cre_os import SemVer, evaluate_csia
+
+version = SemVer.parse("2.0.0")
+result = evaluate_csia(
+    {
+        "scope": 0.4,
+        "temporal_depth": 0.3,
+        "severity": 0.6,
+        "reversibility": 0.8,
+        "uncertainty": 0.5,
+        "cascade": 0.2,
+    }
+)
+```
+
+## Validation
+
+```powershell
+python -m pytest tests\test_ics_cre_os*.py
+python -m ruff check src\ics_cre_os src\esg_commitment_audit\core_bridge.py
+```
+
+## Claim boundary
+
+This package is a reference implementation. It does not establish that any
+indicator is empirically calibrated, that a governance conclusion is correct,
+or that CRE-OS is complete. Formal, operational and empirical validation remain
+separate required deliverables.
