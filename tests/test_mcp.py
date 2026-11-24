@@ -54,6 +54,7 @@ def test_mcp_audit_text_tool_returns_structured_report() -> None:
     report = response["result"]["structuredContent"]
     assert report["summary"]["commitment_count"] == 1
     assert report["commitments"][0]["evidence"]["excerpt"]
+    assert report["cre_record"]["product_id"] == "esg-commitment"
 
 
 def test_mcp_revisability_text_tool_returns_evidence_grades() -> None:
@@ -80,6 +81,7 @@ def test_mcp_revisability_text_tool_returns_evidence_grades() -> None:
     assert report["report_type"] == "ai-alignment-revisability"
     assert report["summary"]["check_count"] == 28
     assert report["summary"]["documented_count"] >= 3
+    assert report["cre_record"]["product_id"] == "ai-revisability"
 
 
 def test_mcp_revisability_version_tool_returns_check_movement() -> None:
@@ -103,6 +105,8 @@ def test_mcp_revisability_version_tool_returns_check_movement() -> None:
     report = response["result"]["structuredContent"]
     assert report["report_type"] == "ai-revisability-version-trace"
     assert report["summary"]["regressed_count"] >= 4
+    assert report["cre_records"]["previous"]["product_id"] == "ai-revisability"
+    assert report["cre_change"]["product_id"] == "ai-revisability"
 
 
 def test_plugin_manifest_and_mcp_config_are_consistent() -> None:

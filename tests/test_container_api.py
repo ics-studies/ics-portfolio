@@ -64,6 +64,7 @@ def test_container_routes_ai_revisability_mode() -> None:
     assert payload["report_type"] == "ai-alignment-revisability"
     assert payload["profile"] == "insurance"
     assert payload["summary"]["check_count"] == 30
+    assert payload["cre_record"]["product_id"] == "ai-revisability"
 
 
 def test_container_rejects_unknown_review_profile() -> None:
@@ -95,6 +96,7 @@ def test_container_keeps_esg_mode_as_default() -> None:
     payload = response.json()
     assert "commitments" in payload
     assert "report_type" not in payload
+    assert payload["cre_record"]["product_id"] == "esg-commitment"
 
 
 def test_container_rejects_unknown_mode() -> None:

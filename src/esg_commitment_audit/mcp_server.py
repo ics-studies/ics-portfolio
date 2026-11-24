@@ -17,6 +17,12 @@ from .api import (
     audit_revisability_version_bytes,
     audit_text,
 )
+from .core_bridge import (
+    commitment_to_core,
+    revisability_to_core,
+    with_core_record,
+    with_revisability_version_core,
+)
 from .evidence_pack import audit_evidence_pack_bundle
 from .ingest import SUPPORTED_EXTENSIONS
 from .report import report_to_dict
@@ -305,7 +311,9 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             path.name,
             weight_preset=str(arguments.get("weights", "default")),
         )
-        return _tool_result(report_to_dict(report))
+        return _tool_result(
+            with_core_record(report_to_dict(report), commitment_to_core(report))
+        )
     if name == "audit_text":
         text = str(arguments["text"])
         if not text or len(text) > 2_000_000:
@@ -315,7 +323,9 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             filename=str(arguments.get("filename", "pasted-text.txt")),
             weight_preset=str(arguments.get("weights", "default")),
         )
-        return _tool_result(report_to_dict(report))
+        return _tool_result(
+            with_core_record(report_to_dict(report), commitment_to_core(report))
+        )
     if name == "audit_revisability_document":
         path = Path(arguments["path"])
         if not path.is_file():
@@ -325,7 +335,12 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             path.name,
             profile=str(arguments.get("profile", "general")),
         )
-        return _tool_result(revisability_report_to_dict(report))
+        return _tool_result(
+            with_core_record(
+                revisability_report_to_dict(report),
+                revisability_to_core(report),
+            )
+        )
     if name == "audit_revisability_text":
         text = str(arguments["text"])
         if not text or len(text) > 2_000_000:
@@ -335,7 +350,12 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             filename=str(arguments.get("filename", "ai-policy.txt")),
             profile=str(arguments.get("profile", "general")),
         )
-        return _tool_result(revisability_report_to_dict(report))
+        return _tool_result(
+            with_core_record(
+                revisability_report_to_dict(report),
+                revisability_to_core(report),
+            )
+        )
     if name == "audit_revisability_version":
         previous_path = Path(arguments["previous_path"])
         current_path = Path(arguments["current_path"])
@@ -349,7 +369,13 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             current_path.name,
             profile=str(arguments.get("profile", "general")),
         )
-        return _tool_result(version_trace_report_to_dict(report))
+        return _tool_result(
+            with_revisability_version_core(
+                version_trace_report_to_dict(report),
+                report.previous,
+                report.current,
+            )
+        )
     if name == "audit_evidence_pack":
         path = Path(arguments["path"])
         if not path.is_file():

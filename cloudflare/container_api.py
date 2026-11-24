@@ -15,6 +15,11 @@ from esg_commitment_audit.api import (
     audit_governance_bytes,
     audit_revisability_bytes,
 )
+from esg_commitment_audit.core_bridge import (
+    commitment_to_core,
+    revisability_to_core,
+    with_core_record,
+)
 from esg_commitment_audit.evidence_pack import audit_evidence_pack_zip
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
@@ -127,7 +132,12 @@ async def audit(
             )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return JSONResponse(report.model_dump(mode="json"))
+    payload = report.model_dump(mode="json")
+    if mode == "ai-revisability":
+        payload = with_core_record(payload, revisability_to_core(report))
+    elif mode == "commitment":
+        payload = with_core_record(payload, commitment_to_core(report))
+    return JSONResponse(payload)
 
 
 @app.post("/evidence-pack")

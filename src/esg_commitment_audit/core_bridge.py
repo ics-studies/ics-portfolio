@@ -1,6 +1,12 @@
 from __future__ import annotations
 
-from ics_cre_os.audit import ControlFinding, PortableAuditRecord
+from typing import Any
+
+from ics_cre_os.audit import (
+    ControlFinding,
+    PortableAuditRecord,
+    compare_audits,
+)
 from ics_cre_os.models import EvidenceGrade
 
 from .models import AuditReport, CheckStatus
@@ -68,3 +74,31 @@ def commitment_to_core(report: AuditReport) -> PortableAuditRecord:
         warnings=tuple(report.summary.document_warnings),
         claim_boundary=report.disclaimer,
     )
+
+
+def with_core_record(
+    payload: dict[str, Any],
+    record: PortableAuditRecord,
+) -> dict[str, Any]:
+    enriched = dict(payload)
+    enriched["cre_record"] = record.to_dict()
+    return enriched
+
+
+def with_revisability_version_core(
+    payload: dict[str, Any],
+    previous: RevisabilityReport,
+    current: RevisabilityReport,
+) -> dict[str, Any]:
+    previous_record = revisability_to_core(previous)
+    current_record = revisability_to_core(current)
+    enriched = dict(payload)
+    enriched["cre_records"] = {
+        "previous": previous_record.to_dict(),
+        "current": current_record.to_dict(),
+    }
+    enriched["cre_change"] = compare_audits(
+        previous_record,
+        current_record,
+    ).to_dict()
+    return enriched

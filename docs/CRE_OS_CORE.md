@@ -36,6 +36,9 @@ without losing their product boundaries.
 - a DS-EOS PP-Grader research prototype that emits the same portable audit
   contract while keeping planetary-protection claims inside a professional
   review boundary.
+- production MCP and local container responses for AI and ESG now include
+  `cre_record`; AI version comparison includes `cre_records.previous`,
+  `cre_records.current` and `cre_change`.
 - a version-to-version audit comparison for added, removed, improved and
   regressed controls.
 
