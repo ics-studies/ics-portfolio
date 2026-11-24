@@ -1,0 +1,89 @@
+{
+  "acceptance": "ics_cre_os_internal_shared_core",
+  "date": "2026-11-25",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "machine": "AMD64"
+  },
+  "summary": {
+    "checks": 7,
+    "passed": 7,
+    "failed": 0
+  },
+  "results": [
+    {
+      "check": "evidence_gate",
+      "status": "passed",
+      "elapsed_seconds": 0.000152,
+      "details": {
+        "missing_dimensions": [
+          "sociality"
+        ]
+      },
+      "error": null
+    },
+    {
+      "check": "generic_constraints",
+      "status": "passed",
+      "elapsed_seconds": 0.000118,
+      "details": {
+        "proofs": 1
+      },
+      "error": null
+    },
+    {
+      "check": "ndss_api",
+      "status": "passed",
+      "elapsed_seconds": 0.074288,
+      "details": {
+        "recommended_action": "permitted",
+        "proofs": 2
+      },
+      "error": null
+    },
+    {
+      "check": "sstp_quality",
+      "status": "passed",
+      "elapsed_seconds": 0.00078,
+      "details": {
+        "scenarios": 4,
+        "quality_passed": 4
+      },
+      "error": null
+    },
+    {
+      "check": "vgt_branch_merge",
+      "status": "passed",
+      "elapsed_seconds": 0.000267,
+      "details": {
+        "merged_version": "2.1.1"
+      },
+      "error": null
+    },
+    {
+      "check": "three_product_contract",
+      "status": "passed",
+      "elapsed_seconds": 0.283276,
+      "details": {
+        "product_ids": [
+          "ai-revisability",
+          "esg-commitment",
+          "ds-eos-pp-grader"
+        ]
+      },
+      "error": null
+    },
+    {
+      "check": "calibration_fail_closed",
+      "status": "passed",
+      "elapsed_seconds": 0.000285,
+      "details": {
+        "passed": false,
+        "fail_closed": true
+      },
+      "error": null
+    }
+  ],
+  "claim_boundary": "Internal interface acceptance only. It does not establish empirical metric calibration, external expert review, customer acceptance, public-service security, or CRE-OS platform completion."
+}

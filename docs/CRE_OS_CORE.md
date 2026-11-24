@@ -168,7 +168,14 @@ service in this form.
 ```powershell
 python -m pytest tests\test_ics_cre_os*.py
 python -m ruff check src\ics_cre_os src\esg_commitment_audit\core_bridge.py
+python validation\cre_os_acceptance.py `
+  --output validation\cre_os_acceptance_2026-11-25.json
 ```
+
+The acceptance script covers evidence gating, generic constraints, NDSS API,
+SSTP quality, VGT branch merge, three-product record reuse and calibration
+fail-closed behavior. It is an internal integration check, not external
+validation.
 
 ## Claim boundary
 
