@@ -6,6 +6,7 @@ import pytest
 
 from ics_cre_os.metrics import (
     CDI_DIMENSIONS,
+    CRV_OBS_SUBDIMENSIONS,
     CSIA_DIMENSIONS,
     RFD_DIMENSIONS,
     RFD_OPERATORS,
@@ -125,10 +126,32 @@ def test_crv_uses_second_volume_subdimensions() -> None:
         },
         intervals={"observability": obs_interval},
     )
-    assert crv.observability == pytest.approx(0.6)
+    assert crv.observability == pytest.approx(0.69)
     assert crv.observability_interval == obs_interval
     assert crv.enforceability == pytest.approx(0.27)
     assert crv.reversibility == pytest.approx(0.4)
+
+    equal_weights = {key: 1.0 / 3.0 for key in CRV_OBS_SUBDIMENSIONS}
+    equal_weight_crv = evaluate_crv(
+        {
+            "signal_clarity": 0.9,
+            "verification_cost": 0.6,
+            "time_delay": 0.3,
+        },
+        {
+            "capability_match": 0.8,
+            "incentive_alignment": 0.6,
+            "external_constraints": 0.5,
+            "monitoring_intensity": 0.9,
+        },
+        {
+            "physical_reversibility": 0.4,
+            "institutional_reversibility": 0.7,
+            "cognitive_reversibility": 0.1,
+        },
+        observability_weights=equal_weights,
+    )
+    assert equal_weight_crv.observability == pytest.approx(0.6)
 
 
 def test_cdi_helpers_and_weighted_score() -> None:

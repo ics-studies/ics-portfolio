@@ -206,6 +206,16 @@ CRV_REV_SUBDIMENSIONS = (
     "institutional_reversibility",
     "cognitive_reversibility",
 )
+CRV_OBS_WEIGHTS = {
+    "signal_clarity": 0.50,
+    "verification_cost": 0.30,
+    "time_delay": 0.20,
+}
+CRV_REV_WEIGHTS = {
+    "physical_reversibility": 0.40,
+    "institutional_reversibility": 0.30,
+    "cognitive_reversibility": 0.30,
+}
 
 
 @dataclass(frozen=True)
@@ -231,14 +241,12 @@ def evaluate_crv(
     rev = _validate_vector(reversibility, CRV_REV_SUBDIMENSIONS, "CRV reversibility")
 
     obs_w = _normalized_weights(
-        observability_weights
-        or {key: 1.0 / len(CRV_OBS_SUBDIMENSIONS) for key in CRV_OBS_SUBDIMENSIONS},
+        observability_weights or CRV_OBS_WEIGHTS,
         CRV_OBS_SUBDIMENSIONS,
         "CRV observability",
     )
     rev_w = _normalized_weights(
-        reversibility_weights
-        or {key: 1.0 / len(CRV_REV_SUBDIMENSIONS) for key in CRV_REV_SUBDIMENSIONS},
+        reversibility_weights or CRV_REV_WEIGHTS,
         CRV_REV_SUBDIMENSIONS,
         "CRV reversibility",
     )

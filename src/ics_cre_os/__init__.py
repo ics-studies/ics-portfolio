@@ -40,6 +40,8 @@ from .evidence_assessment import (
     compute_metric_from_evidence,
 )
 from .metrics import (
+    CRV_OBS_WEIGHTS,
+    CRV_REV_WEIGHTS,
     CRVVector,
     CSIAResult,
     MBCLAssessment,
@@ -100,6 +102,8 @@ from .vgt import (
 )
 
 __all__ = [
+    "CRV_OBS_WEIGHTS",
+    "CRV_REV_WEIGHTS",
     "FRLS",
     "INDICATORS",
     "METRIC_DIMENSION_SPECS",

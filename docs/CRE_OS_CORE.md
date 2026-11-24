@@ -48,7 +48,9 @@ without losing their product boundaries.
   only in explicit research mode and is labelled experimental.
 - `RFD_capacity` measures an agent's recursive-freedom capacity in `[0,1]`.
   `ΔRFD` is a separate, signed action-impact value.
-- CRV uses the second-volume three-vector and ten-subdimension structure.
+- CRV uses the second-volume three-vector and ten-subdimension structure. The
+  operational default weights are `0.50/0.30/0.20` for observability and
+  `0.40/0.30/0.30` for reversibility.
 - CDI uses `EU/IP/NM/AD/NMat`.
 - MBCL keeps the `R/I/C/reversibility/self-replication/existential-risk` vector.
   Its normalized risk value is auxiliary; protective gates determine
