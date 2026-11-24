@@ -23,3 +23,14 @@ python benchmarks\cre_os_core\crcsp_scale.py `
 The scale baseline verifies that exclusions, ranking positions and proof
 entries are emitted for each measured size. It is an engineering throughput
 measurement, not evidence that normative decisions are correct.
+
+## SSTP task-quality baseline
+
+```powershell
+python benchmarks\cre_os_core\sstp_quality.py `
+  --output validation\cre_os_sstp_quality_2026-11-25.json
+```
+
+The baseline runs all four standard harness scenarios twice with fixed seeds.
+It validates reproducibility and the task-quality contract, not the empirical
+validity of scenario parameters or risk forecasts.

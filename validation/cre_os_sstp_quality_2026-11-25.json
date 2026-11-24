@@ -1,0 +1,56 @@
+{
+  "benchmark": "ics_cre_os_sstp_task_quality",
+  "date": "2026-11-25",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 60 Stepping 3, GenuineIntel"
+  },
+  "scope": "four standard harness scenarios, run twice with fixed seeds",
+  "summary": {
+    "scenarios": 4,
+    "reproduced": 4,
+    "quality_passed": 4,
+    "digest_matches": 4
+  },
+  "results": [
+    {
+      "scenario_id": "aaf-baseline",
+      "scenario_type": "AGI_ABRUPT_FAILURE",
+      "reproduced": true,
+      "result_sha256": "4854019750c03718cf91b2402a38c1fc99ecad7a13efee857e8d7245ef127b0d",
+      "digest_match": true,
+      "quality_passed": true,
+      "quality_checks": 5
+    },
+    {
+      "scenario_id": "ecc-baseline",
+      "scenario_type": "EXTRATERRESTRIAL_CIVILIZATION_CONTACT",
+      "reproduced": true,
+      "result_sha256": "5bdc74cf678ebc953d34c7960b7da2e391bbcddaf07396ab896096553ed3c939",
+      "digest_match": true,
+      "quality_passed": true,
+      "quality_checks": 5
+    },
+    {
+      "scenario_id": "ec-baseline",
+      "scenario_type": "EXISTENTIAL_CATASTROPHE",
+      "reproduced": true,
+      "result_sha256": "7aa274027a7be733279175bd7dba8a2de5b3adfa9be3e700bed9f02d9f688c0d",
+      "digest_match": true,
+      "quality_passed": true,
+      "quality_checks": 5
+    },
+    {
+      "scenario_id": "ctb-baseline",
+      "scenario_type": "CIVILIZATIONAL_TECHNOLOGY_BREAKTHROUGH",
+      "reproduced": true,
+      "result_sha256": "5a8fcce02550c43ddcaaed7c9759f49cd7249c06a5e80269df9314fb70d2d5d5",
+      "digest_match": true,
+      "quality_passed": true,
+      "quality_checks": 5
+    }
+  ],
+  "claim_boundary": "This validates the SSTP execution and quality contract only. It is not an empirical forecast, a validated risk simulation, or evidence that any scenario parameter is scientifically calibrated."
+}

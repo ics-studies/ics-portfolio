@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import random
+from pathlib import Path
 
 import pytest
 
@@ -15,6 +16,7 @@ from ics_cre_os.models import MetricResult, SourceRef
 from ics_cre_os.ndss import NDSS
 from ics_cre_os.sstp import (
     Scenario,
+    ScenarioQualityError,
     ScenarioType,
     StressTestEngine,
     standard_scenarios,
@@ -66,19 +68,29 @@ def test_sstp_is_reproducible_and_deterministic() -> None:
     def evaluator(current: Scenario, rng: random.Random):
         assert current.scenario_id == "aaf-1"
         sample = rng.random()
+        passed = sample < current.parameters["capability_jump"]
         return {
-            "passed": sample < current.parameters["capability_jump"],
+            "passed": passed,
             "findings": (f"sample={sample:.6f}",),
-            "failure_modes": (),
+            "failure_modes": () if passed else ("capability threshold exceeded",),
             "metrics": {"exposure": sample},
-            "trace": {"seed": current.seed},
+            "trace": {"evaluator": "deterministic-test"},
         }
 
     first = StressTestEngine().run(scenario, evaluator)
     second = StressTestEngine().run(scenario, evaluator)
     assert first == second
     assert first.seed == 1234
-    assert first.trace == {"seed": 1234}
+    assert first.trace["seed"] == 1234
+    assert first.trace["scenario_version"] == "2.0.0"
+    assert first.quality.passed is True
+    assert {check.check_id for check in first.quality.checks} == {
+        "explicit_pass_status",
+        "finite_metrics",
+        "failure_attribution",
+        "reproducibility_trace",
+        "nonblank_findings",
+    }
     json.dumps(first.to_dict(), ensure_ascii=False)
 
 
@@ -141,6 +153,7 @@ def test_sstp_suite_preserves_order() -> None:
         lambda scenario, _rng: {
             "passed": True,
             "metrics": {"level": scenario.parameters["level"]},
+            "trace": {"suite_index": scenario.seed},
         },
     )
     assert [result.scenario_id for result in results] == [
@@ -166,7 +179,87 @@ def test_sstp_rejects_non_finite_metrics() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"metrics": {"x": 1.0}},
+        {"passed": "yes", "metrics": {"x": 1.0}},
+        {"passed": False, "metrics": {"x": 1.0}},
+        {"passed": True, "metrics": {}},
+        {"passed": True, "metrics": {"x": 1.0}, "findings": ("",)},
+    ],
+)
+def test_sstp_rejects_results_that_do_not_meet_the_quality_contract(
+    payload: dict,
+) -> None:
+    scenario = Scenario(
+        scenario_id="quality",
+        scenario_type=ScenarioType.EC,
+        version=SemVer.parse("2.0.0"),
+        seed=1,
+        parameters={"x": 1},
+        source=SourceRef(5, "4"),
+    )
+    with pytest.raises(ScenarioQualityError):
+        StressTestEngine().run(scenario, lambda _scenario, _rng: payload)
+
+
+def test_sstp_rejects_trace_override_and_preserves_reserved_metadata() -> None:
+    scenario = Scenario(
+        scenario_id="trace",
+        scenario_type=ScenarioType.CTB,
+        version=SemVer.parse("2.0.0"),
+        seed=9,
+        parameters={"x": 1},
+        source=SourceRef(5, "5"),
+    )
+    with pytest.raises(ValueError, match="reserved"):
+        StressTestEngine().run(
+            scenario,
+            lambda _scenario, _rng: {
+                "passed": True,
+                "metrics": {"x": 1.0},
+                "trace": {"seed": 999},
+            },
+        )
+
+
+def test_sstp_rejects_string_instead_of_finding_list() -> None:
+    scenario = Scenario(
+        scenario_id="finding-shape",
+        scenario_type=ScenarioType.CTB,
+        version=SemVer.parse("2.0.0"),
+        seed=10,
+        parameters={"x": 1},
+        source=SourceRef(5, "5"),
+    )
+    with pytest.raises(TypeError, match="findings"):
+        StressTestEngine().run(
+            scenario,
+            lambda _scenario, _rng: {
+                "passed": True,
+                "metrics": {"x": 1.0},
+                "findings": "not-a-list",
+            },
+        )
+
+
 def test_standard_scenarios_cover_all_four_types() -> None:
     registry = standard_scenarios()
     assert {scenario.scenario_type for scenario in registry.list()} == set(ScenarioType)
     assert len({scenario.seed for scenario in registry.list()}) == 4
+
+
+def test_recorded_sstp_quality_baseline_passes_all_checks() -> None:
+    report = json.loads(
+        Path("validation/cre_os_sstp_quality_2026-11-25.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert report["summary"] == {
+        "scenarios": 4,
+        "reproduced": 4,
+        "quality_passed": 4,
+        "digest_matches": 4,
+    }
+    assert all(row["quality_checks"] == 5 for row in report["results"])

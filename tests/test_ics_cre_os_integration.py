@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import random
+
 from ics_cre_os.crcsp import CandidateAction, ContextKind, Decision
 from ics_cre_os.metrics import (
     CDI_DIMENSIONS,
@@ -54,14 +56,21 @@ def test_shared_core_end_to_end() -> None:
         {"severity": 0.8},
         SourceRef(5, "2"),
     )
-    result = StressTestEngine().run(
-        scenario,
-        lambda current, rng: {
-            "passed": rng.random() < current.parameters["severity"],
+
+    def integration_evaluator(
+        current: Scenario, rng: random.Random
+    ) -> dict[str, object]:
+        sample = rng.random()
+        passed = sample < current.parameters["severity"]
+        return {
+            "passed": passed,
             "findings": ("deterministic integration run",),
+            "failure_modes": () if passed else ("severity threshold exceeded",),
             "metrics": {"severity": current.parameters["severity"]},
-        },
-    )
+            "trace": {"evaluator": "integration-test"},
+        }
+
+    result = StressTestEngine().run(scenario, integration_evaluator)
     assert result.seed == 20261124
     assert isinstance(result.trace, dict)
 

@@ -64,10 +64,14 @@ from .rules import (
 )
 from .sstp import (
     Scenario,
+    ScenarioQualityError,
     ScenarioRegistry,
     ScenarioResult,
     ScenarioType,
     StressTestEngine,
+    TaskQualityCheck,
+    TaskQualityPolicy,
+    TaskQualityReport,
     standard_scenarios,
 )
 from .version import SemVer
@@ -114,12 +118,16 @@ __all__ = [
     "RuleStatus",
     "RuntimeLayer",
     "Scenario",
+    "ScenarioQualityError",
     "ScenarioRegistry",
     "ScenarioResult",
     "ScenarioType",
     "SemVer",
     "SourceRef",
     "StressTestEngine",
+    "TaskQualityCheck",
+    "TaskQualityPolicy",
+    "TaskQualityReport",
     "UncertaintyInterval",
     "VersionEntry",
     "VersionRegistry",

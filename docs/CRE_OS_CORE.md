@@ -21,6 +21,8 @@ without losing their product boundaries.
 - an NDSS decision-support report that cannot replace human or institutional
   judgment;
 - a deterministic SSTP scenario runner with four baseline scenario types;
+- an SSTP task-quality gate requiring an explicit Boolean outcome, finite
+  metrics, failure attribution and reproducibility metadata;
 - an append-only VGT version ledger whose rollback operation creates a new
   forward SemVer version and whose history can be exported and restored;
 - a neutral `PortableAuditRecord` used by both current audit products.
