@@ -5,6 +5,7 @@ from enum import Enum
 from typing import Any
 
 from .serialization import to_jsonable
+from .version import SemVer
 
 
 @dataclass(frozen=True)
@@ -15,10 +16,28 @@ class SourceRef:
     chapter: str
     section: str | None = None
     locator: str | None = None
-    version: str = "2.0.0"
+    version: str | None = "2.0.0"
     ruling: str | None = None
+    work: str = "ICS-2027"
+
+    def __post_init__(self) -> None:
+        if self.volume < 0:
+            raise ValueError("volume must be non-negative")
+        if not self.chapter.strip():
+            raise ValueError("chapter is required")
+        if self.version is not None:
+            SemVer.parse(self.version)
+        elif self.work == "ICS-2027":
+            raise ValueError("ICS-2027 source references require a SemVer")
 
     def label(self) -> str:
+        if self.work != "ICS-2027":
+            parts = [self.work, f"Ch.{self.chapter}"]
+            if self.section:
+                parts.append(f"§{self.section}")
+            if self.locator:
+                parts.append(self.locator)
+            return " ".join(parts)
         parts = [f"V{self.volume}", f"Ch.{self.chapter}"]
         if self.section:
             parts.append(f"§{self.section}")

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
+from typing import Any
 
 from .models import SourceRef
+from .serialization import to_jsonable
 from .version import SemVer
 
 
@@ -28,12 +30,29 @@ class VersionEntry:
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     metadata: dict[str, str] = field(default_factory=dict)
 
+    def to_dict(self) -> dict[str, Any]:
+        payload = asdict(self)
+        payload["version"] = str(self.version)
+        payload["parents"] = [str(parent) for parent in self.parents]
+        payload["rollback_of"] = str(self.rollback_of) if self.rollback_of else None
+        return to_jsonable(payload)
+
 
 @dataclass(frozen=True)
 class RollbackResult:
     entry: VersionEntry
     restored_snapshot_hash: str
     superseded_version: SemVer
+
+    def to_dict(self) -> dict[str, Any]:
+        payload = asdict(self)
+        payload["entry"]["version"] = str(self.entry.version)
+        payload["entry"]["parents"] = [str(parent) for parent in self.entry.parents]
+        payload["entry"]["rollback_of"] = (
+            str(self.entry.rollback_of) if self.entry.rollback_of else None
+        )
+        payload["superseded_version"] = str(self.superseded_version)
+        return to_jsonable(payload)
 
 
 class VersionRegistry:
@@ -92,6 +111,46 @@ class VersionRegistry:
 
     def history(self) -> tuple[VersionEntry, ...]:
         return tuple(self._entries)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema_version": "1.0.0",
+            "entries": [entry.to_dict() for entry in self._entries],
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, Any]) -> VersionRegistry:
+        if payload.get("schema_version") != "1.0.0":
+            raise ValueError("unsupported version-ledger schema")
+        registry = cls()
+        for raw in payload.get("entries", []):
+            created_at = raw.get("created_at")
+            registry.add(
+                VersionEntry(
+                    version=SemVer.parse(raw["version"]),
+                    snapshot_hash=raw["snapshot_hash"],
+                    change_kind=ChangeKind(raw["change_kind"]),
+                    rationale=raw["rationale"],
+                    actor=raw["actor"],
+                    approved_by=raw["approved_by"],
+                    sources=tuple(
+                        SourceRef(**source) for source in raw.get("sources", [])
+                    ),
+                    parents=tuple(
+                        SemVer.parse(version) for version in raw.get("parents", [])
+                    ),
+                    rollback_of=(
+                        SemVer.parse(raw["rollback_of"])
+                        if raw.get("rollback_of")
+                        else None
+                    ),
+                    created_at=datetime.fromisoformat(created_at)
+                    if created_at
+                    else datetime.now(UTC),
+                    metadata=dict(raw.get("metadata", {})),
+                )
+            )
+        return registry
 
     def rollback(
         self,

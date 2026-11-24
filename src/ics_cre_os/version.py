@@ -22,18 +22,32 @@ class SemVer:
     prerelease: str | None = None
     build: str | None = None
 
+    def __post_init__(self) -> None:
+        if min(self.major, self.minor, self.patch) < 0:
+            raise ValueError("SemVer components must be non-negative")
+        for label, value in (
+            ("prerelease", self.prerelease),
+            ("build", self.build),
+        ):
+            if value is None:
+                continue
+            if not value or not re.fullmatch(
+                r"[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*", value
+            ):
+                raise ValueError(f"invalid SemVer {label}: {value!r}")
+        if self.prerelease:
+            for identifier in self.prerelease.split("."):
+                if identifier.isdigit() and identifier != str(int(identifier)):
+                    raise ValueError(
+                        "numeric prerelease identifiers must not contain leading zeros"
+                    )
+
     @classmethod
     def parse(cls, value: str) -> SemVer:
         match = SEMVER_PATTERN.fullmatch(value)
         if not match:
             raise ValueError(f"not a valid SemVer 2.0 version: {value!r}")
         major, minor, patch, prerelease, build = match.groups()
-        if prerelease:
-            for identifier in prerelease.split("."):
-                if identifier.isdigit() and identifier != str(int(identifier)):
-                    raise ValueError(
-                        "numeric prerelease identifiers must not contain leading zeros"
-                    )
         return cls(
             major=int(major),
             minor=int(minor),
@@ -58,6 +72,9 @@ class SemVer:
         if not isinstance(other, SemVer):
             return NotImplemented
         return self.core == other.core and self.prerelease == other.prerelease
+
+    def __hash__(self) -> int:
+        return hash((self.core, self.prerelease))
 
     def __lt__(self, other: object) -> bool:
         if not isinstance(other, SemVer):

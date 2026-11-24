@@ -31,7 +31,10 @@ from ics_cre_os.version import SemVer
 def test_semver_is_strict_and_orders_prereleases() -> None:
     assert SemVer.parse("2.0.0") < SemVer.parse("2.1.0")
     assert SemVer.parse("2.1.0-alpha.1") < SemVer.parse("2.1.0")
-    assert SemVer.parse("2.1.0+one") == SemVer.parse("2.1.0+two")
+    first_build = SemVer.parse("2.1.0+one")
+    second_build = SemVer.parse("2.1.0+two")
+    assert first_build == second_build
+    assert hash(first_build) == hash(second_build)
     assert str(SemVer.parse("2.1.3+build.5")) == "2.1.3+build.5"
     with pytest.raises(ValueError):
         SemVer.parse("2.1.3.5")
@@ -93,6 +96,8 @@ def test_rfd_capacity_and_delta_are_separate() -> None:
     )
     assert capacity.metric == "RFD_capacity"
     assert capacity.score == pytest.approx(0.7)
+    assert capacity.sources[1].work == "RECURSIVE_FREEDOM_LOWER"
+    assert capacity.sources[1].label().startswith("RECURSIVE_FREEDOM_LOWER")
     assert rfd_delta(0.7, 0.4) == pytest.approx(-0.3)
     assert rfd_delta(0.2, 0.9) == pytest.approx(0.7)
 

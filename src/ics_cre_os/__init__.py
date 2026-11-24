@@ -1,6 +1,14 @@
 """Reference implementation of the CRE-OS shared audit core."""
 
-from .audit import ControlFinding, PortableAuditRecord
+from .audit import (
+    AuditChangeReport,
+    ChangeDirection,
+    ChangeType,
+    ControlChange,
+    ControlFinding,
+    PortableAuditRecord,
+    compare_audits,
+)
 from .crcsp import CandidateAction, ContextKind, CRCSPSolver, Decision
 from .metrics import (
     CRVVector,
@@ -29,19 +37,31 @@ from .models import (
 )
 from .ndss import NDSS, DecisionBrief
 from .registry import FRLS, GovernanceLayer, RuntimeLayer
+from .rules import (
+    INDICATORS,
+    IndicatorDescriptor,
+    RuleDefinition,
+    RuleRegistry,
+    RuleStatus,
+)
 from .sstp import Scenario, ScenarioResult, ScenarioType, StressTestEngine
 from .version import SemVer
 from .vgt import ChangeKind, VersionEntry, VersionRegistry
 
 __all__ = [
     "FRLS",
+    "INDICATORS",
     "NDSS",
+    "AuditChangeReport",
     "CRCSPSolver",
     "CRVVector",
     "CSIAResult",
     "CandidateAction",
+    "ChangeDirection",
     "ChangeKind",
+    "ChangeType",
     "ContextKind",
+    "ControlChange",
     "ControlFinding",
     "Decision",
     "DecisionBrief",
@@ -49,10 +69,14 @@ __all__ = [
     "EvidenceRecord",
     "EvidenceSpan",
     "GovernanceLayer",
+    "IndicatorDescriptor",
     "MBCLAssessment",
     "MBCLResult",
     "MetricResult",
     "PortableAuditRecord",
+    "RuleDefinition",
+    "RuleRegistry",
+    "RuleStatus",
     "RuntimeLayer",
     "Scenario",
     "ScenarioResult",
@@ -64,6 +88,7 @@ __all__ = [
     "VersionEntry",
     "VersionRegistry",
     "agency_diversity",
+    "compare_audits",
     "energy_utilization",
     "evaluate_cdi",
     "evaluate_crv",

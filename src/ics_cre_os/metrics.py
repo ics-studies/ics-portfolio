@@ -158,7 +158,17 @@ def evaluate_rfd_capacity(
         dimensions=vector,
         score=round(score, 6),
         interval=interval,
-        sources=[SourceRef(2, "24", "24.1", ruling="A-19")],
+        sources=[
+            SourceRef(2, "24", "24.1"),
+            SourceRef(
+                0,
+                "21",
+                "21.3-21.5",
+                version=None,
+                ruling="A-19",
+                work="RECURSIVE_FREEDOM_LOWER",
+            ),
+        ],
         warnings=[
             "RFD is a converging construct, not a physical quantity with one true value."
         ],

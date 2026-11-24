@@ -69,3 +69,11 @@ def test_registry_rejects_non_monotonic_versions() -> None:
     registry.add(entry("2.1.0", "a", ChangeKind.MAJOR))
     with pytest.raises(ValueError, match="must be greater"):
         registry.add(entry("2.0.1", "b", ChangeKind.PATCH, "2.1.0"))
+
+
+def test_registry_round_trips_through_json_compatible_dict() -> None:
+    registry = VersionRegistry()
+    registry.add(entry("2.0.0", "root", ChangeKind.MAJOR))
+    registry.add(entry("2.1.0", "next", ChangeKind.MINOR, "2.0.0"))
+    restored = VersionRegistry.from_dict(registry.to_dict())
+    assert restored.to_dict() == registry.to_dict()

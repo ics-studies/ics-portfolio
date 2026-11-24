@@ -1,0 +1,43 @@
+{
+  "benchmark": "ics_cre_os_reference_metrics",
+  "date": "2026-11-24",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 60 Stepping 3, GenuineIntel"
+  },
+  "scope": "single-process local reference implementation",
+  "results": {
+    "UCS_structured": {
+      "iterations": 10000,
+      "elapsed_seconds": 0.663426,
+      "operations_per_second": 15073.267
+    },
+    "RFD_capacity": {
+      "iterations": 10000,
+      "elapsed_seconds": 0.463326,
+      "operations_per_second": 21583.066
+    },
+    "CRV": {
+      "iterations": 10000,
+      "elapsed_seconds": 0.236462,
+      "operations_per_second": 42290.022
+    },
+    "CDI": {
+      "iterations": 10000,
+      "elapsed_seconds": 0.231182,
+      "operations_per_second": 43255.944
+    },
+    "CSIA": {
+      "iterations": 10000,
+      "elapsed_seconds": 0.414082,
+      "operations_per_second": 24149.824
+    },
+    "MBCL": {
+      "iterations": 10000,
+      "elapsed_seconds": 0.161173,
+      "operations_per_second": 62045.055
+    }
+  }
+}
