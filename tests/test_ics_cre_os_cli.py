@@ -89,3 +89,37 @@ def test_cli_builds_decision_brief_with_proof_trace(tmp_path, capsys) -> None:
     assert output["constraint_proofs"][0]["evidence_ids"] == ["audit:kill-switch"]
     assert output["ranking_proof"][0]["action_id"] == "permitted"
     assert output["metric_details"][0]["metric"] == "CRV"
+
+
+def test_cli_calibration_fails_closed_on_synthetic_data(tmp_path, capsys) -> None:
+    path = tmp_path / "calibration.json"
+    path.write_text(
+        json.dumps(
+            {
+                "cases": [
+                    {
+                        "case_id": "synthetic-1",
+                        "metric": "CSIA",
+                        "metric_version": "2.0.0",
+                        "input_sha256": "hash:1",
+                        "expected": {"severity": 0.5},
+                        "observed": {"severity": 0.5},
+                        "origin": "synthetic",
+                        "reviewer_id": "test-reviewer",
+                        "reviewed_at": "2026-11-25T01:30:00+00:00",
+                        "adjudication_ref": "review:1",
+                        "human_overturned": True,
+                    }
+                ],
+                "policy": {
+                    "minimum_cases": 1,
+                    "minimum_overturn_records": 1,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert main(["calibration", "--input", str(path)]) == 1
+    output = json.loads(capsys.readouterr().out)
+    assert output["passed"] is False
+    assert output["gate_checks"]["synthetic_data_excluded"] is False

@@ -3,10 +3,17 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from . import __version__
+from .calibration import (
+    CalibrationCase,
+    CalibrationOrigin,
+    CalibrationPolicy,
+    evaluate_calibration,
+)
 from .crcsp import CandidateAction, ContextKind, RedlineFinding
 from .metrics import (
     MBCLAssessment,
@@ -112,6 +119,41 @@ def _decision_brief(payload: dict[str, Any]) -> Any:
     )
 
 
+def _calibration_report(payload: dict[str, Any]) -> Any:
+    cases = []
+    for raw in payload.get("cases", ()):
+        cases.append(
+            CalibrationCase(
+                case_id=str(raw["case_id"]),
+                metric=str(raw["metric"]),
+                metric_version=str(raw["metric_version"]),
+                input_sha256=str(raw["input_sha256"]),
+                expected={
+                    str(key): float(value)
+                    for key, value in dict(raw["expected"]).items()
+                },
+                observed={
+                    str(key): float(value)
+                    for key, value in dict(raw["observed"]).items()
+                },
+                expected_status=str(raw.get("expected_status", "calculated")),
+                observed_status=str(raw.get("observed_status", "calculated")),
+                origin=CalibrationOrigin(
+                    str(raw.get("origin", CalibrationOrigin.REAL_PUBLIC.value))
+                ),
+                reviewer_id=str(raw["reviewer_id"]),
+                reviewed_at=datetime.fromisoformat(str(raw["reviewed_at"])),
+                adjudication_ref=str(raw["adjudication_ref"]),
+                source_refs=tuple(
+                    SourceRef(**source) for source in raw.get("source_refs", ())
+                ),
+                human_overturned=bool(raw.get("human_overturned", False)),
+            )
+        )
+    policy = CalibrationPolicy(**dict(payload.get("policy", {})))
+    return evaluate_calibration(cases, policy)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ics-cre-os")
     parser.add_argument("--version", action="version", version=__version__)
@@ -127,12 +169,23 @@ def main(argv: list[str] | None = None) -> int:
     decision = commands.add_parser("decide")
     decision.add_argument("--input", required=True, help="JSON file or '-' for stdin")
 
+    calibration = commands.add_parser("calibration")
+    calibration.add_argument(
+        "--input",
+        required=True,
+        help="JSON file or '-' for stdin",
+    )
+
     args = parser.parse_args(argv)
     try:
         if args.command == "check-version":
             parsed = SemVer.parse(args.version)
             print(parsed)
             return 0
+        if args.command == "calibration":
+            report = _calibration_report(_load_json(args.input))
+            print(to_json(report.to_dict(), pretty=True))
+            return 0 if report.passed else 1
         if args.command == "decide":
             result = _decision_brief(_load_json(args.input))
         else:

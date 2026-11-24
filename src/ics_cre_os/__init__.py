@@ -9,6 +9,13 @@ from .audit import (
     PortableAuditRecord,
     compare_audits,
 )
+from .calibration import (
+    CalibrationCase,
+    CalibrationOrigin,
+    CalibrationPolicy,
+    CalibrationReport,
+    evaluate_calibration,
+)
 from .crcsp import (
     CandidateAction,
     ConstraintKind,
@@ -99,6 +106,10 @@ __all__ = [
     "CRCSPSolver",
     "CRVVector",
     "CSIAResult",
+    "CalibrationCase",
+    "CalibrationOrigin",
+    "CalibrationPolicy",
+    "CalibrationReport",
     "CandidateAction",
     "ChangeDirection",
     "ChangeKind",
@@ -154,6 +165,7 @@ __all__ = [
     "compare_audits",
     "compute_metric_from_evidence",
     "energy_utilization",
+    "evaluate_calibration",
     "evaluate_cdi",
     "evaluate_crv",
     "evaluate_csia",

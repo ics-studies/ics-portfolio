@@ -12,6 +12,9 @@ without losing their product boundaries.
 - source references, evidence grades and human-confirmation requirements;
 - an evidence-linked assessment gate that returns `not_assessable` unless every
   required metric dimension has confirmed evidence, a rubric ID and a rationale;
+- a metric-calibration gate that records real cases, error, dimension and
+  status gaps, source coverage and human-overturn history while excluding
+  synthetic data from production claims;
 - separate governance-layer (`G0`-`G4`) and runtime-layer (`R0`-`R4`) namespaces;
 - the five canonical red lines, FRL-1 to FRL-5;
 - the six indicator reference calculators;
