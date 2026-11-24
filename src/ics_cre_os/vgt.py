@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections import deque
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
@@ -16,6 +18,238 @@ class ChangeKind(str, Enum):
     PATCH = "patch"
     PRERELEASE = "prerelease"
     RELEASE = "release"
+
+
+class DependencyRelation(str, Enum):
+    REQUIRES = "requires"
+    IMPLEMENTS = "implements"
+    REFERENCES = "references"
+    DERIVES = "derives"
+
+
+@dataclass(frozen=True)
+class ArtifactDependency:
+    consumer_id: str
+    provider_id: str
+    relation: DependencyRelation
+
+    def __post_init__(self) -> None:
+        if not self.consumer_id.strip() or not self.provider_id.strip():
+            raise ValueError("dependency artifact IDs are required")
+        if self.consumer_id == self.provider_id:
+            raise ValueError("self-dependencies are not allowed")
+
+
+@dataclass(frozen=True)
+class ImpactPath:
+    artifact_id: str
+    path: tuple[str, ...]
+    relations: tuple[DependencyRelation, ...]
+    depth: int
+
+    def __post_init__(self) -> None:
+        if self.depth < 1:
+            raise ValueError("impact depth must be positive")
+        if len(self.path) != self.depth + 1:
+            raise ValueError("impact path length must equal depth plus one")
+        if len(self.relations) != self.depth:
+            raise ValueError("impact relations must match impact depth")
+
+    def to_dict(self) -> dict[str, Any]:
+        return to_jsonable(self)
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, Any]) -> ImpactPath:
+        return cls(
+            artifact_id=str(payload["artifact_id"]),
+            path=tuple(str(item) for item in payload["path"]),
+            relations=tuple(
+                DependencyRelation(str(item)) for item in payload["relations"]
+            ),
+            depth=int(payload["depth"]),
+        )
+
+
+@dataclass(frozen=True)
+class ImpactReport:
+    changed_artifacts: tuple[str, ...]
+    impacted: tuple[ImpactPath, ...]
+    unresolved_artifacts: tuple[str, ...] = ()
+    cycles: tuple[tuple[str, ...], ...] = ()
+
+    @property
+    def impacted_artifacts(self) -> tuple[str, ...]:
+        return tuple(item.artifact_id for item in self.impacted)
+
+    @property
+    def status(self) -> str:
+        if self.cycles:
+            return "cycle_detected"
+        if self.unresolved_artifacts:
+            return "incomplete"
+        return "complete"
+
+    @property
+    def requires_review(self) -> bool:
+        return bool(self.impacted or self.unresolved_artifacts or self.cycles)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            **to_jsonable(asdict(self)),
+            "status": self.status,
+            "requires_review": self.requires_review,
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, Any]) -> ImpactReport:
+        return cls(
+            changed_artifacts=tuple(
+                str(item) for item in payload.get("changed_artifacts", ())
+            ),
+            impacted=tuple(
+                ImpactPath.from_dict(item) for item in payload.get("impacted", ())
+            ),
+            unresolved_artifacts=tuple(
+                str(item) for item in payload.get("unresolved_artifacts", ())
+            ),
+            cycles=tuple(
+                tuple(str(item) for item in cycle)
+                for cycle in payload.get("cycles", ())
+            ),
+        )
+
+
+class VersionDependencyGraph:
+    """Directed provider-to-consumer graph used for version impact analysis."""
+
+    def __init__(self) -> None:
+        self._outgoing: dict[str, list[ArtifactDependency]] = {}
+        self._artifacts: set[str] = set()
+
+    def add_dependency(self, dependency: ArtifactDependency) -> None:
+        existing = self._outgoing.setdefault(dependency.provider_id, [])
+        if dependency in existing:
+            raise ValueError(
+                f"duplicate dependency: {dependency.provider_id} -> "
+                f"{dependency.consumer_id}"
+            )
+        existing.append(dependency)
+        existing.sort(key=lambda item: (item.consumer_id, item.relation.value))
+        self._artifacts.update((dependency.provider_id, dependency.consumer_id))
+
+    def dependencies_of(self, provider_id: str) -> tuple[ArtifactDependency, ...]:
+        return tuple(self._outgoing.get(provider_id, ()))
+
+    def analyze(self, changed_artifacts: Iterable[str]) -> ImpactReport:
+        changed = tuple(
+            dict.fromkeys(
+                item.strip()
+                for item in changed_artifacts
+                if isinstance(item, str) and item.strip()
+            )
+        )
+        if not changed:
+            raise ValueError("at least one changed artifact is required")
+
+        unresolved = tuple(item for item in changed if item not in self._artifacts)
+        known_changed = tuple(item for item in changed if item in self._artifacts)
+        queue: deque[tuple[str, tuple[str, ...], tuple[DependencyRelation, ...]]] = (
+            deque((item, (item,), ()) for item in known_changed)
+        )
+        best_depth = {item: 0 for item in known_changed}
+        impacted: list[ImpactPath] = []
+        while queue:
+            provider_id, path, relations = queue.popleft()
+            for dependency in self._outgoing.get(provider_id, ()):
+                depth = len(relations) + 1
+                previous_depth = best_depth.get(dependency.consumer_id)
+                if previous_depth is not None and previous_depth < depth:
+                    continue
+                if previous_depth == depth:
+                    continue
+                best_depth[dependency.consumer_id] = depth
+                next_path = (*path, dependency.consumer_id)
+                next_relations = (*relations, dependency.relation)
+                impacted.append(
+                    ImpactPath(
+                        artifact_id=dependency.consumer_id,
+                        path=next_path,
+                        relations=next_relations,
+                        depth=depth,
+                    )
+                )
+                queue.append((dependency.consumer_id, next_path, next_relations))
+
+        impacted.sort(key=lambda item: (item.depth, item.artifact_id, item.path))
+        cycles = self._find_cycles(known_changed)
+        return ImpactReport(
+            changed_artifacts=changed,
+            impacted=tuple(impacted),
+            unresolved_artifacts=unresolved,
+            cycles=cycles,
+        )
+
+    def _find_cycles(self, starts: tuple[str, ...]) -> tuple[tuple[str, ...], ...]:
+        state: dict[str, int] = {}
+        stack: list[str] = []
+        cycles: list[tuple[str, ...]] = []
+        seen_cycles: set[tuple[str, ...]] = set()
+
+        def visit(artifact_id: str) -> None:
+            state[artifact_id] = 1
+            stack.append(artifact_id)
+            for dependency in self._outgoing.get(artifact_id, ()):
+                consumer_id = dependency.consumer_id
+                if state.get(consumer_id, 0) == 0:
+                    visit(consumer_id)
+                elif state.get(consumer_id) == 1:
+                    start = stack.index(consumer_id)
+                    cycle = (*stack[start:], consumer_id)
+                    canonical = min(
+                        cycle[index:-1] + cycle[:index]
+                        for index in range(len(cycle) - 1)
+                    )
+                    if canonical not in seen_cycles:
+                        seen_cycles.add(canonical)
+                        cycles.append(cycle)
+            stack.pop()
+            state[artifact_id] = 2
+
+        for start in starts:
+            if state.get(start, 0) == 0:
+                visit(start)
+        return tuple(cycles)
+
+    def to_dict(self) -> dict[str, Any]:
+        dependencies = [
+            dependency for values in self._outgoing.values() for dependency in values
+        ]
+        dependencies.sort(
+            key=lambda item: (
+                item.provider_id,
+                item.consumer_id,
+                item.relation.value,
+            )
+        )
+        return {
+            "schema_version": "1.0.0",
+            "dependencies": [to_jsonable(item) for item in dependencies],
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, Any]) -> VersionDependencyGraph:
+        if payload.get("schema_version") != "1.0.0":
+            raise ValueError("unsupported dependency-graph schema")
+        graph = cls()
+        for raw in payload.get("dependencies", ()):
+            graph.add_dependency(
+                ArtifactDependency(
+                    consumer_id=str(raw["consumer_id"]),
+                    provider_id=str(raw["provider_id"]),
+                    relation=DependencyRelation(str(raw["relation"])),
+                )
+            )
+        return graph
 
 
 @dataclass(frozen=True)
@@ -63,6 +297,10 @@ class VersionRegistry:
     def __init__(self) -> None:
         self._entries: list[VersionEntry] = []
         self._by_version: dict[tuple[int, int, int, str | None], VersionEntry] = {}
+        self._impacts: dict[
+            tuple[int, int, int, str | None],
+            ImpactReport,
+        ] = {}
 
     @staticmethod
     def _key(version: SemVer) -> tuple[int, int, int, str | None]:
@@ -114,15 +352,44 @@ class VersionRegistry:
     def history(self) -> tuple[VersionEntry, ...]:
         return tuple(self._entries)
 
+    def record_impact(
+        self,
+        version: SemVer | str,
+        report: ImpactReport,
+    ) -> None:
+        entry = self.get(version)
+        key = self._key(entry.version)
+        if key in self._impacts:
+            raise ValueError(f"impact report already exists: {entry.version}")
+        if not report.changed_artifacts:
+            raise ValueError("impact report must name changed artifacts")
+        self._impacts[key] = report
+
+    def impact_for(self, version: SemVer | str) -> ImpactReport:
+        entry = self.get(version)
+        try:
+            return self._impacts[self._key(entry.version)]
+        except KeyError as exc:
+            raise KeyError(f"no impact report for version: {entry.version}") from exc
+
     def to_dict(self) -> dict[str, Any]:
+        impacts = [
+            {
+                "version": str(entry.version),
+                "impact": self._impacts[self._key(entry.version)].to_dict(),
+            }
+            for entry in self._entries
+            if self._key(entry.version) in self._impacts
+        ]
         return {
-            "schema_version": "1.0.0",
+            "schema_version": "1.1.0",
             "entries": [entry.to_dict() for entry in self._entries],
+            "impacts": impacts,
         }
 
     @classmethod
     def from_dict(cls, payload: dict[str, Any]) -> VersionRegistry:
-        if payload.get("schema_version") != "1.0.0":
+        if payload.get("schema_version") not in {"1.0.0", "1.1.0"}:
             raise ValueError("unsupported version-ledger schema")
         registry = cls()
         for raw in payload.get("entries", []):
@@ -151,6 +418,11 @@ class VersionRegistry:
                     else datetime.now(UTC),
                     metadata=dict(raw.get("metadata", {})),
                 )
+            )
+        for raw in payload.get("impacts", ()):
+            registry.record_impact(
+                str(raw["version"]),
+                ImpactReport.from_dict(raw["impact"]),
             )
         return registry
 

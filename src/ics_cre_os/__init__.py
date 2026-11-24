@@ -75,13 +75,23 @@ from .sstp import (
     standard_scenarios,
 )
 from .version import SemVer
-from .vgt import ChangeKind, VersionEntry, VersionRegistry
+from .vgt import (
+    ArtifactDependency,
+    ChangeKind,
+    DependencyRelation,
+    ImpactPath,
+    ImpactReport,
+    VersionDependencyGraph,
+    VersionEntry,
+    VersionRegistry,
+)
 
 __all__ = [
     "FRLS",
     "INDICATORS",
     "METRIC_DIMENSION_SPECS",
     "NDSS",
+    "ArtifactDependency",
     "AuditChangeReport",
     "CRCSPSolver",
     "CRVVector",
@@ -97,6 +107,7 @@ __all__ = [
     "ControlFinding",
     "Decision",
     "DecisionBrief",
+    "DependencyRelation",
     "DimensionAssessment",
     "DimensionSpec",
     "EvidenceCatalog",
@@ -104,6 +115,8 @@ __all__ = [
     "EvidenceRecord",
     "EvidenceSpan",
     "GovernanceLayer",
+    "ImpactPath",
+    "ImpactReport",
     "IndicatorDescriptor",
     "MBCLAssessment",
     "MBCLResult",
@@ -129,6 +142,7 @@ __all__ = [
     "TaskQualityPolicy",
     "TaskQualityReport",
     "UncertaintyInterval",
+    "VersionDependencyGraph",
     "VersionEntry",
     "VersionRegistry",
     "agency_diversity",

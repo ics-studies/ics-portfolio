@@ -25,6 +25,8 @@ without losing their product boundaries.
   metrics, failure attribution and reproducibility metadata;
 - an append-only VGT version ledger whose rollback operation creates a new
   forward SemVer version and whose history can be exported and restored;
+- a VGT dependency-impact graph with shortest impact paths, cycle detection,
+  unresolved-artifact reporting and version-linked impact reports;
 - a neutral `PortableAuditRecord` used by both current audit products.
 - a version-to-version audit comparison for added, removed, improved and
   regressed controls.
