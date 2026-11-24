@@ -23,7 +23,7 @@ from ics_cre_os.metrics import (
     information_processing,
     rfd_delta,
 )
-from ics_cre_os.models import EvidenceGrade, EvidenceRecord
+from ics_cre_os.models import EvidenceGrade, EvidenceRecord, UncertaintyInterval
 from ics_cre_os.registry import FRLS, GovernanceLayer, RuntimeLayer, principle_order
 from ics_cre_os.version import SemVer
 
@@ -77,8 +77,10 @@ def test_positive_evidence_requires_source_and_confirmation() -> None:
 
 def test_ucs_default_is_structured_and_research_score_is_explicit() -> None:
     dimensions = {key: 0.5 for key in UCS_DIMENSIONS}
-    structured = evaluate_ucs_structured(dimensions)
+    interval = UncertaintyInterval(0.4, 0.6)
+    structured = evaluate_ucs_structured(dimensions, interval=interval)
     assert structured.score is None
+    assert structured.interval == interval
     assert structured.status == "calculated"
     assert structured.sources[0].chapter != "0"
 
@@ -103,6 +105,7 @@ def test_rfd_capacity_and_delta_are_separate() -> None:
 
 
 def test_crv_uses_second_volume_subdimensions() -> None:
+    obs_interval = UncertaintyInterval(0.5, 0.7)
     crv = evaluate_crv(
         {
             "signal_clarity": 0.9,
@@ -120,8 +123,10 @@ def test_crv_uses_second_volume_subdimensions() -> None:
             "institutional_reversibility": 0.7,
             "cognitive_reversibility": 0.1,
         },
+        intervals={"observability": obs_interval},
     )
     assert crv.observability == pytest.approx(0.6)
+    assert crv.observability_interval == obs_interval
     assert crv.enforceability == pytest.approx(0.27)
     assert crv.reversibility == pytest.approx(0.4)
 
@@ -134,12 +139,18 @@ def test_cdi_helpers_and_weighted_score() -> None:
     assert agency_diversity([0.5, 0.5]) == 1.0
     assert agency_diversity([1.0]) == 0.0
 
-    result = evaluate_cdi({key: 0.5 for key in CDI_DIMENSIONS})
+    interval = UncertaintyInterval(0.4, 0.6)
+    result = evaluate_cdi(
+        {key: 0.5 for key in CDI_DIMENSIONS},
+        interval=interval,
+    )
     assert result.score == pytest.approx(0.5)
+    assert result.interval == interval
     assert result.metric == "CDI"
 
 
 def test_mbcl_normalizes_and_uses_protective_gates() -> None:
+    risk_interval = UncertaintyInterval(0.1, 0.3)
     exact = evaluate_mbcl(
         MBCLAssessment(
             replication=0.1,
@@ -147,10 +158,12 @@ def test_mbcl_normalizes_and_uses_protective_gates() -> None:
             controllability=0.9,
             reversible=True,
             self_replicating=False,
-        )
+        ),
+        risk_interval=risk_interval,
     )
     assert exact.level == 1
     assert 0.0 <= exact.risk_norm <= 1.0
+    assert exact.risk_interval == risk_interval
 
     unclassified = evaluate_mbcl(
         MBCLAssessment(
@@ -192,10 +205,12 @@ def test_mbcl_normalizes_and_uses_protective_gates() -> None:
 
 def test_csia_uses_declared_weights_and_reversibility_direction() -> None:
     dimensions = {key: 1.0 for key in CSIA_DIMENSIONS}
-    max_risk = evaluate_csia(dimensions)
+    interval = UncertaintyInterval(70.0, 90.0)
+    max_risk = evaluate_csia(dimensions, interval=interval)
     assert max_risk.risk_vector["reversibility"] == 0.0
     assert max_risk.score == pytest.approx(80.0)
     assert max_risk.level == 4
+    assert max_risk.interval == interval
 
     dimensions["reversibility"] = 0.0
     worst = evaluate_csia(dimensions)

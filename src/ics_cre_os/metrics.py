@@ -98,13 +98,17 @@ def _normalized_weights(
     return result
 
 
-def evaluate_ucs_structured(dimensions: Mapping[str, float]) -> MetricResult:
+def evaluate_ucs_structured(
+    dimensions: Mapping[str, float],
+    interval: UncertaintyInterval | None = None,
+) -> MetricResult:
     vector = _validate_vector(dimensions, UCS_DIMENSIONS, "UCS")
     return MetricResult(
         metric="UCS",
         metric_version="2.0.0",
         dimensions=vector,
         score=None,
+        interval=interval,
         sources=[
             SourceRef(2, "23", "23.1-23.4"),
             SourceRef(5, "14", "14.4"),
@@ -122,8 +126,9 @@ def evaluate_ucs_structured(dimensions: Mapping[str, float]) -> MetricResult:
 def evaluate_ucs_research_score(
     dimensions: Mapping[str, float],
     weights: Mapping[str, float] | None = None,
+    interval: UncertaintyInterval | None = None,
 ) -> MetricResult:
-    result = evaluate_ucs_structured(dimensions)
+    result = evaluate_ucs_structured(dimensions, interval=interval)
     selected = _normalized_weights(
         weights or UCS_RESEARCH_WEIGHTS,
         UCS_DIMENSIONS,
@@ -208,6 +213,9 @@ class CRVVector:
     observability: float
     enforceability: float
     reversibility: float
+    observability_interval: UncertaintyInterval | None = None
+    enforceability_interval: UncertaintyInterval | None = None
+    reversibility_interval: UncertaintyInterval | None = None
 
 
 def evaluate_crv(
@@ -216,6 +224,7 @@ def evaluate_crv(
     reversibility: Mapping[str, float],
     observability_weights: Mapping[str, float] | None = None,
     reversibility_weights: Mapping[str, float] | None = None,
+    intervals: Mapping[str, UncertaintyInterval] | None = None,
 ) -> CRVVector:
     obs = _validate_vector(observability, CRV_OBS_SUBDIMENSIONS, "CRV observability")
     enf = _validate_vector(enforceability, CRV_ENF_SUBDIMENSIONS, "CRV enforceability")
@@ -241,10 +250,21 @@ def evaluate_crv(
         * enf["monitoring_intensity"]
     )
     reversibility_score = sum(rev_w[key] * rev[key] for key in CRV_REV_SUBDIMENSIONS)
+    interval_map = dict(intervals or {})
+    unknown_intervals = set(interval_map) - {
+        "observability",
+        "enforceability",
+        "reversibility",
+    }
+    if unknown_intervals:
+        raise ValueError(f"unknown CRV interval keys: {sorted(unknown_intervals)}")
     return CRVVector(
         observability=round(observability_score, 6),
         enforceability=round(enforceability_score, 6),
         reversibility=round(reversibility_score, 6),
+        observability_interval=interval_map.get("observability"),
+        enforceability_interval=interval_map.get("enforceability"),
+        reversibility_interval=interval_map.get("reversibility"),
     )
 
 
@@ -288,6 +308,7 @@ def agency_diversity(proportions: Mapping[str, float] | list[float]) -> float:
 def evaluate_cdi(
     dimensions: Mapping[str, float],
     weights: Mapping[str, float] | None = None,
+    interval: UncertaintyInterval | None = None,
 ) -> MetricResult:
     vector = _validate_vector(dimensions, CDI_DIMENSIONS, "CDI")
     selected = _normalized_weights(
@@ -301,6 +322,7 @@ def evaluate_cdi(
         metric_version="2.0.0",
         dimensions=vector,
         score=round(score, 6),
+        interval=interval,
         sources=[SourceRef(2, "25", "25.1"), SourceRef(3, "7", "7.1-7.4")],
         warnings=[
             "CDI is not a ranking tool and must report its weight profile and uncertainty."
@@ -330,6 +352,7 @@ class MBCLResult:
     risk_norm: float
     possible_levels: tuple[int, ...]
     reasons: tuple[str, ...]
+    risk_interval: UncertaintyInterval | None = None
 
 
 def _mbcl_band(value: float) -> int:
@@ -359,6 +382,7 @@ def evaluate_mbcl(
     alpha: float = 1.0 / 3.0,
     beta: float = 1.0 / 3.0,
     gamma: float = 1.0 / 3.0,
+    risk_interval: UncertaintyInterval | None = None,
 ) -> MBCLResult:
     r = _bounded(assessment.replication, "MBCL replication")
     i = _bounded(assessment.impact, "MBCL impact")
@@ -376,6 +400,7 @@ def evaluate_mbcl(
             risk_norm=risk_norm,
             possible_levels=(4,),
             reasons=("existential_risk_gate",),
+            risk_interval=risk_interval,
         )
     if assessment.reversible and assessment.self_replicating:
         return MBCLResult(
@@ -386,6 +411,7 @@ def evaluate_mbcl(
             reasons=(
                 "rule conflict: reversibility caps level at 2; self-replication floors it at 3",
             ),
+            risk_interval=risk_interval,
         )
 
     bands = {
@@ -402,6 +428,7 @@ def evaluate_mbcl(
                 risk_norm=risk_norm,
                 possible_levels=(2, 3, 4),
                 reasons=("MBCL-1 requires full reversibility",),
+                risk_interval=risk_interval,
             )
         if level == 2 and not (
             assessment.reversible or assessment.partially_reversible
@@ -412,6 +439,7 @@ def evaluate_mbcl(
                 risk_norm=risk_norm,
                 possible_levels=(3, 4),
                 reasons=("MBCL-2 requires reversible or partially reversible impact",),
+                risk_interval=risk_interval,
             )
         if level == 3 and not (
             assessment.self_replicating or not assessment.reversible
@@ -422,6 +450,7 @@ def evaluate_mbcl(
                 risk_norm=risk_norm,
                 possible_levels=(1, 2),
                 reasons=("MBCL-3 requires self-replication or irreversibility",),
+                risk_interval=risk_interval,
             )
         if level == 4 and not assessment.existential_risk:
             return MBCLResult(
@@ -430,6 +459,7 @@ def evaluate_mbcl(
                 risk_norm=risk_norm,
                 possible_levels=(),
                 reasons=("MBCL-4 requires an existential-risk determination",),
+                risk_interval=risk_interval,
             )
         if assessment.reversible and level > 2:
             return MBCLResult(
@@ -438,6 +468,7 @@ def evaluate_mbcl(
                 risk_norm=risk_norm,
                 possible_levels=(1, 2),
                 reasons=("reversibility_cap", "mixed rule inputs"),
+                risk_interval=risk_interval,
             )
         if assessment.self_replicating and level < 3:
             return MBCLResult(
@@ -446,6 +477,7 @@ def evaluate_mbcl(
                 risk_norm=risk_norm,
                 possible_levels=(3, 4),
                 reasons=("self_replication_floor", "mixed rule inputs"),
+                risk_interval=risk_interval,
             )
         return MBCLResult(
             level=level,
@@ -453,6 +485,7 @@ def evaluate_mbcl(
             risk_norm=risk_norm,
             possible_levels=(level,),
             reasons=("all dimension bands agree",),
+            risk_interval=risk_interval,
         )
 
     possible = (1, 2, 3, 4)
@@ -469,6 +502,7 @@ def evaluate_mbcl(
         risk_norm=risk_norm,
         possible_levels=possible,
         reasons=tuple(reasons),
+        risk_interval=risk_interval,
     )
 
 
@@ -478,11 +512,13 @@ class CSIAResult:
     score: float
     level: int
     risk_vector: dict[str, float]
+    interval: UncertaintyInterval | None = None
 
 
 def evaluate_csia(
     dimensions: Mapping[str, float],
     weights: Mapping[str, float] | None = None,
+    interval: UncertaintyInterval | None = None,
 ) -> CSIAResult:
     vector = _validate_vector(dimensions, CSIA_DIMENSIONS, "CSIA")
     selected = _normalized_weights(
@@ -500,4 +536,5 @@ def evaluate_csia(
         score=score,
         level=level,
         risk_vector=risk_vector,
+        interval=interval,
     )
