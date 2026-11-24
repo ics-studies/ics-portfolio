@@ -16,6 +16,8 @@ without losing their product boundaries.
 - the five canonical red lines, FRL-1 to FRL-5;
 - the six indicator reference calculators;
 - a finite-action CR-CSP reference solver with context-dependent lexical order;
+- a machine-readable CR-CSP proof trace that records redline evidence IDs,
+  missing-evidence requests, and the exact score order used for ranking;
 - an NDSS decision-support report that cannot replace human or institutional
   judgment;
 - a deterministic SSTP scenario runner with four baseline scenario types;

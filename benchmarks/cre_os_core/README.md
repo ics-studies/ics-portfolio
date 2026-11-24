@@ -11,3 +11,15 @@ python benchmarks\cre_os_core\benchmark.py --iterations 10000
 Results depend on the machine and Python runtime. Store each measured result
 with its date and environment; never replace a measured result with a design
 target.
+
+## CR-CSP scale baseline
+
+```powershell
+python benchmarks\cre_os_core\crcsp_scale.py `
+  --sizes 100 1000 5000 `
+  --output validation\cre_os_crcsp_scale_2026-11-25.json
+```
+
+The scale baseline verifies that exclusions, ranking positions and proof
+entries are emitted for each measured size. It is an engineering throughput
+measurement, not evidence that normative decisions are correct.

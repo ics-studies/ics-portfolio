@@ -9,7 +9,16 @@ from .audit import (
     PortableAuditRecord,
     compare_audits,
 )
-from .crcsp import CandidateAction, ContextKind, CRCSPSolver, Decision, RedlineFinding
+from .crcsp import (
+    CandidateAction,
+    ConstraintKind,
+    ConstraintProof,
+    ContextKind,
+    CRCSPSolver,
+    Decision,
+    RankingProof,
+    RedlineFinding,
+)
 from .evidence_assessment import (
     METRIC_DIMENSION_SPECS,
     DimensionAssessment,
@@ -77,6 +86,8 @@ __all__ = [
     "ChangeDirection",
     "ChangeKind",
     "ChangeType",
+    "ConstraintKind",
+    "ConstraintProof",
     "ContextKind",
     "ControlChange",
     "ControlFinding",
@@ -96,6 +107,7 @@ __all__ = [
     "MetricEvidenceAssessment",
     "MetricResult",
     "PortableAuditRecord",
+    "RankingProof",
     "RedlineFinding",
     "RuleDefinition",
     "RuleRegistry",

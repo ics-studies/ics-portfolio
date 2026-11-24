@@ -2,7 +2,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .crcsp import CandidateAction, ContextKind, CRCSPSolver, Decision
+from .crcsp import (
+    CandidateAction,
+    ConstraintProof,
+    ContextKind,
+    CRCSPSolver,
+    Decision,
+    RankingProof,
+)
 from .models import MetricResult, SourceRef
 from .serialization import to_jsonable
 
@@ -14,6 +21,8 @@ class DecisionBrief:
     alternatives: tuple[str, ...]
     priority: tuple[str, ...]
     excluded_actions: tuple[str, ...]
+    constraint_proofs: tuple[ConstraintProof, ...]
+    ranking_proof: tuple[RankingProof, ...]
     metric_summary: dict[str, float | None]
     evidence_requests: tuple[str, ...]
     warnings: tuple[str, ...]
@@ -73,6 +82,10 @@ class NDSS:
             excluded_actions=tuple(
                 excluded.action_id for excluded in solution.excluded
             ),
+            constraint_proofs=tuple(
+                proof for excluded in solution.excluded for proof in excluded.proof
+            ),
+            ranking_proof=solution.ranking_proof,
             metric_summary={metric.metric: metric.score for metric in metrics},
             evidence_requests=evidence_requests,
             warnings=warnings,

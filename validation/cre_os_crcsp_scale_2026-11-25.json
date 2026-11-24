@@ -1,0 +1,41 @@
+{
+  "benchmark": "ics_cre_os_crcsp_finite_action_scale",
+  "date": "2026-11-25",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 60 Stepping 3, GenuineIntel"
+  },
+  "scope": "single-process local reference implementation",
+  "results": [
+    {
+      "candidate_actions": 100,
+      "elapsed_seconds": 0.000648,
+      "candidates_per_second": 154368.632,
+      "selected": "action-00099",
+      "excluded": 20,
+      "ranked": 80,
+      "proof_entries": 100
+    },
+    {
+      "candidate_actions": 1000,
+      "elapsed_seconds": 0.005477,
+      "candidates_per_second": 182595.041,
+      "selected": "action-00908",
+      "excluded": 200,
+      "ranked": 800,
+      "proof_entries": 1000
+    },
+    {
+      "candidate_actions": 5000,
+      "elapsed_seconds": 0.031737,
+      "candidates_per_second": 157543.332,
+      "selected": "action-02423",
+      "excluded": 1000,
+      "ranked": 4000,
+      "proof_entries": 5000
+    }
+  ],
+  "claim_boundary": "Engineering throughput baseline only; not scientific validation, stress certification, or an external customer benchmark."
+}

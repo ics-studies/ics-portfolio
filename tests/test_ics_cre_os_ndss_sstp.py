@@ -5,7 +5,12 @@ import random
 
 import pytest
 
-from ics_cre_os.crcsp import CandidateAction, ContextKind, Decision
+from ics_cre_os.crcsp import (
+    CandidateAction,
+    ContextKind,
+    Decision,
+    RedlineFinding,
+)
 from ics_cre_os.models import MetricResult, SourceRef
 from ics_cre_os.ndss import NDSS
 from ics_cre_os.sstp import (
@@ -43,6 +48,7 @@ def test_ndss_preserves_claim_boundary_and_requests_review() -> None:
     assert report.recommended_action is None
     assert report.human_review_required is True
     assert report.evidence_requests == ("rollback_test",)
+    assert report.constraint_proofs[0].missing_evidence == ("rollback_test",)
     assert "decision support only" in report.claim_boundary
     json.dumps(report.to_dict(), ensure_ascii=False)
 
@@ -93,6 +99,29 @@ def test_ndss_rejects_duplicate_or_unsourced_metrics() -> None:
     )
     with pytest.raises(ValueError, match="source"):
         NDSS().assess([action("one")], [unsourced])
+
+
+def test_ndss_exposes_redline_evidence_in_its_decision_trace() -> None:
+    metric = MetricResult(
+        metric="CRV",
+        metric_version="2.0.0",
+        dimensions={"observability": 0.8},
+        sources=(SourceRef(2, "24", "24.5"),),
+    )
+    forbidden = CandidateAction(
+        "forbidden",
+        {"RFP": 1.0, "NRP": 1.0, "REV": 1.0},
+        redline_findings=(
+            RedlineFinding("FRL-5", ("audit:closeability",), "no shutdown path"),
+        ),
+    )
+    report = NDSS().assess(
+        [forbidden, action("permitted")],
+        [metric],
+    )
+    assert report.recommended_action == "permitted"
+    assert report.constraint_proofs[0].evidence_ids == ("audit:closeability",)
+    assert report.ranking_proof[0].action_id == "permitted"
 
 
 def test_sstp_suite_preserves_order() -> None:
