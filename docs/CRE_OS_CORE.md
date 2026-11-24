@@ -123,6 +123,17 @@ dimension blocks the metric and identifies the missing dimensions. It records
 reviewer judgment; it does not claim that software has automatically inferred
 the correct dimension value from text.
 
+NDSS can be run locally from a JSON input containing candidate actions and
+metric results:
+
+```powershell
+ics-cre-os decide --input examples\ndss_decision.json
+```
+
+The output includes excluded actions, machine-readable redline or evidence-gap
+proofs, the ranking scores actually used, and metric details. It remains a
+decision-support report, not an institutional decision.
+
 ## Validation
 
 ```powershell

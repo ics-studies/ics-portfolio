@@ -24,7 +24,8 @@ from .metrics import (
     evaluate_ucs_research_score,
     evaluate_ucs_structured,
 )
-from .models import EvidenceRecord, UncertaintyInterval
+from .models import EvidenceRecord, SourceRef, UncertaintyInterval
+from .rules import INDICATORS
 from .serialization import to_jsonable
 from .version import SemVer
 
@@ -48,6 +49,15 @@ _METRIC_ALIASES = {
 _METRIC_NAMES = {
     "ucs": "UCS",
     "rfd": "RFD_capacity",
+    "crv": "CRV",
+    "cdi": "CDI",
+    "mbcl": "MBCL",
+    "csia": "CSIA",
+}
+
+_INDICATOR_IDS = {
+    "ucs": "UCS",
+    "rfd": "RFD",
     "crv": "CRV",
     "cdi": "CDI",
     "mbcl": "MBCL",
@@ -269,6 +279,7 @@ class MetricComputation:
     evidence_ids: tuple[str, ...] = ()
     evidence: tuple[EvidenceRecord, ...] = ()
     dimension_trace: tuple[DimensionAssessment, ...] = ()
+    sources: tuple[SourceRef, ...] = ()
     missing_dimensions: tuple[str, ...] = ()
     warnings: tuple[str, ...] = ()
 
@@ -278,6 +289,7 @@ class MetricComputation:
         self.evidence_ids = tuple(self.evidence_ids)
         self.evidence = tuple(self.evidence)
         self.dimension_trace = tuple(self.dimension_trace)
+        self.sources = tuple(self.sources)
         self.missing_dimensions = tuple(self.missing_dimensions)
         self.warnings = tuple(self.warnings)
         if self.status == "not_assessable" and self.result is not None:
@@ -335,6 +347,7 @@ def compute_metric_from_evidence(
             evidence_ids=assessment.evidence_ids,
             evidence=evidence,
             dimension_trace=tuple(assessment.items.values()),
+            sources=INDICATORS[_INDICATOR_IDS[assessment.metric]].sources,
             missing_dimensions=assessment.missing_dimensions,
             warnings=(
                 (
@@ -407,6 +420,7 @@ def compute_metric_from_evidence(
         evidence_ids=assessment.evidence_ids,
         evidence=evidence,
         dimension_trace=tuple(assessment.items.values()),
+        sources=INDICATORS[_INDICATOR_IDS[assessment.metric]].sources,
         warnings=(
             (
                 "Dimension values are confirmed reviewer judgments linked to "

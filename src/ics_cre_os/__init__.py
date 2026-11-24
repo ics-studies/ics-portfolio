@@ -53,7 +53,7 @@ from .models import (
     SourceRef,
     UncertaintyInterval,
 )
-from .ndss import NDSS, DecisionBrief
+from .ndss import NDSS, DecisionBrief, MetricDecisionSummary
 from .registry import FRLS, GovernanceLayer, RuntimeLayer
 from .rules import (
     INDICATORS,
@@ -121,6 +121,7 @@ __all__ = [
     "MBCLAssessment",
     "MBCLResult",
     "MetricComputation",
+    "MetricDecisionSummary",
     "MetricEvidenceAssessment",
     "MetricResult",
     "PortableAuditRecord",

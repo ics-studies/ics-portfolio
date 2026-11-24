@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
+from .crcsp import CandidateAction, ContextKind, RedlineFinding
 from .metrics import (
     MBCLAssessment,
     evaluate_cdi,
@@ -18,6 +19,8 @@ from .metrics import (
     evaluate_ucs_structured,
     rfd_delta,
 )
+from .models import MetricResult, SourceRef
+from .ndss import NDSS
 from .serialization import to_json
 from .version import SemVer
 
@@ -59,6 +62,56 @@ def _evaluate(metric: str, payload: dict[str, Any]) -> Any:
     raise ValueError(f"unknown metric: {metric}")
 
 
+def _decision_brief(payload: dict[str, Any]) -> Any:
+    actions = []
+    for raw in payload.get("actions", ()):
+        actions.append(
+            CandidateAction(
+                action_id=str(raw["action_id"]),
+                principle_scores={
+                    str(key): float(value)
+                    for key, value in dict(raw["principle_scores"]).items()
+                },
+                redline_findings=tuple(
+                    RedlineFinding(
+                        redline_id=str(item["redline_id"]),
+                        evidence_ids=tuple(
+                            str(value) for value in item.get("evidence_ids", ())
+                        ),
+                        rationale=str(item["rationale"]),
+                    )
+                    for item in raw.get("redline_findings", ())
+                ),
+                evidence_gaps=tuple(
+                    str(value) for value in raw.get("evidence_gaps", ())
+                ),
+            )
+        )
+    metrics = []
+    for raw in payload.get("metrics", ()):
+        metrics.append(
+            MetricResult(
+                metric=str(raw["metric"]),
+                metric_version=str(raw["metric_version"]),
+                dimensions={
+                    str(key): float(value)
+                    for key, value in dict(raw["dimensions"]).items()
+                },
+                score=float(raw["score"]) if raw.get("score") is not None else None,
+                sources=tuple(SourceRef(**source) for source in raw.get("sources", ())),
+                warnings=tuple(str(value) for value in raw.get("warnings", ())),
+                claim_boundary=str(raw.get("claim_boundary", "")),
+                status=str(raw.get("status", "calculated")),
+            )
+        )
+    return NDSS().assess(
+        actions,
+        metrics,
+        context=ContextKind(str(payload.get("context", ContextKind.ROUTINE.value))),
+        escalate_on_evidence_gap=bool(payload.get("escalate_on_evidence_gap", False)),
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ics-cre-os")
     parser.add_argument("--version", action="version", version=__version__)
@@ -71,13 +124,19 @@ def main(argv: list[str] | None = None) -> int:
     metric.add_argument("name", choices=["ucs", "rfd", "crv", "cdi", "mbcl", "csia"])
     metric.add_argument("--input", required=True, help="JSON file or '-' for stdin")
 
+    decision = commands.add_parser("decide")
+    decision.add_argument("--input", required=True, help="JSON file or '-' for stdin")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "check-version":
             parsed = SemVer.parse(args.version)
             print(parsed)
             return 0
-        result = _evaluate(args.name, _load_json(args.input))
+        if args.command == "decide":
+            result = _decision_brief(_load_json(args.input))
+        else:
+            result = _evaluate(args.name, _load_json(args.input))
         print(to_json(result, pretty=True))
         return 0
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:

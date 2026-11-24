@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import random
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -12,7 +13,24 @@ from ics_cre_os.crcsp import (
     Decision,
     RedlineFinding,
 )
-from ics_cre_os.models import MetricResult, SourceRef
+from ics_cre_os.evidence_assessment import (
+    DimensionAssessment,
+    MetricEvidenceAssessment,
+    compute_metric_from_evidence,
+)
+from ics_cre_os.metrics import (
+    CRV_ENF_SUBDIMENSIONS,
+    CRV_OBS_SUBDIMENSIONS,
+    CRV_REV_SUBDIMENSIONS,
+    UCS_DIMENSIONS,
+)
+from ics_cre_os.models import (
+    EvidenceGrade,
+    EvidenceRecord,
+    EvidenceSpan,
+    MetricResult,
+    SourceRef,
+)
 from ics_cre_os.ndss import NDSS
 from ics_cre_os.sstp import (
     Scenario,
@@ -22,6 +40,8 @@ from ics_cre_os.sstp import (
     standard_scenarios,
 )
 from ics_cre_os.version import SemVer
+
+REVIEWED_AT = datetime(2026, 11, 25, 0, 30, tzinfo=UTC)
 
 
 def action(name: str, *, gap: str | None = None) -> CandidateAction:
@@ -134,6 +154,105 @@ def test_ndss_exposes_redline_evidence_in_its_decision_trace() -> None:
     assert report.recommended_action == "permitted"
     assert report.constraint_proofs[0].evidence_ids == ("audit:closeability",)
     assert report.ranking_proof[0].action_id == "permitted"
+
+
+def test_ndss_turns_not_assessable_metrics_into_review_requests() -> None:
+    evidence = MetricResult(
+        metric="CRV",
+        metric_version="2.0.0",
+        dimensions={"observability": 0.8},
+        sources=(SourceRef(2, "24", "24.5"),),
+    )
+    evidence_record = EvidenceRecord(
+        "reviewed input",
+        EvidenceGrade.DOCUMENTED,
+        spans=(
+            EvidenceSpan(
+                "review:1",
+                SourceRef(0, "review", version=None, work="TEST"),
+                "input",
+            ),
+        ),
+    )
+    items = {
+        key: DimensionAssessment(
+            key,
+            0.5,
+            evidence_ids=("review:1",),
+            rubric_id="UCS-2.0.0",
+            rationale="reviewed",
+        )
+        for key in UCS_DIMENSIONS
+    }
+    items["sociality"] = DimensionAssessment(
+        "sociality",
+        None,
+        missing_evidence=("affected-party evidence",),
+    )
+    computation = compute_metric_from_evidence(
+        MetricEvidenceAssessment(
+            "ucs",
+            items,
+            reviewer_id="reviewer",
+            reviewed_at=REVIEWED_AT,
+            confirmed=True,
+        ),
+        [evidence_record],
+    )
+    report = NDSS().assess([action("candidate")], [evidence, computation])
+    assert report.human_review_required is True
+    assert any("UCS: missing" in request for request in report.evidence_requests)
+    detail = next(item for item in report.metric_details if item.metric == "UCS")
+    assert detail.status == "not_assessable"
+    assert detail.missing_dimensions == ("sociality",)
+
+
+def test_ndss_accepts_evidence_linked_vector_metrics() -> None:
+    evidence_record = EvidenceRecord(
+        "reviewed CRV input",
+        EvidenceGrade.DOCUMENTED,
+        spans=(
+            EvidenceSpan(
+                "review:crv",
+                SourceRef(0, "review", version=None, work="TEST"),
+                "input",
+            ),
+        ),
+    )
+    keys = (
+        *CRV_OBS_SUBDIMENSIONS,
+        *CRV_ENF_SUBDIMENSIONS,
+        *CRV_REV_SUBDIMENSIONS,
+    )
+    items = {
+        key: DimensionAssessment(
+            key,
+            0.5,
+            evidence_ids=("review:crv",),
+            rubric_id="CRV-2.0.0",
+            rationale="reviewed",
+        )
+        for key in keys
+    }
+    computation = compute_metric_from_evidence(
+        MetricEvidenceAssessment(
+            "crv",
+            items,
+            reviewer_id="reviewer",
+            reviewed_at=REVIEWED_AT,
+            confirmed=True,
+        ),
+        [evidence_record],
+    )
+    report = NDSS().assess([action("candidate")], [computation])
+    detail = report.metric_details[0]
+    assert detail.metric == "CRV"
+    assert detail.score is None
+    assert set(detail.dimensions) == {
+        "observability",
+        "enforceability",
+        "reversibility",
+    }
 
 
 def test_sstp_suite_preserves_order() -> None:

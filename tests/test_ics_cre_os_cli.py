@@ -31,3 +31,61 @@ def test_cli_evaluates_metric(tmp_path, capsys) -> None:
     output = json.loads(capsys.readouterr().out)
     assert output["metric"] == "UCS"
     assert output["status"] == "experimental"
+
+
+def test_cli_builds_decision_brief_with_proof_trace(tmp_path, capsys) -> None:
+    path = tmp_path / "decision.json"
+    path.write_text(
+        json.dumps(
+            {
+                "context": "deep_uncertainty",
+                "actions": [
+                    {
+                        "action_id": "permitted",
+                        "principle_scores": {
+                            "RFP": 0.8,
+                            "NRP": 0.7,
+                            "REV": 0.9,
+                        },
+                    },
+                    {
+                        "action_id": "forbidden",
+                        "principle_scores": {
+                            "RFP": 1.0,
+                            "NRP": 1.0,
+                            "REV": 1.0,
+                        },
+                        "redline_findings": [
+                            {
+                                "redline_id": "FRL-5",
+                                "evidence_ids": ["audit:kill-switch"],
+                                "rationale": "No verified shutdown path.",
+                            }
+                        ],
+                    },
+                ],
+                "metrics": [
+                    {
+                        "metric": "CRV",
+                        "metric_version": "2.0.0",
+                        "dimensions": {"observability": 0.7},
+                        "score": 0.7,
+                        "sources": [
+                            {
+                                "volume": 2,
+                                "chapter": "24",
+                                "section": "24.5",
+                            }
+                        ],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert main(["decide", "--input", str(path)]) == 0
+    output = json.loads(capsys.readouterr().out)
+    assert output["recommended_action"] == "permitted"
+    assert output["constraint_proofs"][0]["evidence_ids"] == ["audit:kill-switch"]
+    assert output["ranking_proof"][0]["action_id"] == "permitted"
+    assert output["metric_details"][0]["metric"] == "CRV"

@@ -127,6 +127,7 @@ def test_complete_ucs_attaches_evidence_and_reviewer_trace() -> None:
     assert computation.result.evidence[0].spans[0].evidence_id == "evidence:p1"
     assert computation.reviewer_id == "rule-based-review-2026-11-24"
     assert computation.reviewed_at == REVIEWED_AT
+    assert computation.sources
     serialized = computation.to_dict()
     assert serialized["result"]["metric"] == "UCS"
     assert serialized["dimension_trace"][0]["rubric_id"] == "TEST-2.0.0"
