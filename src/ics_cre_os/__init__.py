@@ -10,6 +10,15 @@ from .audit import (
     compare_audits,
 )
 from .crcsp import CandidateAction, ContextKind, CRCSPSolver, Decision, RedlineFinding
+from .evidence_assessment import (
+    METRIC_DIMENSION_SPECS,
+    DimensionAssessment,
+    DimensionSpec,
+    EvidenceCatalog,
+    MetricComputation,
+    MetricEvidenceAssessment,
+    compute_metric_from_evidence,
+)
 from .metrics import (
     CRVVector,
     CSIAResult,
@@ -58,6 +67,7 @@ from .vgt import ChangeKind, VersionEntry, VersionRegistry
 __all__ = [
     "FRLS",
     "INDICATORS",
+    "METRIC_DIMENSION_SPECS",
     "NDSS",
     "AuditChangeReport",
     "CRCSPSolver",
@@ -72,6 +82,9 @@ __all__ = [
     "ControlFinding",
     "Decision",
     "DecisionBrief",
+    "DimensionAssessment",
+    "DimensionSpec",
+    "EvidenceCatalog",
     "EvidenceGrade",
     "EvidenceRecord",
     "EvidenceSpan",
@@ -79,6 +92,8 @@ __all__ = [
     "IndicatorDescriptor",
     "MBCLAssessment",
     "MBCLResult",
+    "MetricComputation",
+    "MetricEvidenceAssessment",
     "MetricResult",
     "PortableAuditRecord",
     "RedlineFinding",
@@ -98,6 +113,7 @@ __all__ = [
     "VersionRegistry",
     "agency_diversity",
     "compare_audits",
+    "compute_metric_from_evidence",
     "energy_utilization",
     "evaluate_cdi",
     "evaluate_crv",

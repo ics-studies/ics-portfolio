@@ -10,6 +10,8 @@ without losing their product boundaries.
 
 - strict SemVer 2.0 parsing and increment rules;
 - source references, evidence grades and human-confirmation requirements;
+- an evidence-linked assessment gate that returns `not_assessable` unless every
+  required metric dimension has confirmed evidence, a rubric ID and a rationale;
 - separate governance-layer (`G0`-`G4`) and runtime-layer (`R0`-`R4`) namespaces;
 - the five canonical red lines, FRL-1 to FRL-5;
 - the six indicator reference calculators;
@@ -55,6 +57,62 @@ result = evaluate_csia(
     }
 )
 ```
+
+Production metric use must go through the evidence gate:
+
+```python
+from datetime import datetime, timezone
+
+from ics_cre_os import (
+    DimensionAssessment,
+    EvidenceGrade,
+    EvidenceRecord,
+    EvidenceSpan,
+    MetricEvidenceAssessment,
+    SourceRef,
+    compute_metric_from_evidence,
+)
+
+evidence = EvidenceRecord(
+    "The policy contains an annual review clause.",
+    grade=EvidenceGrade.DOCUMENTED,
+    spans=[
+        EvidenceSpan(
+            "policy:p12",
+            SourceRef(0, "external", version=None, work="customer-policy"),
+            "paragraph 12",
+        )
+    ],
+)
+assessment = MetricEvidenceAssessment(
+    metric="UCS",
+    items={
+        key: DimensionAssessment(
+            key=key,
+            value=0.5,
+            evidence_ids=("policy:p12",),
+            rubric_id="UCS-2.0.0",
+            rationale="Reviewer applied the published dimension rubric.",
+        )
+        for key in (
+            "information_integration",
+            "time_depth",
+            "reflexivity",
+            "value_sensitivity",
+            "sociality",
+        )
+    },
+    reviewer_id="rule-based-review",
+    reviewed_at=datetime.now(timezone.utc),
+    confirmed=True,
+)
+computation = compute_metric_from_evidence(assessment, [evidence])
+```
+
+The evidence gate uses a conservative all-or-nothing rule: one unevidenced
+dimension blocks the metric and identifies the missing dimensions. It records
+reviewer judgment; it does not claim that software has automatically inferred
+the correct dimension value from text.
 
 ## Validation
 
