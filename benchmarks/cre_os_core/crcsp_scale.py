@@ -8,10 +8,21 @@ import time
 from pathlib import Path
 from typing import Any
 
-from ics_cre_os.crcsp import CandidateAction, CRCSPSolver, RedlineFinding
+from ics_cre_os.crcsp import (
+    CandidateAction,
+    ConstraintOperator,
+    ConstraintRule,
+    CRCSPSolver,
+    Decision,
+    RedlineFinding,
+)
+from ics_cre_os.models import SourceRef
 
 
-def build_actions(count: int) -> list[CandidateAction]:
+def build_actions(
+    count: int,
+    constraint_count: int = 0,
+) -> list[CandidateAction]:
     actions: list[CandidateAction] = []
     for index in range(count):
         action_id = f"action-{index:05d}"
@@ -31,21 +42,43 @@ def build_actions(count: int) -> list[CandidateAction]:
                 },
                 redline_findings=redlines,
                 evidence_gaps=evidence_gaps,
+                attributes={
+                    f"policy_{rule_index}": ((index + rule_index) % 101) / 100
+                    for rule_index in range(constraint_count)
+                },
             )
         )
     return actions
 
 
-def measure(count: int) -> dict[str, Any]:
-    actions = build_actions(count)
+def build_constraints(count: int) -> list[ConstraintRule]:
+    return [
+        ConstraintRule(
+            constraint_id=f"policy-{index:03d}",
+            field=f"attributes.policy_{index}",
+            operator=ConstraintOperator.GREATER_OR_EQUAL,
+            expected=0.5,
+            effect=Decision.DEFER,
+            rationale="Benchmark threshold rule.",
+            sources=(SourceRef(1, "10"),),
+        )
+        for index in range(count)
+    ]
+
+
+def measure(count: int, constraint_count: int = 0) -> dict[str, Any]:
+    actions = build_actions(count, constraint_count)
+    constraints = build_constraints(constraint_count)
     started = time.perf_counter()
-    solution = CRCSPSolver().solve(actions)
+    solution = CRCSPSolver().solve(actions, constraints=constraints)
     elapsed = time.perf_counter() - started
     proof_entries = sum(len(item.proof) for item in solution.excluded) + len(
         solution.ranking_proof
     )
     return {
         "candidate_actions": count,
+        "constraint_rules": constraint_count,
+        "constraint_evaluations": len(solution.constraint_evaluations),
         "elapsed_seconds": round(elapsed, 6),
         "candidates_per_second": round(count / elapsed, 3),
         "selected": solution.selected,
@@ -58,10 +91,11 @@ def measure(count: int) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--sizes", nargs="+", type=int, default=[100, 1_000, 5_000])
+    parser.add_argument("--constraint-count", type=int, default=0)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    if any(size < 1 for size in args.sizes):
-        raise SystemExit("all sizes must be positive")
+    if any(size < 1 for size in args.sizes) or args.constraint_count < 0:
+        raise SystemExit("sizes must be positive and constraint-count non-negative")
 
     report = {
         "benchmark": "ics_cre_os_crcsp_finite_action_scale",
@@ -73,7 +107,7 @@ def main() -> None:
             "processor": platform.processor(),
         },
         "scope": "single-process local reference implementation",
-        "results": [measure(size) for size in args.sizes],
+        "results": [measure(size, args.constraint_count) for size in args.sizes],
         "claim_boundary": (
             "Engineering throughput baseline only; not scientific validation, "
             "stress certification, or an external customer benchmark."

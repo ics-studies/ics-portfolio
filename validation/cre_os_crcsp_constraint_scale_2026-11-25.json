@@ -1,0 +1,25 @@
+{
+  "benchmark": "ics_cre_os_crcsp_finite_action_scale",
+  "date": "2026-11-25",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 60 Stepping 3, GenuineIntel"
+  },
+  "scope": "single-process local reference implementation",
+  "results": [
+    {
+      "candidate_actions": 5000,
+      "constraint_rules": 20,
+      "constraint_evaluations": 100000,
+      "elapsed_seconds": 0.909802,
+      "candidates_per_second": 5495.702,
+      "selected": "action-02909",
+      "excluded": 3744,
+      "ranked": 1256,
+      "proof_entries": 52066
+    }
+  ],
+  "claim_boundary": "Engineering throughput baseline only; not scientific validation, stress certification, or an external customer benchmark."
+}

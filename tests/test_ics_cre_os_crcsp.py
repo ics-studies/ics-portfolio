@@ -167,6 +167,19 @@ def test_recorded_scale_baseline_has_complete_proof_counts() -> None:
         assert row["elapsed_seconds"] > 0
 
 
+def test_recorded_constraint_scale_baseline_evaluates_every_rule_pair() -> None:
+    report = json.loads(
+        Path("validation/cre_os_crcsp_constraint_scale_2026-11-25.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    row = report["results"][0]
+    assert row["candidate_actions"] == 5_000
+    assert row["constraint_rules"] == 20
+    assert row["constraint_evaluations"] == 100_000
+    assert row["elapsed_seconds"] > 0
+
+
 def test_declarative_constraint_can_defer_with_evidence_trace() -> None:
     rule = ConstraintRule(
         "ROLLBACK-DRILL",

@@ -24,6 +24,16 @@ The scale baseline verifies that exclusions, ranking positions and proof
 entries are emitted for each measured size. It is an engineering throughput
 measurement, not evidence that normative decisions are correct.
 
+The generic-rule baseline adds serializable threshold rules without arbitrary
+Python callbacks:
+
+```powershell
+python benchmarks\cre_os_core\crcsp_scale.py `
+  --sizes 5000 `
+  --constraint-count 20 `
+  --output validation\cre_os_crcsp_constraint_scale_2026-11-25.json
+```
+
 ## SSTP task-quality baseline
 
 ```powershell
