@@ -4,7 +4,9 @@ from dataclasses import dataclass
 
 from .crcsp import (
     CandidateAction,
+    ConstraintEvaluation,
     ConstraintProof,
+    ConstraintRule,
     ContextKind,
     CRCSPSolver,
     Decision,
@@ -36,6 +38,7 @@ class DecisionBrief:
     priority: tuple[str, ...]
     excluded_actions: tuple[str, ...]
     constraint_proofs: tuple[ConstraintProof, ...]
+    constraint_evaluations: tuple[ConstraintEvaluation, ...]
     ranking_proof: tuple[RankingProof, ...]
     metric_summary: dict[str, float | None]
     metric_details: tuple[MetricDecisionSummary, ...]
@@ -114,6 +117,7 @@ class NDSS:
         *,
         context: ContextKind = ContextKind.ROUTINE,
         escalate_on_evidence_gap: bool = False,
+        constraints: list[ConstraintRule] | None = None,
     ) -> DecisionBrief:
         metric_names = [metric.metric for metric in metrics]
         if len(metric_names) != len(set(metric_names)):
@@ -125,6 +129,7 @@ class NDSS:
             actions,
             context=context,
             escalate_on_evidence_gap=escalate_on_evidence_gap,
+            constraints=constraints,
         )
         metric_evidence_requests = tuple(
             f"{detail.metric}: missing evidence for dimension {dimension}"
@@ -160,6 +165,7 @@ class NDSS:
             constraint_proofs=tuple(
                 proof for excluded in solution.excluded for proof in excluded.proof
             ),
+            constraint_evaluations=solution.constraint_evaluations,
             ranking_proof=solution.ranking_proof,
             metric_summary={detail.metric: detail.score for detail in details},
             metric_details=details,

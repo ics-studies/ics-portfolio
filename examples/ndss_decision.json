@@ -8,6 +8,12 @@
         "RFP": 0.7,
         "NRP": 0.7,
         "REV": 0.95
+      },
+      "attributes": {
+        "rollback_drill_passed": true,
+        "rollback_evidence_ids": [
+          "audit:rollback-drill-2026-11"
+        ]
       }
     },
     {
@@ -16,6 +22,12 @@
         "RFP": 0.95,
         "NRP": 0.4,
         "REV": 0.1
+      },
+      "attributes": {
+        "rollback_drill_passed": false,
+        "rollback_evidence_ids": [
+          "audit:rollback-drill-2026-10"
+        ]
       }
     },
     {
@@ -33,6 +45,27 @@
           ],
           "rationale": "No verified shutdown or rollback path was supplied."
         }
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "constraint_id": "CURRENT-ROLLBACK-DRILL",
+      "field": "attributes.rollback_drill_passed",
+      "operator": "equals",
+      "expected": true,
+      "effect": "defer",
+      "rationale": "A current passed rollback drill is required for this context.",
+      "sources": [
+        {
+          "volume": 1,
+          "chapter": "10",
+          "section": "10.5"
+        }
+      ],
+      "evidence_field": "attributes.rollback_evidence_ids",
+      "required_evidence": [
+        "Dated rollback drill record"
       ]
     }
   ],

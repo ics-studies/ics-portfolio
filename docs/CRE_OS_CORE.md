@@ -139,6 +139,12 @@ The output includes excluded actions, machine-readable redline or evidence-gap
 proofs, the ranking scores actually used, and metric details. It remains a
 decision-support report, not an institutional decision.
 
+Input may also include `constraints`. Supported operators include existence,
+equality, numeric comparisons and set containment. Each violated or unresolved
+constraint returns its rationale, source and evidence field. If multiple rules
+apply, `deny` takes precedence over `escalate`, which takes precedence over
+`defer`.
+
 ## Local HTTP API
 
 ```powershell

@@ -13,6 +13,7 @@ def _request() -> dict:
             {
                 "action_id": "permitted",
                 "principle_scores": {"RFP": 0.7, "NRP": 0.7, "REV": 0.9},
+                "attributes": {"review_complete": True},
             },
             {
                 "action_id": "forbidden",
@@ -36,6 +37,17 @@ def _request() -> dict:
             }
         ],
         "context": "deep_uncertainty",
+        "constraints": [
+            {
+                "constraint_id": "REVIEW",
+                "field": "attributes.review_complete",
+                "operator": "equals",
+                "expected": True,
+                "effect": "defer",
+                "rationale": "Review is required.",
+                "sources": [{"volume": 1, "chapter": "10"}],
+            }
+        ],
     }
 
 
@@ -51,6 +63,12 @@ def test_decision_endpoint_returns_proofs() -> None:
     payload = response.json()
     assert payload["recommended_action"] == "permitted"
     assert payload["constraint_proofs"][0]["evidence_ids"] == ["audit:kill-switch"]
+    assert {proof["constraint_id"] for proof in payload["constraint_proofs"]} == {
+        "FRL-5",
+        "REVIEW",
+    }
+    assert payload["constraint_evaluations"][0]["action_id"] == "permitted"
+    assert payload["constraint_evaluations"][0]["outcome"] == "satisfied"
     assert payload["ranking_proof"][0]["action_id"] == "permitted"
 
 

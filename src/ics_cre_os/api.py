@@ -8,7 +8,14 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from . import __version__
-from .crcsp import CandidateAction, ContextKind, RedlineFinding
+from .crcsp import (
+    CandidateAction,
+    ConstraintOperator,
+    ConstraintRule,
+    ContextKind,
+    Decision,
+    RedlineFinding,
+)
 from .models import MetricResult, SourceRef
 from .ndss import NDSS
 
@@ -34,6 +41,7 @@ class ActionRequest(BaseModel):
     principle_scores: dict[str, float]
     redline_findings: list[RedlineFindingRequest] = Field(default_factory=list)
     evidence_gaps: list[str] = Field(default_factory=list)
+    attributes: dict[str, Any] = Field(default_factory=dict)
 
 
 class MetricRequest(BaseModel):
@@ -47,11 +55,24 @@ class MetricRequest(BaseModel):
     status: str = "calculated"
 
 
+class ConstraintRequest(BaseModel):
+    constraint_id: str
+    field: str
+    operator: ConstraintOperator
+    expected: Any = None
+    effect: Decision = Decision.DEFER
+    rationale: str
+    sources: list[SourceRefRequest] = Field(default_factory=list)
+    evidence_field: str | None = None
+    required_evidence: list[str] = Field(default_factory=list)
+
+
 class DecisionRequest(BaseModel):
     actions: list[ActionRequest] = Field(min_length=1)
     metrics: list[MetricRequest] = Field(min_length=1)
     context: ContextKind = ContextKind.ROUTINE
     escalate_on_evidence_gap: bool = False
+    constraints: list[ConstraintRequest] = Field(default_factory=list)
 
 
 app = FastAPI(
@@ -81,6 +102,7 @@ def _action(action: ActionRequest) -> CandidateAction:
             for finding in action.redline_findings
         ),
         evidence_gaps=tuple(action.evidence_gaps),
+        attributes=action.attributes,
     )
 
 
@@ -97,6 +119,20 @@ def _metric(metric: MetricRequest) -> MetricResult:
     )
 
 
+def _constraint(constraint: ConstraintRequest) -> ConstraintRule:
+    return ConstraintRule(
+        constraint_id=constraint.constraint_id,
+        field=constraint.field,
+        operator=constraint.operator,
+        expected=constraint.expected,
+        effect=constraint.effect,
+        rationale=constraint.rationale,
+        sources=tuple(_source(source) for source in constraint.sources),
+        evidence_field=constraint.evidence_field,
+        required_evidence=tuple(constraint.required_evidence),
+    )
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "version": __version__}
@@ -110,6 +146,7 @@ def create_decision(request: DecisionRequest) -> dict[str, Any]:
             [_metric(metric) for metric in request.metrics],
             context=request.context,
             escalate_on_evidence_gap=request.escalate_on_evidence_gap,
+            constraints=[_constraint(rule) for rule in request.constraints],
         )
     except (KeyError, TypeError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

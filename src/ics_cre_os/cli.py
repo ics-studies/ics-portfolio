@@ -14,7 +14,14 @@ from .calibration import (
     CalibrationPolicy,
     evaluate_calibration,
 )
-from .crcsp import CandidateAction, ContextKind, RedlineFinding
+from .crcsp import (
+    CandidateAction,
+    ConstraintOperator,
+    ConstraintRule,
+    ContextKind,
+    Decision,
+    RedlineFinding,
+)
 from .metrics import (
     MBCLAssessment,
     evaluate_cdi,
@@ -92,8 +99,27 @@ def _decision_brief(payload: dict[str, Any]) -> Any:
                 evidence_gaps=tuple(
                     str(value) for value in raw.get("evidence_gaps", ())
                 ),
+                attributes=dict(raw.get("attributes", {})),
             )
         )
+    constraints = [
+        ConstraintRule(
+            constraint_id=str(raw["constraint_id"]),
+            field=str(raw["field"]),
+            operator=ConstraintOperator(str(raw["operator"])),
+            expected=raw.get("expected"),
+            effect=Decision(str(raw.get("effect", Decision.DEFER.value))),
+            rationale=str(raw["rationale"]),
+            sources=tuple(SourceRef(**source) for source in raw.get("sources", ())),
+            evidence_field=(
+                str(raw["evidence_field"]) if raw.get("evidence_field") else None
+            ),
+            required_evidence=tuple(
+                str(value) for value in raw.get("required_evidence", ())
+            ),
+        )
+        for raw in payload.get("constraints", ())
+    ]
     metrics = []
     for raw in payload.get("metrics", ()):
         metrics.append(
@@ -116,6 +142,7 @@ def _decision_brief(payload: dict[str, Any]) -> Any:
         metrics,
         context=ContextKind(str(payload.get("context", ContextKind.ROUTINE.value))),
         escalate_on_evidence_gap=bool(payload.get("escalate_on_evidence_gap", False)),
+        constraints=constraints,
     )
 
 

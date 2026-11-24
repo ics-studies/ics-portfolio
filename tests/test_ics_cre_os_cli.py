@@ -47,6 +47,7 @@ def test_cli_builds_decision_brief_with_proof_trace(tmp_path, capsys) -> None:
                             "NRP": 0.7,
                             "REV": 0.9,
                         },
+                        "attributes": {"review_complete": True},
                     },
                     {
                         "action_id": "forbidden",
@@ -79,6 +80,17 @@ def test_cli_builds_decision_brief_with_proof_trace(tmp_path, capsys) -> None:
                         ],
                     }
                 ],
+                "constraints": [
+                    {
+                        "constraint_id": "REVIEW",
+                        "field": "attributes.review_complete",
+                        "operator": "equals",
+                        "expected": True,
+                        "effect": "defer",
+                        "rationale": "Review is required.",
+                        "sources": [{"volume": 1, "chapter": "10"}],
+                    }
+                ],
             }
         ),
         encoding="utf-8",
@@ -87,6 +99,11 @@ def test_cli_builds_decision_brief_with_proof_trace(tmp_path, capsys) -> None:
     output = json.loads(capsys.readouterr().out)
     assert output["recommended_action"] == "permitted"
     assert output["constraint_proofs"][0]["evidence_ids"] == ["audit:kill-switch"]
+    assert {proof["constraint_id"] for proof in output["constraint_proofs"]} == {
+        "FRL-5",
+        "REVIEW",
+    }
+    assert output["constraint_evaluations"][0]["outcome"] == "satisfied"
     assert output["ranking_proof"][0]["action_id"] == "permitted"
     assert output["metric_details"][0]["metric"] == "CRV"
 
