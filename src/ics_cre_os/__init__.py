@@ -9,7 +9,7 @@ from .audit import (
     PortableAuditRecord,
     compare_audits,
 )
-from .crcsp import CandidateAction, ContextKind, CRCSPSolver, Decision
+from .crcsp import CandidateAction, ContextKind, CRCSPSolver, Decision, RedlineFinding
 from .metrics import (
     CRVVector,
     CSIAResult,
@@ -44,7 +44,14 @@ from .rules import (
     RuleRegistry,
     RuleStatus,
 )
-from .sstp import Scenario, ScenarioResult, ScenarioType, StressTestEngine
+from .sstp import (
+    Scenario,
+    ScenarioRegistry,
+    ScenarioResult,
+    ScenarioType,
+    StressTestEngine,
+    standard_scenarios,
+)
 from .version import SemVer
 from .vgt import ChangeKind, VersionEntry, VersionRegistry
 
@@ -74,11 +81,13 @@ __all__ = [
     "MBCLResult",
     "MetricResult",
     "PortableAuditRecord",
+    "RedlineFinding",
     "RuleDefinition",
     "RuleRegistry",
     "RuleStatus",
     "RuntimeLayer",
     "Scenario",
+    "ScenarioRegistry",
     "ScenarioResult",
     "ScenarioType",
     "SemVer",
@@ -99,6 +108,7 @@ __all__ = [
     "evaluate_ucs_structured",
     "information_processing",
     "rfd_delta",
+    "standard_scenarios",
 ]
 
 __version__ = "0.1.0"

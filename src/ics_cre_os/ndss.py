@@ -39,6 +39,11 @@ class NDSS:
         context: ContextKind = ContextKind.ROUTINE,
         escalate_on_evidence_gap: bool = False,
     ) -> DecisionBrief:
+        metric_names = [metric.metric for metric in metrics]
+        if len(metric_names) != len(set(metric_names)):
+            raise ValueError("metric names must be unique")
+        if any(not metric.sources for metric in metrics):
+            raise ValueError("every metric input must include at least one source")
         solution = self.solver.solve(
             actions,
             context=context,

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from .models import SourceRef
-from .registry import principle_order
+from .registry import FRLS, principle_order
 
 
 class ContextKind(str, Enum):
@@ -21,10 +21,25 @@ class Decision(str, Enum):
 
 
 @dataclass(frozen=True)
+class RedlineFinding:
+    redline_id: str
+    evidence_ids: tuple[str, ...]
+    rationale: str
+
+    def __post_init__(self) -> None:
+        if self.redline_id not in FRLS:
+            raise ValueError(f"unknown redline identifier: {self.redline_id}")
+        if not self.evidence_ids:
+            raise ValueError("a redline finding requires evidence")
+        if not self.rationale.strip():
+            raise ValueError("a redline finding requires a rationale")
+
+
+@dataclass(frozen=True)
 class CandidateAction:
     action_id: str
     principle_scores: dict[str, float]
-    redline_violations: tuple[str, ...] = ()
+    redline_findings: tuple[RedlineFinding, ...] = ()
     evidence_gaps: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
@@ -82,14 +97,18 @@ class CRCSPSolver:
         excluded: list[ExcludedAction] = []
         feasible: list[CandidateAction] = []
         for action in actions:
-            if action.redline_violations:
+            if action.redline_findings:
                 excluded.append(
                     ExcludedAction(
                         action.action_id,
                         Decision.DENY,
                         tuple(
-                            f"hard redline: {redline}"
-                            for redline in action.redline_violations
+                            (
+                                f"hard redline {finding.redline_id}: "
+                                f"{FRLS[finding.redline_id].statement}; "
+                                f"{finding.rationale}"
+                            )
+                            for finding in action.redline_findings
                         ),
                     )
                 )
@@ -116,8 +135,15 @@ class CRCSPSolver:
         )
         ranking = tuple(action.action_id for action in ranked)
         if not ranked:
+            decisions = {item.decision for item in excluded}
+            if Decision.ESCALATE in decisions:
+                decision = Decision.ESCALATE
+            elif Decision.DEFER in decisions:
+                decision = Decision.DEFER
+            else:
+                decision = Decision.DENY
             return CRCSPSolution(
-                decision=Decision.DENY,
+                decision=decision,
                 selected=None,
                 ranking=(),
                 priority=priority,

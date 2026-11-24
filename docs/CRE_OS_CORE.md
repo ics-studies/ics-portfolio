@@ -16,10 +16,12 @@ without losing their product boundaries.
 - a finite-action CR-CSP reference solver with context-dependent lexical order;
 - an NDSS decision-support report that cannot replace human or institutional
   judgment;
-- a deterministic SSTP scenario runner;
+- a deterministic SSTP scenario runner with four baseline scenario types;
 - an append-only VGT version ledger whose rollback operation creates a new
-  forward SemVer version;
+  forward SemVer version and whose history can be exported and restored;
 - a neutral `PortableAuditRecord` used by both current audit products.
+- a version-to-version audit comparison for added, removed, improved and
+  regressed controls.
 
 ## Metric boundaries
 

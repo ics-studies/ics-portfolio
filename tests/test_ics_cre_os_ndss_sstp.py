@@ -3,10 +3,17 @@ from __future__ import annotations
 import json
 import random
 
+import pytest
+
 from ics_cre_os.crcsp import CandidateAction, ContextKind, Decision
 from ics_cre_os.models import MetricResult, SourceRef
 from ics_cre_os.ndss import NDSS
-from ics_cre_os.sstp import Scenario, ScenarioType, StressTestEngine
+from ics_cre_os.sstp import (
+    Scenario,
+    ScenarioType,
+    StressTestEngine,
+    standard_scenarios,
+)
 from ics_cre_os.version import SemVer
 
 
@@ -25,13 +32,14 @@ def test_ndss_preserves_claim_boundary_and_requests_review() -> None:
         dimensions={"observability": 0.8},
         score=0.8,
         warnings=("uncalibrated",),
+        sources=(SourceRef(2, "24", "24.5"),),
     )
     report = NDSS().assess(
         [action("deploy", gap="rollback_test")],
         [metric],
         context=ContextKind.DEEP_UNCERTAINTY,
     )
-    assert report.decision == Decision.DENY
+    assert report.decision == Decision.DEFER
     assert report.recommended_action is None
     assert report.human_review_required is True
     assert report.evidence_requests == ("rollback_test",)
@@ -68,6 +76,25 @@ def test_sstp_is_reproducible_and_deterministic() -> None:
     json.dumps(first.to_dict(), ensure_ascii=False)
 
 
+def test_ndss_rejects_duplicate_or_unsourced_metrics() -> None:
+    sourced = MetricResult(
+        metric="CRV",
+        metric_version="2.0.0",
+        dimensions={"observability": 0.8},
+        sources=(SourceRef(2, "24", "24.5"),),
+    )
+    with pytest.raises(ValueError, match="unique"):
+        NDSS().assess([action("one")], [sourced, sourced])
+
+    unsourced = MetricResult(
+        metric="CSIA",
+        metric_version="2.0.0",
+        dimensions={"scope": 0.2},
+    )
+    with pytest.raises(ValueError, match="source"):
+        NDSS().assess([action("one")], [unsourced])
+
+
 def test_sstp_suite_preserves_order() -> None:
     scenarios = [
         Scenario(
@@ -92,3 +119,25 @@ def test_sstp_suite_preserves_order() -> None:
         "ec-1",
         "ec-2",
     ]
+
+
+def test_sstp_rejects_non_finite_metrics() -> None:
+    scenario = Scenario(
+        scenario_id="bad",
+        scenario_type=ScenarioType.EC,
+        version=SemVer.parse("2.0.0"),
+        seed=1,
+        parameters={"x": 1},
+        source=SourceRef(5, "4"),
+    )
+    with pytest.raises(ValueError, match="finite"):
+        StressTestEngine().run(
+            scenario,
+            lambda _scenario, _rng: {"metrics": {"bad": float("nan")}},
+        )
+
+
+def test_standard_scenarios_cover_all_four_types() -> None:
+    registry = standard_scenarios()
+    assert {scenario.scenario_type for scenario in registry.list()} == set(ScenarioType)
+    assert len({scenario.seed for scenario in registry.list()}) == 4

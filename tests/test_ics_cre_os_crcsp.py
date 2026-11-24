@@ -7,6 +7,7 @@ from ics_cre_os.crcsp import (
     ContextKind,
     CRCSPSolver,
     Decision,
+    RedlineFinding,
 )
 
 
@@ -22,7 +23,10 @@ def action(
     return CandidateAction(
         action_id=name,
         principle_scores={"RFP": rfp, "NRP": nrp, "REV": rev},
-        redline_violations=redlines,
+        redline_findings=tuple(
+            RedlineFinding(redline, ("evidence",), "test finding")
+            for redline in redlines
+        ),
         evidence_gaps=evidence_gaps,
     )
 
@@ -60,16 +64,19 @@ def test_redlines_exclude_before_scoring() -> None:
     )
     assert result.selected == "permitted"
     assert result.excluded[0].decision == Decision.DENY
-    assert result.excluded[0].reasons == ("hard redline: FRL-5",)
+    assert result.excluded[0].reasons == (
+        "hard redline FRL-5: 禁止部署不可关闭系统; test finding",
+    )
 
 
 def test_evidence_gap_defers_or_escalates() -> None:
     candidate = action("incomplete", 0.9, 0.9, 0.9, evidence_gaps=("rollback_test",))
     deferred = CRCSPSolver().solve([candidate])
-    assert deferred.decision == Decision.DENY
+    assert deferred.decision == Decision.DEFER
     assert deferred.excluded[0].decision == Decision.DEFER
 
     escalated = CRCSPSolver().solve([candidate], escalate_on_evidence_gap=True)
+    assert escalated.decision == Decision.ESCALATE
     assert escalated.excluded[0].decision == Decision.ESCALATE
 
 
@@ -90,3 +97,8 @@ def test_duplicate_action_ids_are_rejected() -> None:
                 action("same", 0.2, 0.2, 0.2),
             ]
         )
+
+
+def test_unknown_redline_ids_are_rejected() -> None:
+    with pytest.raises(ValueError, match="unknown redline"):
+        RedlineFinding("R-99", ("evidence",), "test finding")
