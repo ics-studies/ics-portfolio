@@ -77,3 +77,11 @@ def test_registry_round_trips_through_json_compatible_dict() -> None:
     registry.add(entry("2.1.0", "next", ChangeKind.MINOR, "2.0.0"))
     restored = VersionRegistry.from_dict(registry.to_dict())
     assert restored.to_dict() == registry.to_dict()
+
+
+def test_registry_supports_prerelease_then_release() -> None:
+    registry = VersionRegistry()
+    registry.add(entry("2.0.0-alpha.1", "a", ChangeKind.MAJOR))
+    registry.add(entry("2.0.0-alpha.2", "b", ChangeKind.PRERELEASE, "2.0.0-alpha.1"))
+    registry.add(entry("2.0.0", "release", ChangeKind.RELEASE, "2.0.0-alpha.2"))
+    assert str(registry.latest.version) == "2.0.0"

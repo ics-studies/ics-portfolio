@@ -14,6 +14,8 @@ class ChangeKind(str, Enum):
     MAJOR = "major"
     MINOR = "minor"
     PATCH = "patch"
+    PRERELEASE = "prerelease"
+    RELEASE = "release"
 
 
 @dataclass(frozen=True)
@@ -165,6 +167,8 @@ class VersionRegistry:
         current = self.latest
         target_entry = self.get(target)
         kind = change_kind or ChangeKind.PATCH
+        if kind == ChangeKind.PRERELEASE:
+            raise ValueError("rollback cannot target an unreleased prerelease")
         if kind == ChangeKind.PATCH:
             next_version = current.version.bump_patch()
         elif kind == ChangeKind.MINOR:
@@ -197,14 +201,26 @@ class VersionRegistry:
 
 
 def _required_change_kind(previous: SemVer, current: SemVer) -> ChangeKind:
+    if current.core == previous.core:
+        if previous.prerelease and current.prerelease is None:
+            return ChangeKind.RELEASE
+        if previous.prerelease and current.prerelease:
+            return ChangeKind.PRERELEASE
+        raise ValueError("same-core version transition is not a forward release")
     if current.major != previous.major:
         if (current.minor, current.patch) != (0, 0):
             raise ValueError("major version bump must reset minor and patch to zero")
+        if current.prerelease:
+            return ChangeKind.PRERELEASE
         return ChangeKind.MAJOR
     if current.minor != previous.minor:
         if current.patch != 0:
             raise ValueError("minor version bump must reset patch to zero")
+        if current.prerelease:
+            return ChangeKind.PRERELEASE
         return ChangeKind.MINOR
     if current.patch != previous.patch:
+        if current.prerelease:
+            return ChangeKind.PRERELEASE
         return ChangeKind.PATCH
     raise ValueError("version did not increase")
