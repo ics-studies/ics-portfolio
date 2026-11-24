@@ -1,6 +1,7 @@
 # Metric Calibration Gate
 
-Status: harness implemented; no six-metric production calibration set exists yet.
+Status: harness implemented; a five-case CRV draft discrepancy set exists, but
+no six-metric production calibration set has passed.
 
 The calibration gate is deliberately separate from metric calculation. A metric
 cannot be described as empirically calibrated merely because its deterministic
@@ -33,9 +34,12 @@ policy values used.
 
 ## Current status
 
-No real calibration dataset for UCS, RFD, CRV, CDI, MBCL or CSIA has yet been
-assembled. The six metrics therefore remain uncalibrated even though their
-interfaces, evidence gates, bounds and deterministic tests are implemented.
+CRV now has a five-case draft set and a deterministic text-observation method.
+Its current draft mean absolute error is above the provisional threshold, so
+CRV remains uncalibrated. UCS, RFD, CDI, MBCL and CSIA still have no real
+calibration set. All six metrics therefore remain uncalibrated even though
+their interfaces, evidence gates, bounds and deterministic tests are
+implemented.
 
 Do not publish a metric as "validated", "calibrated", "scientifically proven"
 or equivalent until a real dataset passes an explicitly versioned policy.

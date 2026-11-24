@@ -12,7 +12,7 @@ def test_recorded_acceptance_matches_current_integration_run() -> None:
     )
     current = run_acceptance()
     assert recorded["summary"] == current["summary"]
-    assert recorded["summary"] == {"checks": 7, "passed": 7, "failed": 0}
+    assert recorded["summary"] == {"checks": 8, "passed": 8, "failed": 0}
     assert [item["check"] for item in recorded["results"]] == [
         item["check"] for item in current["results"]
     ]

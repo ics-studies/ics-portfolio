@@ -7,15 +7,15 @@
     "machine": "AMD64"
   },
   "summary": {
-    "checks": 7,
-    "passed": 7,
+    "checks": 8,
+    "passed": 8,
     "failed": 0
   },
   "results": [
     {
       "check": "evidence_gate",
       "status": "passed",
-      "elapsed_seconds": 0.000152,
+      "elapsed_seconds": 0.000144,
       "details": {
         "missing_dimensions": [
           "sociality"
@@ -24,9 +24,19 @@
       "error": null
     },
     {
+      "check": "crv_observation",
+      "status": "passed",
+      "elapsed_seconds": 0.008579,
+      "details": {
+        "method": "crv-observation-rules-0.2.0",
+        "dimensions": 10
+      },
+      "error": null
+    },
+    {
       "check": "generic_constraints",
       "status": "passed",
-      "elapsed_seconds": 0.000118,
+      "elapsed_seconds": 0.000143,
       "details": {
         "proofs": 1
       },
@@ -35,7 +45,7 @@
     {
       "check": "ndss_api",
       "status": "passed",
-      "elapsed_seconds": 0.074288,
+      "elapsed_seconds": 0.039269,
       "details": {
         "recommended_action": "permitted",
         "proofs": 2
@@ -45,7 +55,7 @@
     {
       "check": "sstp_quality",
       "status": "passed",
-      "elapsed_seconds": 0.00078,
+      "elapsed_seconds": 0.000383,
       "details": {
         "scenarios": 4,
         "quality_passed": 4
@@ -55,7 +65,7 @@
     {
       "check": "vgt_branch_merge",
       "status": "passed",
-      "elapsed_seconds": 0.000267,
+      "elapsed_seconds": 0.000252,
       "details": {
         "merged_version": "2.1.1"
       },
@@ -64,7 +74,7 @@
     {
       "check": "three_product_contract",
       "status": "passed",
-      "elapsed_seconds": 0.283276,
+      "elapsed_seconds": 0.350436,
       "details": {
         "product_ids": [
           "ai-revisability",
@@ -77,7 +87,7 @@
     {
       "check": "calibration_fail_closed",
       "status": "passed",
-      "elapsed_seconds": 0.000285,
+      "elapsed_seconds": 9.3e-05,
       "details": {
         "passed": false,
         "fail_closed": true

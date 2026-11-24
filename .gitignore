@@ -33,6 +33,7 @@ dist*/
 *.egg-info/
 .eggs/
 audit-output/
+outputs/
 .esg-commitment-audit-service/
 .wrangler/
 private-backups/

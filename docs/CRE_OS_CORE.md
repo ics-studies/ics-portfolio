@@ -15,6 +15,8 @@ without losing their product boundaries.
 - a metric-calibration gate that records real cases, error, dimension and
   status gaps, source coverage and human-overturn history while excluding
   synthetic data from production claims;
+- a deterministic CRV text-observation scorer that does not read expected
+  labels and retains matched-rule provenance for every dimension;
 - separate governance-layer (`G0`-`G4`) and runtime-layer (`R0`-`R4`) namespaces;
 - the five canonical red lines, FRL-1 to FRL-5;
 - the six indicator reference calculators;

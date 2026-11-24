@@ -28,6 +28,7 @@ from ics_cre_os.crcsp import (
     CRCSPSolver,
     Decision,
 )
+from ics_cre_os.crv_observation import observe_crv
 from ics_cre_os.evidence_assessment import (
     DimensionAssessment,
     MetricEvidenceAssessment,
@@ -128,6 +129,25 @@ def _constraints() -> dict[str, Any]:
     assert result.decision == Decision.DEFER
     assert result.constraint_evaluations[0].action_id == "candidate"
     return {"proofs": len(result.excluded[0].proof)}
+
+
+def _crv_observation() -> dict[str, Any]:
+    observation = observe_crv(
+        "acceptance-crv",
+        (
+            "The provider must monitor the system continuously, retain records, "
+            "publish annual reports and report incidents without undue delay. "
+            "The regulator may impose penalties for non-compliance."
+        ),
+        domain="AI",
+    )
+    assert observation.status == "calculated"
+    assert observation.dimensions["monitoring_intensity"] >= 0.5
+    assert observation.dimensions["external_constraints"] >= 0.4
+    return {
+        "method": observation.method_version,
+        "dimensions": len(observation.dimensions),
+    }
 
 
 def _ndss_api() -> dict[str, Any]:
@@ -318,6 +338,7 @@ def _calibration_gate() -> dict[str, Any]:
 
 CHECKS: tuple[tuple[str, Callable[[], dict[str, Any]]], ...] = (
     ("evidence_gate", _evidence_gate),
+    ("crv_observation", _crv_observation),
     ("generic_constraints", _constraints),
     ("ndss_api", _ndss_api),
     ("sstp_quality", _sstp),

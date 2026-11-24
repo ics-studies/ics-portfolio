@@ -30,6 +30,12 @@ from .crcsp import (
     RankingProof,
     RedlineFinding,
 )
+from .crv_observation import (
+    CRVObservation,
+    DimensionObservation,
+    ObservationRule,
+    observe_crv,
+)
 from .evidence_assessment import (
     METRIC_DIMENSION_SPECS,
     DimensionAssessment,
@@ -112,6 +118,7 @@ __all__ = [
     "ArtifactDependency",
     "AuditChangeReport",
     "CRCSPSolver",
+    "CRVObservation",
     "CRVVector",
     "CSIAResult",
     "CalibrationCase",
@@ -135,6 +142,7 @@ __all__ = [
     "DecisionBrief",
     "DependencyRelation",
     "DimensionAssessment",
+    "DimensionObservation",
     "DimensionSpec",
     "EvidenceCatalog",
     "EvidenceGrade",
@@ -151,6 +159,7 @@ __all__ = [
     "MetricDecisionSummary",
     "MetricEvidenceAssessment",
     "MetricResult",
+    "ObservationRule",
     "PortableAuditRecord",
     "RankingProof",
     "RedlineFinding",
@@ -186,6 +195,7 @@ __all__ = [
     "evaluate_ucs_research_score",
     "evaluate_ucs_structured",
     "information_processing",
+    "observe_crv",
     "rfd_delta",
     "standard_scenarios",
 ]
