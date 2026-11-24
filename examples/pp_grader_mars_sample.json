@@ -1,0 +1,27 @@
+{
+  "body": {
+    "name": "Mars",
+    "body_type": "rocky_planet",
+    "life_probability": 0.02,
+    "life_probability_confidence": 0.4,
+    "ecological_fragility": 0.8,
+    "subsurface_ocean_probability": 0.1,
+    "has_liquid_water": false,
+    "habitability": "unknown",
+    "is_special_region": true,
+    "observed_biosignatures": []
+  },
+  "mission": {
+    "mission_id": "MARS-SR-001",
+    "name": "Mars sample return research scenario",
+    "mission_type": "sample_return",
+    "contact_depth": 4,
+    "bioburden_spores_per_m2": 100,
+    "sterilization_level": 1.0,
+    "is_sterilized": true,
+    "contact_area_m2": 0.25,
+    "returns_to_earth": true,
+    "biosafety_level": 3,
+    "operator": "research-review-team"
+  }
+}

@@ -14,6 +14,15 @@ from ics_cre_os.audit import (
     compare_audits,
 )
 from ics_cre_os.models import EvidenceGrade
+from ics_ds_eos import (
+    BodyType,
+    CelestialBody,
+    ContactDepth,
+    HabitabilityClass,
+    Mission,
+    MissionType,
+    PPGrader,
+)
 
 
 def test_ai_report_converts_to_portable_cre_record() -> None:
@@ -92,3 +101,41 @@ def test_portable_records_support_change_review() -> None:
 
     restored = PortableAuditRecord.from_dict(current.to_dict())
     assert restored == current
+
+
+def test_ai_esg_and_ds_eos_share_the_portable_audit_contract() -> None:
+    ai_path = Path("examples/revisability_strong_policy.md")
+    esg_path = Path("examples/strong_commitment.txt")
+    ai_record = revisability_to_core(
+        audit_revisability_bytes(ai_path.read_bytes(), ai_path.name)
+    )
+    esg_record = commitment_to_core(audit_bytes(esg_path.read_bytes(), esg_path.name))
+    pp_record = (
+        PPGrader()
+        .grade(
+            CelestialBody(
+                "Mars analogue",
+                BodyType.ROCKY_PLANET,
+                life_probability=0.0,
+                life_probability_confidence=0.8,
+                habitability=HabitabilityClass.NEGLIGIBLE,
+                has_liquid_water=False,
+            ),
+            Mission(
+                "M-2",
+                "Distant flyby",
+                MissionType.FLYBY,
+                ContactDepth.DISTANT_FLYBY,
+                operator="test-operator",
+            ),
+        )
+        .to_core_record()
+    )
+
+    records = (ai_record, esg_record, pp_record)
+    assert len({record.product_id for record in records}) == 3
+    assert all(record.controls for record in records)
+    assert all(record.subject_sha256 for record in records)
+    assert all(record.schema_version == "1.0.0" for record in records)
+    for record in records:
+        json.dumps(record.to_dict(), ensure_ascii=False)

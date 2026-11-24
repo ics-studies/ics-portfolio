@@ -28,6 +28,9 @@ without losing their product boundaries.
 - a VGT dependency-impact graph with shortest impact paths, cycle detection,
   unresolved-artifact reporting and version-linked impact reports;
 - a neutral `PortableAuditRecord` used by both current audit products.
+- a DS-EOS PP-Grader research prototype that emits the same portable audit
+  contract while keeping planetary-protection claims inside a professional
+  review boundary.
 - a version-to-version audit comparison for added, removed, improved and
   regressed controls.
 
