@@ -1,0 +1,53 @@
+{
+  "gate": "P0",
+  "status": "PASS",
+  "reviewed_at": "2026-11-27",
+  "reviewer": "Codex",
+  "candidate_id": "ics-portfolio-1.0.0-rc.1",
+  "author": {
+    "name": "Xue Zhi Xin (ICS-TEC)",
+    "authorization_recorded_at": "2026-11-27",
+    "scope": "Continue the authorized P0-P10 release workflow; no publication before every remaining gate passes."
+  },
+  "github_owner": {
+    "organization": "ics-studies",
+    "organization_name": "Interstellar Civilization Studies",
+    "organization_type": "Organization",
+    "authenticated_user": "ics-studies-admin",
+    "authenticated_user_id": 361236586,
+    "membership_state": "active",
+    "organization_role": "admin",
+    "verified": true
+  },
+  "cli_authentication": {
+    "hostname": "github.com",
+    "active_account": "ics-studies-admin",
+    "credential_store": "keyring",
+    "git_protocol": "https",
+    "scopes": [
+      "gist",
+      "read:org",
+      "repo",
+      "workflow"
+    ],
+    "old_account_logged_out": "franka328162810-cell"
+  },
+  "release_manifest": "release/candidate-release-manifest-2026-11-27.json",
+  "candidate_version": "1.0.0-rc.1",
+  "product_scope": [
+    "ai-alignment-revisability-audit@0.6.2",
+    "esg-commitment-audit@0.6.2",
+    "cre-os@1.0.0",
+    "ds-eos@0.2.0",
+    "fcp-stack@0.1.0"
+  ],
+  "publication_guard": {
+    "candidate_release_allowed": false,
+    "remaining_required_gates": [
+      "P6",
+      "P8",
+      "P9",
+      "P10"
+    ]
+  }
+}

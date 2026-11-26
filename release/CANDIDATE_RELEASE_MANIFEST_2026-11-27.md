@@ -40,18 +40,16 @@ The source worktree is not yet frozen into a clean commit.
 
 ## Authorization and ownership
 
-The author approved the five-product composition on 2026-11-27. External
-execution is still unauthorized because P0-P10 have not all passed and no new
-post-gate publication authorization has been recorded.
+The author approved the five-product composition and authorized continuation of
+the P0-P10 delivery workflow on 2026-11-27. External publication remains gated
+until every remaining release gate passes.
 
 The GitHub organization is `ics-studies`. The required owner account,
-`ics-studies-admin`, has not yet been verified.
+`ics-studies-admin`, is verified as an active organization administrator.
 
 ## Blockers
 
-- verify the organization-owner GitHub account;
-- create and review a clean release commit;
-- obtain explicit external publication authorization after all gates pass.
+- complete P6, P8, P9 and P10 before external publication.
 
 The machine-readable record is
 `release/candidate-release-manifest-2026-11-27.json`.

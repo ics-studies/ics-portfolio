@@ -5,17 +5,15 @@
   "candidate_release_allowed": false,
   "gates": {
     "P0": {
-      "status": "BLOCKED",
+      "status": "PASS",
       "reviewer": "Codex",
       "reviewed_at": "2026-11-27",
       "evidence": [
         "release/CANDIDATE_RELEASE_MANIFEST_2026-11-27.md",
-        "release/candidate-release-manifest-2026-11-27.json"
+        "release/candidate-release-manifest-2026-11-27.json",
+        "validation/p0_owner_authorization_2026-11-27.json"
       ],
-      "blocking_issues": [
-        "The GitHub session is currently authenticated to the old personal account, not the ics-studies-admin organization owner.",
-        "External execution remains unauthorized until all P0-P10 gates pass and a new explicit authorization is recorded."
-      ]
+      "blocking_issues": []
     },
     "P1": {
       "status": "PASS",
@@ -100,7 +98,6 @@
       "reviewed_at": "2026-11-27",
       "evidence": [],
       "blocking_issues": [
-        "GitHub organization-owner authentication is unresolved.",
         "Domain verification and migration rollback have not been rehearsed."
       ]
     },
