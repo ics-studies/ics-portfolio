@@ -1,0 +1,119 @@
+{
+  "acceptance": "ics_cre_os_internal_shared_core",
+  "date": "2026-11-26",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "machine": "AMD64"
+  },
+  "summary": {
+    "checks": 10,
+    "passed": 10,
+    "failed": 0
+  },
+  "results": [
+    {
+      "check": "evidence_gate",
+      "status": "passed",
+      "elapsed_seconds": 0.00016,
+      "details": {
+        "missing_dimensions": [
+          "sociality"
+        ]
+      },
+      "error": null
+    },
+    {
+      "check": "measurement_kernel",
+      "status": "passed",
+      "elapsed_seconds": 0.001059,
+      "details": {
+        "metric": "UCS",
+        "audit_sha256": "4270630c8b44298842992ca09db80ac7d3b1b128f401313955773274ebe4b929"
+      },
+      "error": null
+    },
+    {
+      "check": "uncertainty_engine",
+      "status": "passed",
+      "elapsed_seconds": 0.000103,
+      "details": {
+        "kind": "deep",
+        "unidentified_possibility": true
+      },
+      "error": null
+    },
+    {
+      "check": "crv_observation",
+      "status": "passed",
+      "elapsed_seconds": 0.00499,
+      "details": {
+        "method": "crv-observation-rules-0.3.0",
+        "dimensions": 10
+      },
+      "error": null
+    },
+    {
+      "check": "generic_constraints",
+      "status": "passed",
+      "elapsed_seconds": 0.000141,
+      "details": {
+        "proofs": 1
+      },
+      "error": null
+    },
+    {
+      "check": "ndss_api",
+      "status": "passed",
+      "elapsed_seconds": 0.059686,
+      "details": {
+        "recommended_action": "permitted",
+        "proofs": 2
+      },
+      "error": null
+    },
+    {
+      "check": "sstp_quality",
+      "status": "passed",
+      "elapsed_seconds": 0.000371,
+      "details": {
+        "scenarios": 4,
+        "quality_passed": 4
+      },
+      "error": null
+    },
+    {
+      "check": "vgt_branch_merge",
+      "status": "passed",
+      "elapsed_seconds": 0.000229,
+      "details": {
+        "merged_version": "2.1.1"
+      },
+      "error": null
+    },
+    {
+      "check": "three_product_contract",
+      "status": "passed",
+      "elapsed_seconds": 0.226954,
+      "details": {
+        "product_ids": [
+          "ai-revisability",
+          "esg-commitment",
+          "ds-eos-pp-grader"
+        ]
+      },
+      "error": null
+    },
+    {
+      "check": "calibration_fail_closed",
+      "status": "passed",
+      "elapsed_seconds": 9e-05,
+      "details": {
+        "passed": false,
+        "fail_closed": true
+      },
+      "error": null
+    }
+  ],
+  "claim_boundary": "Internal interface acceptance only. The separate provisional twenty-case benchmarks do not establish independent construct validity, external expert review, customer acceptance, public-service security, or permission to publish."
+}

@@ -1,0 +1,118 @@
+{
+  "organization": "ics-studies",
+  "website": "https://ics-studies.org/en/",
+  "pinned_order": [
+    "ai-alignment-revisability-audit",
+    "esg-commitment-audit",
+    "cre-os",
+    "ds-eos",
+    "fcp-stack",
+    "ics-studies.org"
+  ],
+  "repositories": [
+    {
+      "name": "ai-alignment-revisability-audit",
+      "description": "Evidence-linked audit of AI policy revision authority, rollback, oversight and sealed operating evidence. CLI plus MCP/Codex adapters.",
+      "homepage": "https://ics-studies.org/en/",
+      "topics": [
+        "ai-governance",
+        "ai-alignment",
+        "ai-policy",
+        "revisability",
+        "model-governance",
+        "ai-safety",
+        "evidence",
+        "rollback",
+        "policy-audit",
+        "governance-risk-compliance",
+        "mcp-server",
+        "codex-plugin",
+        "claude-code",
+        "audit"
+      ],
+      "social_preview": "brand/assets/github/ai-alignment-revisability-audit-social.png",
+      "readme": "brand/github/repositories/ai-alignment-revisability-audit/README.md",
+      "english_manual": "output/manuals-v2/english/01_AI_ALIGNMENT_REVISABILITY_AUDIT_EN_v2.pdf"
+    },
+    {
+      "name": "esg-commitment-audit",
+      "description": "Source-linked ESG and climate commitment review for PDF and DOCX reports. Extract targets, baselines, owners, remedies and revision terms with page evidence.",
+      "homepage": "https://ics-studies.org/en/",
+      "topics": [
+        "esg",
+        "climate",
+        "sustainability",
+        "sustainability-reporting",
+        "climate-disclosure",
+        "commitment-audit",
+        "carbon-accounting",
+        "esg-reporting",
+        "csrd",
+        "issb",
+        "gri",
+        "document-analysis",
+        "evidence-extraction",
+        "mcp-server"
+      ],
+      "social_preview": "brand/assets/github/esg-commitment-audit-social.png",
+      "readme": "brand/github/repositories/esg-commitment-audit/README.md",
+      "english_manual": "output/manuals-v2/english/02_ESG_COMMITMENT_AUDIT_EN_v2.pdf"
+    },
+    {
+      "name": "cre-os",
+      "description": "Open evidence, uncertainty and version-governance kernel for AI policies, ESG commitments and long-horizon decisions.",
+      "homepage": "https://ics-studies.org/en/",
+      "topics": [
+        "ai-governance",
+        "decision-support",
+        "uncertainty",
+        "evidence",
+        "semantic-versioning",
+        "policy-engine",
+        "risk-assessment",
+        "open-source",
+        "mcp-server"
+      ],
+      "social_preview": "brand/assets/github/cre-os-social.png",
+      "readme": "brand/github/repositories/cre-os/README.md",
+      "english_manual": "output/manuals-v2/english/03_CRE_OS_EN_v2.pdf"
+    },
+    {
+      "name": "ds-eos",
+      "description": "Five-module reference toolkit for planetary protection, cosmic-scale impact, reversibility, fairness and deep-space review.",
+      "homepage": "https://ics-studies.org/en/",
+      "topics": [
+        "deep-space",
+        "space-governance",
+        "planetary-protection",
+        "space-ethics",
+        "mars",
+        "astrobiology",
+        "decision-support",
+        "risk-assessment"
+      ],
+      "social_preview": "brand/assets/github/ds-eos-social.png",
+      "readme": "brand/github/repositories/ds-eos/README.md",
+      "english_manual": "output/manuals-v2/english/04_DS_EOS_EN_v2.pdf"
+    },
+    {
+      "name": "fcp-stack",
+      "description": "Open protocol and audit toolkit for signal verification, biosignature assessment, translation, disclosure and international coordination.",
+      "homepage": "https://ics-studies.org/en/",
+      "topics": [
+        "seti",
+        "meti",
+        "first-contact",
+        "astrobiology",
+        "science-policy",
+        "governance",
+        "protocol",
+        "simulation",
+        "risk-assessment"
+      ],
+      "social_preview": "brand/assets/github/fcp-stack-social.png",
+      "readme": "brand/github/repositories/fcp-stack/README.md",
+      "english_manual": "output/manuals-v2/english/05_FCP_STACK_EN_v2.pdf"
+    }
+  ]
+}

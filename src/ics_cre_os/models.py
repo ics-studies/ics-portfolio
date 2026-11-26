@@ -126,12 +126,15 @@ class MetricResult:
     warnings: list[str] = field(default_factory=list)
     claim_boundary: str = ""
     status: str = "calculated"
+    uncertainty_kind: str = "unspecified"
+    possible_levels: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
         self.dimensions = dict(self.dimensions)
         self.evidence = list(self.evidence)
         self.sources = list(self.sources)
         self.warnings = list(self.warnings)
+        self.possible_levels = tuple(self.possible_levels)
 
     def to_dict(self) -> dict[str, Any]:
         return to_jsonable(self)

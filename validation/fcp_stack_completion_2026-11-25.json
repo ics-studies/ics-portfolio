@@ -1,0 +1,24 @@
+{
+  "acceptance": "ics_fcp_stack_five_module_reference",
+  "date": "2026-11-25",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "machine": "AMD64"
+  },
+  "checks": {
+    "signal_protocol": true,
+    "biosignature_protocol": true,
+    "translation_protocol": true,
+    "social_institutional_playbook": true,
+    "international_coordination": true,
+    "portable_core_record": true,
+    "no_reply_decision_overclaim": true
+  },
+  "summary": {
+    "checks": 7,
+    "passed": 7,
+    "failed": 0
+  },
+  "claim_boundary": "Open protocol reference only. It does not determine that contact occurred, interpret alien intent, decide whether humanity should reply, or replace any scientific, legal or governmental authority."
+}

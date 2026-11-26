@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — local release-preparation gate
+
+- Added provisional twenty-case source-adjudicated benchmarks for UCS, RFD,
+  CDI, MBCL and CSIA, bringing all six CRE-OS metrics to the same declared
+  research-calibration stage.
+- Added independent Wheels for CRE-OS, DS-EOS and FCP-Stack plus independent
+  AI and ESG plugin ZIPs, with clean-environment command checks and SHA-256
+  manifests.
+- Replaced the Chinese draft legal pages with reviewed English privacy and
+  terms source covering controller roles, processing bases, international
+  transfers, retention, rights, consumer protections, liability and disputes.
+- Kept GitHub, Cloudflare and Gumroad changes frozen; no external deployment or
+  publication was performed.
+
 ## 0.6.2 — independent product presentation
 
 - Put the AI Alignment Revisability Audit first in the Codex marketplace,

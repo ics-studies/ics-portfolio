@@ -1,0 +1,200 @@
+{
+  "gate": "ics_candidate_release_p0_p10",
+  "date": "2026-11-27",
+  "policy_version": "1.0.0",
+  "product": "ics-portfolio",
+  "candidate_version": "1.0.0-rc.1",
+  "candidate_identity_complete": true,
+  "declared_candidate_release_allowed": false,
+  "candidate_release_allowed": false,
+  "state_integrity_valid": true,
+  "summary": {
+    "required_gates": 11,
+    "passed_gates": 5,
+    "blocked_gates": 6,
+    "integrity_checks": 16,
+    "integrity_checks_passed": 16,
+    "integrity_checks_failed": 0
+  },
+  "blocked_gate_ids": [
+    "P0",
+    "P1",
+    "P6",
+    "P8",
+    "P9",
+    "P10"
+  ],
+  "gates": {
+    "P0": {
+      "status": "BLOCKED",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "release/CANDIDATE_RELEASE_MANIFEST_2026-11-27.md",
+        "release/candidate-release-manifest-2026-11-27.json"
+      ],
+      "blocking_issues": [
+        "The GitHub session is currently authenticated to the old personal account, not the ics-studies-admin organization owner.",
+        "External execution remains unauthorized until all P0-P10 gates pass and a new explicit authorization is recorded."
+      ],
+      "pass": false,
+      "record_valid": true,
+      "errors": []
+    },
+    "P1": {
+      "status": "FAIL",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "release/SOURCE_FREEZE_SCOPE_2026-11-27.json"
+      ],
+      "blocking_issues": [
+        "The working tree contains uncommitted source and documentation changes.",
+        "No clean release commit and tag have been created."
+      ],
+      "pass": false,
+      "record_valid": true,
+      "errors": []
+    },
+    "P2": {
+      "status": "PASS",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "dist-independent-2026-11-27/MANIFEST.json",
+        "dist-independent-2026-11-27/MANIFEST.md",
+        "validation/release_build_2026-11-27.json"
+      ],
+      "blocking_issues": [],
+      "pass": true,
+      "record_valid": true,
+      "errors": []
+    },
+    "P3": {
+      "status": "PASS",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "validation/release_verification_2026-11-27.json",
+        "validation/cre_os_platform_completion_2026-11-26.json",
+        "validation/manual_quality_2026-11-27.json",
+        "validation/manual_pdf_layout_2026-11-27.json"
+      ],
+      "blocking_issues": [],
+      "pass": true,
+      "record_valid": true,
+      "errors": []
+    },
+    "P4": {
+      "status": "PASS",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "docs/P4_SECURITY_PRIVACY_REVIEW_2026-11-27.md",
+        "validation/p4_security_privacy_2026-11-27.json"
+      ],
+      "blocking_issues": [],
+      "pass": true,
+      "record_valid": true,
+      "errors": []
+    },
+    "P5": {
+      "status": "PASS",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "docs/LEGAL_TEXT_REVIEW_2026-11-26.md",
+        "validation/manual_quality_2026-11-27.json",
+        "validation/manual_pdf_layout_2026-11-27.json",
+        "output/manuals-v2/review/manual-covers-english.jpg",
+        "output/manuals-v2/review/manual-covers-chinese.jpg"
+      ],
+      "blocking_issues": [],
+      "pass": true,
+      "record_valid": true,
+      "errors": []
+    },
+    "P6": {
+      "status": "BLOCKED",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [],
+      "blocking_issues": [
+        "The final paid offer, test purchase, refund and provider verification have not been re-run after the approved naming and visual changes."
+      ],
+      "pass": false,
+      "record_valid": true,
+      "errors": []
+    },
+    "P7": {
+      "status": "PASS",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "brand/visual-system/README.md",
+        "brand/assets/github/ics-studies-social.png",
+        "output/manuals-v2/review/ai-en-final-2.png",
+        "output/manuals-v2/review/ai-zh-final-2.png"
+      ],
+      "blocking_issues": [],
+      "pass": true,
+      "record_valid": true,
+      "errors": []
+    },
+    "P8": {
+      "status": "BLOCKED",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [],
+      "blocking_issues": [
+        "GitHub organization-owner authentication is unresolved.",
+        "Domain verification and migration rollback have not been rehearsed."
+      ],
+      "pass": false,
+      "record_valid": true,
+      "errors": []
+    },
+    "P9": {
+      "status": "BLOCKED",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [],
+      "blocking_issues": [
+        "Three to five external user trials and jurisdiction-specific professional review remain incomplete."
+      ],
+      "pass": false,
+      "record_valid": true,
+      "errors": []
+    },
+    "P10": {
+      "status": "BLOCKED",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [],
+      "blocking_issues": [
+        "Production alert destination, support escalation and release rollback have not been verified."
+      ],
+      "pass": false,
+      "record_valid": true,
+      "errors": []
+    }
+  },
+  "integrity_checks": {
+    "all_p0_p10_present": true,
+    "candidate_flag_boolean": true,
+    "P0_record_valid": true,
+    "P1_record_valid": true,
+    "P2_record_valid": true,
+    "P3_record_valid": true,
+    "P4_record_valid": true,
+    "P5_record_valid": true,
+    "P6_record_valid": true,
+    "P7_record_valid": true,
+    "P8_record_valid": true,
+    "P9_record_valid": true,
+    "P10_record_valid": true,
+    "all_gate_records_valid": true,
+    "candidate_identity_sufficient": true,
+    "candidate_flag_matches_gates": true
+  }
+}

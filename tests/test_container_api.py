@@ -6,6 +6,7 @@ from io import BytesIO
 from pathlib import Path
 from types import ModuleType
 
+import pytest
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
@@ -21,6 +22,49 @@ def _load_container_module() -> ModuleType:
 
 container_api = _load_container_module()
 client = TestClient(container_api.app)
+INTERNAL_TOKEN_HEADER = "x-esg-internal-token"
+INTERNAL_TOKEN = "test-internal-token"
+
+
+@pytest.fixture(autouse=True)
+def _configured_internal_token():
+    previous = container_api.app.state.internal_token
+    previous_header = client.headers.get(INTERNAL_TOKEN_HEADER)
+    container_api.app.state.internal_token = INTERNAL_TOKEN
+    client.headers[INTERNAL_TOKEN_HEADER] = INTERNAL_TOKEN
+    yield
+    container_api.app.state.internal_token = previous
+    if previous_header is None:
+        client.headers.pop(INTERNAL_TOKEN_HEADER, None)
+    else:
+        client.headers[INTERNAL_TOKEN_HEADER] = previous_header
+
+
+def test_container_fails_closed_when_internal_token_is_not_configured() -> None:
+    container_api.app.state.internal_token = ""
+
+    response = client.post(
+        "/audit",
+        headers={"x-esg-filename": "policy.txt"},
+        content=b"Policy text.",
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Internal authentication is not configured"
+
+
+def test_container_rejects_invalid_internal_token() -> None:
+    response = client.post(
+        "/audit",
+        headers={
+            "x-esg-filename": "policy.txt",
+            INTERNAL_TOKEN_HEADER: "wrong-token",
+        },
+        content=b"Policy text.",
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid internal token"
 
 
 def test_container_routes_ai_policy_mode() -> None:

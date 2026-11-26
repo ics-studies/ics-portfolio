@@ -175,12 +175,89 @@ def evaluate_rfd_capacity(
             ),
         ],
         warnings=[
-            "RFD is a converging construct, not a physical quantity with one true value."
+            "RFD is a converging construct, not a physical quantity with one true value.",
+            (
+                "The bounded capacity is a proxy; the formal reachable-value-"
+                "function ratio is computed separately when closure data are "
+                "available."
+            ),
         ],
         claim_boundary=(
             "RFD capacity assessments are context-sensitive and may not be used "
             "for rights, safety clearance, political reliability, or other "
             "high-stakes individual decisions."
+        ),
+    )
+
+
+def evaluate_rfd_ratio(
+    reachable_value_functions: int,
+    closure_size: int,
+    *,
+    achieved_recursion_layer: int,
+) -> MetricResult:
+    """Evaluate the lower-volume RFD ratio for a finite closure sample.
+
+    The full formal RFD is the measure of non-trivially reachable value
+    functions divided by the measure of the entire value-function closure.
+    A complete recursive-freedom claim requires at least recursive layer two.
+    """
+
+    if closure_size < 1:
+        raise ValueError("closure_size must be positive")
+    if not 0 <= reachable_value_functions <= closure_size:
+        raise ValueError(
+            "reachable_value_functions must be between zero and closure_size"
+        )
+    if achieved_recursion_layer < 0:
+        raise ValueError("achieved_recursion_layer must be non-negative")
+    score = round(reachable_value_functions / closure_size, 6)
+    return MetricResult(
+        metric="RFD_reachability",
+        metric_version="2.0.0",
+        dimensions={
+            "reachable_value_functions": float(reachable_value_functions),
+            "closure_size": float(closure_size),
+            "achieved_recursion_layer": float(achieved_recursion_layer),
+        },
+        score=score,
+        sources=[
+            SourceRef(
+                0,
+                "19",
+                "19.7.1",
+                "Definition 19.15",
+                version=None,
+                ruling="A-19",
+                work="RECURSIVE_FREEDOM_LOWER",
+            ),
+            SourceRef(
+                0,
+                "19",
+                "19.7.2",
+                "Definition 19.16",
+                version=None,
+                ruling="A-19",
+                work="RECURSIVE_FREEDOM_LOWER",
+            ),
+        ],
+        warnings=(
+            ()
+            if achieved_recursion_layer >= 2
+            else (
+                (
+                    "The reachable ratio is below recursive layer two and "
+                    "therefore does not establish full recursive freedom."
+                ),
+            )
+        ),
+        status=(
+            "calculated" if achieved_recursion_layer >= 2 else "below_recursive_layer"
+        ),
+        claim_boundary=(
+            "This finite closure sample is an operational estimate of RFD. "
+            "It does not justify rights, political reliability, or high-stakes "
+            "individual decisions."
         ),
     )
 
@@ -521,6 +598,8 @@ class CSIAResult:
     level: int
     risk_vector: dict[str, float]
     interval: UncertaintyInterval | None = None
+    critical: bool = False
+    existential: bool = False
 
 
 def evaluate_csia(
@@ -538,11 +617,30 @@ def evaluate_csia(
     risk_vector["reversibility"] = round(1.0 - vector["reversibility"], 6)
     score = 100.0 * sum(selected[key] * risk_vector[key] for key in CSIA_DIMENSIONS)
     score = round(score, 6)
-    level = 1 if score < 25 else 2 if score < 50 else 3 if score < 75 else 4
+    critical = bool(
+        risk_vector["scope"] > 0.8
+        or risk_vector["severity"] > 0.8
+        or (risk_vector["reversibility"] > 0.8 and risk_vector["uncertainty"] > 0.7)
+    )
+    existential = bool(
+        risk_vector["severity"] > 0.9
+        and risk_vector["scope"] > 0.9
+        and risk_vector["reversibility"] > 0.9
+    )
+    if existential or score >= 75:
+        level = 4
+    elif critical or score >= 50:
+        level = 3
+    elif score >= 25:
+        level = 2
+    else:
+        level = 1
     return CSIAResult(
         vector=vector,
         score=score,
         level=level,
         risk_vector=risk_vector,
         interval=interval,
+        critical=critical,
+        existential=existential,
     )

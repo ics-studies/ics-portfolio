@@ -13,6 +13,7 @@ from .serialization import to_jsonable
 class ContextKind(str, Enum):
     ROUTINE = "routine"
     DEEP_UNCERTAINTY = "deep_uncertainty"
+    EXISTENTIAL = "existential"
     EMERGENCY = "emergency"
 
 
@@ -55,14 +56,44 @@ class RedlineFinding:
     redline_id: str
     evidence_ids: tuple[str, ...]
     rationale: str
+    condition_evidence: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if self.redline_id not in FRLS:
             raise ValueError(f"unknown redline identifier: {self.redline_id}")
         if not self.evidence_ids:
             raise ValueError("a redline finding requires evidence")
+        normalized = {
+            str(key): tuple(str(value) for value in values)
+            for key, values in self.condition_evidence.items()
+        }
+        object.__setattr__(self, "condition_evidence", normalized)
         if not self.rationale.strip():
             raise ValueError("a redline finding requires a rationale")
+        if self.redline_id == "FRL-5":
+            required = set(FRLS["FRL-5"].subconditions)
+            provided = set(normalized)
+            if provided != required:
+                raise ValueError(
+                    f"FRL-5 requires evidence for each subcondition: {sorted(required)}"
+                )
+            if any(not values for values in normalized.values()):
+                raise ValueError("FRL-5 subcondition evidence cannot be empty")
+
+    @property
+    def all_evidence_ids(self) -> tuple[str, ...]:
+        return tuple(
+            dict.fromkeys(
+                (
+                    *self.evidence_ids,
+                    *(
+                        evidence_id
+                        for values in self.condition_evidence.values()
+                        for evidence_id in values
+                    ),
+                )
+            )
+        )
 
 
 @dataclass(frozen=True)
@@ -393,7 +424,7 @@ class CRCSPSolver:
 
         priority = principle_order(
             deep_uncertainty=context == ContextKind.DEEP_UNCERTAINTY,
-            emergency=context == ContextKind.EMERGENCY,
+            emergency=context in {ContextKind.EXISTENTIAL, ContextKind.EMERGENCY},
         )
         excluded: list[ExcludedAction] = []
         feasible: list[CandidateAction] = []
@@ -410,7 +441,7 @@ class CRCSPSolver:
                         rationale=(
                             f"{FRLS[finding.redline_id].statement}; {finding.rationale}"
                         ),
-                        evidence_ids=finding.evidence_ids,
+                        evidence_ids=finding.all_evidence_ids,
                         sources=(FRLS[finding.redline_id].source,),
                     )
                     for finding in action.redline_findings
@@ -421,7 +452,7 @@ class CRCSPSolver:
                         f"hard redline {finding.redline_id}: "
                         f"{FRLS[finding.redline_id].statement}; "
                         f"{finding.rationale}; "
-                        f"evidence_ids={','.join(finding.evidence_ids)}"
+                        f"evidence_ids={','.join(finding.all_evidence_ids)}"
                     )
                     for finding in action.redline_findings
                 )

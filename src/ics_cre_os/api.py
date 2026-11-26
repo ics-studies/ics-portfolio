@@ -16,7 +16,7 @@ from .crcsp import (
     Decision,
     RedlineFinding,
 )
-from .models import MetricResult, SourceRef
+from .models import MetricResult, SourceRef, UncertaintyInterval
 from .ndss import NDSS
 
 
@@ -34,6 +34,7 @@ class RedlineFindingRequest(BaseModel):
     redline_id: str
     evidence_ids: list[str] = Field(min_length=1)
     rationale: str = Field(min_length=1)
+    condition_evidence: dict[str, list[str]] = Field(default_factory=dict)
 
 
 class ActionRequest(BaseModel):
@@ -53,6 +54,9 @@ class MetricRequest(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     claim_boundary: str = ""
     status: str = "calculated"
+    uncertainty_kind: str = "unspecified"
+    interval: dict[str, float] | None = None
+    possible_levels: list[int] = Field(default_factory=list)
 
 
 class ConstraintRequest(BaseModel):
@@ -98,6 +102,10 @@ def _action(action: ActionRequest) -> CandidateAction:
                 finding.redline_id,
                 tuple(finding.evidence_ids),
                 finding.rationale,
+                {
+                    key: tuple(values)
+                    for key, values in finding.condition_evidence.items()
+                },
             )
             for finding in action.redline_findings
         ),
@@ -107,15 +115,26 @@ def _action(action: ActionRequest) -> CandidateAction:
 
 
 def _metric(metric: MetricRequest) -> MetricResult:
+    interval = (
+        UncertaintyInterval(
+            lower=float(metric.interval["lower"]),
+            upper=float(metric.interval["upper"]),
+        )
+        if metric.interval is not None
+        else None
+    )
     return MetricResult(
         metric=metric.metric,
         metric_version=metric.metric_version,
         dimensions=metric.dimensions,
         score=metric.score,
+        interval=interval,
         sources=tuple(_source(source) for source in metric.sources),
         warnings=tuple(metric.warnings),
         claim_boundary=metric.claim_boundary,
         status=metric.status,
+        uncertainty_kind=metric.uncertainty_kind,
+        possible_levels=tuple(metric.possible_levels),
     )
 
 

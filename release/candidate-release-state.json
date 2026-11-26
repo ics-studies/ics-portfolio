@@ -1,0 +1,126 @@
+{
+  "policy_version": "1.0.0",
+  "product": "ics-portfolio",
+  "candidate_version": "1.0.0-rc.1",
+  "candidate_release_allowed": false,
+  "gates": {
+    "P0": {
+      "status": "BLOCKED",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "release/CANDIDATE_RELEASE_MANIFEST_2026-11-27.md",
+        "release/candidate-release-manifest-2026-11-27.json"
+      ],
+      "blocking_issues": [
+        "The GitHub session is currently authenticated to the old personal account, not the ics-studies-admin organization owner.",
+        "External execution remains unauthorized until all P0-P10 gates pass and a new explicit authorization is recorded."
+      ]
+    },
+    "P1": {
+      "status": "PASS",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "release/SOURCE_FREEZE_SCOPE_2026-11-27.json",
+        "validation/source_freeze_2026-11-27.json"
+      ],
+      "blocking_issues": []
+    },
+    "P2": {
+      "status": "PASS",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "dist-independent-2026-11-27/MANIFEST.json",
+        "dist-independent-2026-11-27/MANIFEST.md",
+        "validation/release_build_2026-11-27.json"
+      ],
+      "blocking_issues": []
+    },
+    "P3": {
+      "status": "PASS",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "validation/release_verification_2026-11-27.json",
+        "validation/cre_os_platform_completion_2026-11-26.json",
+        "validation/manual_quality_2026-11-27.json",
+        "validation/manual_pdf_layout_2026-11-27.json"
+      ],
+      "blocking_issues": []
+    },
+    "P4": {
+      "status": "PASS",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "docs/P4_SECURITY_PRIVACY_REVIEW_2026-11-27.md",
+        "validation/p4_security_privacy_2026-11-27.json"
+      ],
+      "blocking_issues": []
+    },
+    "P5": {
+      "status": "PASS",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "docs/LEGAL_TEXT_REVIEW_2026-11-26.md",
+        "validation/manual_quality_2026-11-27.json",
+        "validation/manual_pdf_layout_2026-11-27.json",
+        "output/manuals-v2/review/manual-covers-english.jpg",
+        "output/manuals-v2/review/manual-covers-chinese.jpg"
+      ],
+      "blocking_issues": []
+    },
+    "P6": {
+      "status": "BLOCKED",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [],
+      "blocking_issues": [
+        "The final paid offer, test purchase, refund and provider verification have not been re-run after the approved naming and visual changes."
+      ]
+    },
+    "P7": {
+      "status": "PASS",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [
+        "brand/visual-system/README.md",
+        "brand/assets/github/ics-studies-social.png",
+        "output/manuals-v2/review/ai-en-final-2.png",
+        "output/manuals-v2/review/ai-zh-final-2.png"
+      ],
+      "blocking_issues": []
+    },
+    "P8": {
+      "status": "BLOCKED",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [],
+      "blocking_issues": [
+        "GitHub organization-owner authentication is unresolved.",
+        "Domain verification and migration rollback have not been rehearsed."
+      ]
+    },
+    "P9": {
+      "status": "BLOCKED",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [],
+      "blocking_issues": [
+        "Three to five external user trials and jurisdiction-specific professional review remain incomplete."
+      ]
+    },
+    "P10": {
+      "status": "BLOCKED",
+      "reviewer": "Codex",
+      "reviewed_at": "2026-11-27",
+      "evidence": [],
+      "blocking_issues": [
+        "Production alert destination, support escalation and release rollback have not been verified."
+      ]
+    }
+  }
+}

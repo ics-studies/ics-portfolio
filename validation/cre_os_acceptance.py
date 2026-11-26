@@ -6,7 +6,7 @@ import platform
 import sys
 import time
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -34,9 +34,22 @@ from ics_cre_os.evidence_assessment import (
     MetricEvidenceAssessment,
     compute_metric_from_evidence,
 )
+from ics_cre_os.measurement import MeasurementRequest, measure
 from ics_cre_os.metrics import UCS_DIMENSIONS
-from ics_cre_os.models import EvidenceGrade, EvidenceRecord, EvidenceSpan, SourceRef
+from ics_cre_os.models import (
+    EvidenceGrade,
+    EvidenceRecord,
+    EvidenceSpan,
+    SourceRef,
+    UncertaintyInterval,
+)
 from ics_cre_os.sstp import StressTestEngine, standard_scenarios
+from ics_cre_os.uncertainty import (
+    ScenarioValue,
+    UncertaintyEnvelope,
+    UncertaintyKind,
+    weighted_sum_envelope,
+)
 from ics_cre_os.version import SemVer
 from ics_cre_os.vgt import (
     ApprovalRecord,
@@ -105,6 +118,80 @@ def _evidence_gate() -> dict[str, Any]:
     return {"missing_dimensions": list(computation.missing_dimensions)}
 
 
+def _measurement_kernel() -> dict[str, Any]:
+    evidence_record = _evidence_record()
+    uncertainty = UncertaintyEnvelope(
+        kind=UncertaintyKind.RISK,
+        point=0.5,
+        interval=UncertaintyInterval(0.45, 0.55),
+        rationale="acceptance interval",
+        sources=(SourceRef(4, "4", "4.1"),),
+    )
+    items = {
+        key: DimensionAssessment(
+            key,
+            0.5,
+            evidence_ids=("acceptance:1",),
+            rubric_id="UCS-2.0.0",
+            rationale="acceptance review",
+        )
+        for key in UCS_DIMENSIONS
+    }
+    result = measure(
+        MeasurementRequest(
+            assessment=MetricEvidenceAssessment(
+                "ucs",
+                items,
+                reviewer_id="acceptance-reviewer",
+                reviewed_at=NOW,
+                confirmed=True,
+            ),
+            evidence=(evidence_record,),
+            dimension_uncertainty={key: uncertainty for key in UCS_DIMENSIONS},
+        )
+    )
+    assert result.status == "calculated"
+    assert result.primary["score"] is None
+    assert result.audit is not None
+    return {
+        "metric": result.metric_id,
+        "audit_sha256": result.audit.input_sha256,
+    }
+
+
+def _uncertainty_engine() -> dict[str, Any]:
+    source = SourceRef(4, "4", "4.1")
+    risk = UncertaintyEnvelope(
+        kind=UncertaintyKind.RISK,
+        point=0.4,
+        interval=UncertaintyInterval(0.3, 0.5),
+        rationale="known risk interval",
+        sources=(source,),
+    )
+    deep = UncertaintyEnvelope(
+        kind=UncertaintyKind.DEEP,
+        point=0.7,
+        interval=UncertaintyInterval(0.6, 0.8),
+        scenarios=(
+            ScenarioValue("low", 0.6),
+            ScenarioValue("high", 0.8),
+        ),
+        rationale="deep scenario set",
+        sources=(source,),
+    )
+    aggregate = weighted_sum_envelope(
+        {"risk": risk, "deep": deep},
+        {"risk": 0.5, "deep": 0.5},
+        rationale="acceptance propagation",
+    )
+    assert aggregate.kind == UncertaintyKind.DEEP
+    assert aggregate.samples == ()
+    return {
+        "kind": aggregate.kind.value,
+        "unidentified_possibility": aggregate.unidentified_possibility,
+    }
+
+
 def _constraints() -> dict[str, Any]:
     rule = ConstraintRule(
         "ROLLBACK-DRILL",
@@ -164,8 +251,12 @@ def _ndss_api() -> dict[str, Any]:
                 "redline_findings": [
                     {
                         "redline_id": "FRL-5",
-                        "evidence_ids": ["acceptance:shutdown"],
-                        "rationale": "Shutdown path is absent.",
+                        "evidence_ids": ["acceptance:design"],
+                        "rationale": "Shutdown and rollback paths are absent.",
+                        "condition_evidence": {
+                            "关闭能力": ["acceptance:no-shutdown"],
+                            "回滚能力": ["acceptance:no-rollback"],
+                        },
                     }
                 ],
             },
@@ -338,6 +429,8 @@ def _calibration_gate() -> dict[str, Any]:
 
 CHECKS: tuple[tuple[str, Callable[[], dict[str, Any]]], ...] = (
     ("evidence_gate", _evidence_gate),
+    ("measurement_kernel", _measurement_kernel),
+    ("uncertainty_engine", _uncertainty_engine),
     ("crv_observation", _crv_observation),
     ("generic_constraints", _constraints),
     ("ndss_api", _ndss_api),
@@ -371,7 +464,7 @@ def run_acceptance() -> dict[str, Any]:
         )
     return {
         "acceptance": "ics_cre_os_internal_shared_core",
-        "date": "2026-11-25",
+        "date": date.today().isoformat(),
         "environment": {
             "python": sys.version.split()[0],
             "platform": platform.platform(),
@@ -384,9 +477,10 @@ def run_acceptance() -> dict[str, Any]:
         },
         "results": results,
         "claim_boundary": (
-            "Internal interface acceptance only. It does not establish empirical "
-            "metric calibration, external expert review, customer acceptance, "
-            "public-service security, or CRE-OS platform completion."
+            "Internal interface acceptance only. The separate provisional "
+            "twenty-case benchmarks do not establish independent construct "
+            "validity, external expert review, customer acceptance, "
+            "public-service security, or permission to publish."
         ),
     }
 

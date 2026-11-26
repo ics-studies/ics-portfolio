@@ -62,6 +62,8 @@ esg-commitment-audit = "esg_commitment_audit.esg_cli:main"
 ics-cre-os = "ics_cre_os.cli:main"
 ics-cre-os-api = "ics_cre_os.api:main"
 ds-eos-pp-grader = "ics_ds_eos.cli:main"
+ds-eos = "ics_ds_eos.cli_unified:main"
+fcp-stack = "ics_fcp_stack.cli:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

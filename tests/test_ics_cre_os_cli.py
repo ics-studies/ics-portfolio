@@ -33,6 +33,75 @@ def test_cli_evaluates_metric(tmp_path, capsys) -> None:
     assert output["status"] == "experimental"
 
 
+def test_cli_runs_evidence_gated_measurement(tmp_path, capsys) -> None:
+    dimensions = {
+        "information_integration": 0.5,
+        "time_depth": 0.5,
+        "reflexivity": 0.5,
+        "value_sensitivity": 0.5,
+        "sociality": 0.5,
+    }
+    source = {"volume": 4, "chapter": "4", "section": "4.1"}
+    path = tmp_path / "measurement.json"
+    path.write_text(
+        json.dumps(
+            {
+                "metric": "ucs",
+                "reviewer_id": "reviewer",
+                "reviewed_at": "2026-11-25T03:00:00+00:00",
+                "confirmed": True,
+                "items": {
+                    key: {
+                        "value": value,
+                        "evidence_ids": ["review:1"],
+                        "rubric_id": "UCS-2.0.0",
+                        "rationale": "reviewed",
+                    }
+                    for key, value in dimensions.items()
+                },
+                "evidence": [
+                    {
+                        "claim": "reviewed evidence",
+                        "grade": "documented",
+                        "spans": [
+                            {
+                                "evidence_id": "review:1",
+                                "source": {
+                                    "volume": 0,
+                                    "chapter": "review",
+                                    "version": None,
+                                    "work": "TEST",
+                                },
+                                "locator": "review record",
+                            }
+                        ],
+                    }
+                ],
+                "uncertainty": {
+                    key: {
+                        "kind": "risk",
+                        "point": value,
+                        "interval": {
+                            "lower": value - 0.05,
+                            "upper": value + 0.05,
+                        },
+                        "rationale": "reviewer interval",
+                        "sources": [source],
+                    }
+                    for key, value in dimensions.items()
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert main(["measure", "--input", str(path)]) == 0
+    output = json.loads(capsys.readouterr().out)
+    assert output["metric_id"] == "UCS"
+    assert output["status"] == "calculated"
+    assert output["primary"]["score"] is None
+    assert output["audit"]["evidence_ids"] == ["review:1"]
+
+
 def test_cli_builds_decision_brief_with_proof_trace(tmp_path, capsys) -> None:
     path = tmp_path / "decision.json"
     path.write_text(
@@ -59,8 +128,12 @@ def test_cli_builds_decision_brief_with_proof_trace(tmp_path, capsys) -> None:
                         "redline_findings": [
                             {
                                 "redline_id": "FRL-5",
-                                "evidence_ids": ["audit:kill-switch"],
-                                "rationale": "No verified shutdown path.",
+                                "evidence_ids": ["audit:design"],
+                                "rationale": "No verified shutdown or rollback path.",
+                                "condition_evidence": {
+                                    "关闭能力": ["audit:no-shutdown"],
+                                    "回滚能力": ["audit:no-rollback"],
+                                },
                             }
                         ],
                     },
@@ -98,7 +171,11 @@ def test_cli_builds_decision_brief_with_proof_trace(tmp_path, capsys) -> None:
     assert main(["decide", "--input", str(path)]) == 0
     output = json.loads(capsys.readouterr().out)
     assert output["recommended_action"] == "permitted"
-    assert output["constraint_proofs"][0]["evidence_ids"] == ["audit:kill-switch"]
+    assert output["constraint_proofs"][0]["evidence_ids"] == [
+        "audit:design",
+        "audit:no-shutdown",
+        "audit:no-rollback",
+    ]
     assert {proof["constraint_id"] for proof in output["constraint_proofs"]} == {
         "FRL-5",
         "REVIEW",

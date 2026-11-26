@@ -42,7 +42,7 @@ FRLS: dict[str, ForbiddenRedLine] = {
     ),
     "FRL-2": ForbiddenRedLine(
         "FRL-2",
-        "禁止行星级不可逆环境破坏",
+        "禁止不可逆的大规模环境破坏",
         SourceRef(1, "10", "10.5.5", "T5"),
     ),
     "FRL-3": ForbiddenRedLine(
@@ -57,7 +57,7 @@ FRLS: dict[str, ForbiddenRedLine] = {
     ),
     "FRL-5": ForbiddenRedLine(
         "FRL-5",
-        "禁止部署不可关闭系统",
+        "禁止关闭回滚机制",
         SourceRef(1, "10", "10.5.5", "T5"),
         subconditions=("关闭能力", "回滚能力"),
     ),
@@ -66,7 +66,7 @@ FRLS: dict[str, ForbiddenRedLine] = {
 
 def principle_order(deep_uncertainty: bool, emergency: bool = False) -> tuple[str, ...]:
     if emergency:
-        return ("NRP_EMERGENCY", "RFP_NON_CORE", "NRP_ROUTINE")
+        return ("REV", "NRP", "RFP")
     if deep_uncertainty:
         return ("REV", "RFP", "NRP")
     return ("RFP", "NRP", "REV")

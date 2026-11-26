@@ -4,8 +4,8 @@ import hashlib
 import io
 import re
 from dataclasses import dataclass
-from pathlib import Path
-from zipfile import BadZipFile
+from pathlib import Path, PurePosixPath
+from zipfile import BadZipFile, ZipFile
 
 import pdfplumber
 from docx import Document
@@ -19,6 +19,10 @@ from .models import DocumentBlock, IngestedDocument
 
 SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".markdown"}
 BULLET_RE = re.compile(r"^\s*(?:[■•▪◦●◆◇\uf0a7\uf0b7]|[0-9]+[.)])\s*")
+MAX_DOCX_ENTRIES = 2_000
+MAX_DOCX_ENTRY_BYTES = 100 * 1024 * 1024
+MAX_DOCX_UNCOMPRESSED_BYTES = 256 * 1024 * 1024
+MAX_DOCX_COMPRESSION_RATIO = 200
 
 
 @dataclass
@@ -623,7 +627,68 @@ def _stitch_page_fragments(blocks: list[DocumentBlock]) -> list[DocumentBlock]:
     return stitched
 
 
+def _validate_docx_archive(data: bytes) -> None:
+    try:
+        with ZipFile(io.BytesIO(data)) as archive:
+            entries = archive.infolist()
+            if len(entries) > MAX_DOCX_ENTRIES:
+                raise ValueError(
+                    f"DOCX archive exceeds the {MAX_DOCX_ENTRIES}-entry limit."
+                )
+
+            total_uncompressed = 0
+            seen: set[str] = set()
+            for entry in entries:
+                normalized = entry.filename.replace("\\", "/")
+                member = PurePosixPath(normalized)
+                if (
+                    member.is_absolute()
+                    or not member.parts
+                    or ".." in member.parts
+                    or any(part in {"", "."} for part in member.parts)
+                    or any(":" in part for part in member.parts)
+                ):
+                    raise ValueError(
+                        f"DOCX archive contains an unsafe path: {entry.filename}"
+                    )
+                if entry.is_dir():
+                    continue
+
+                key = normalized.casefold()
+                if key in seen:
+                    raise ValueError(
+                        f"DOCX archive contains a duplicate entry: {entry.filename}"
+                    )
+                seen.add(key)
+                if entry.flag_bits & 0x1:
+                    raise ValueError("Encrypted DOCX entries are not supported.")
+                file_type = (entry.external_attr >> 16) & 0o170000
+                if file_type == 0o120000:
+                    raise ValueError("Symbolic links are not allowed in DOCX files.")
+                if entry.file_size > MAX_DOCX_ENTRY_BYTES:
+                    raise ValueError(
+                        "DOCX archive contains an entry above the 100 MB limit."
+                    )
+                if (
+                    entry.file_size > 1024 * 1024
+                    and entry.compress_size > 0
+                    and entry.file_size
+                    > entry.compress_size * MAX_DOCX_COMPRESSION_RATIO
+                ):
+                    raise ValueError(
+                        "DOCX archive contains an unsafe compression ratio."
+                    )
+                total_uncompressed += entry.file_size
+                if total_uncompressed > MAX_DOCX_UNCOMPRESSED_BYTES:
+                    raise ValueError(
+                        "DOCX archive exceeds the 256 MB uncompressed limit."
+                    )
+    except BadZipFile as exc:
+        raise ValueError("The DOCX file could not be parsed.") from exc
+
+
 def _ingest_docx(data: bytes) -> tuple[list[DocumentBlock], list[str]]:
+    _validate_docx_archive(data)
     document = Document(io.BytesIO(data))
     blocks: list[DocumentBlock] = []
     warnings: list[str] = []

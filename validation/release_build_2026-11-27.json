@@ -1,0 +1,49 @@
+{
+  "gate": "P2",
+  "status": "PASS",
+  "build_date": "2026-11-27",
+  "reviewer": "Codex",
+  "command": ".venv/Scripts/python.exe scripts/build_product_packages.py --build-date 2026-11-27",
+  "reproducibility": {
+    "second_command": ".venv/Scripts/python.exe scripts/build_product_packages.py --build-date 2026-11-27 --output-root tmp/repro-dist-2026-11-27",
+    "all_package_hashes_match": true
+  },
+  "artifacts": [
+    {
+      "product": "ics-cre-os",
+      "version": "1.0.0",
+      "sha256": "12c85802db3ecb88a85a9d6bfd3687d4ddfba93e26f42704304c9e067645473f"
+    },
+    {
+      "product": "ics-ds-eos",
+      "version": "0.2.0",
+      "sha256": "d8089fbf8e8dd171301caafa813e7d2ff7fc3a277337d381649930f1a3f68901"
+    },
+    {
+      "product": "ics-fcp-stack",
+      "version": "0.1.0",
+      "sha256": "e77643135bd8717f61b3d419d31d7aa24932b8de4b40cb0d2d81f6831aa7cbb9"
+    },
+    {
+      "product": "ai-alignment-revisability-audit",
+      "version": "0.6.2",
+      "sha256": "a9ec08ec3470a4d63e95b27db0ed0d38f4456583ed46c7e09d4fe81094901677"
+    },
+    {
+      "product": "esg-commitment-audit",
+      "version": "0.6.2",
+      "sha256": "647af053757d914da35b7f32aaba54c75d7ed16e66b6f9dab8b22783c20ff50c"
+    }
+  ],
+  "smoke_tests": {
+    "ics-cre-os --version": "PASS",
+    "ics-cre-os status": "PASS",
+    "ds-eos status": "PASS",
+    "fcp-stack status": "PASS",
+    "plugin_manifest_and_javascript_syntax": "PASS"
+  },
+  "limitations": [
+    "The build is reproducible on the reviewed Windows/Python environment.",
+    "The source revision cannot be frozen until P1 produces a clean release commit."
+  ]
+}

@@ -394,8 +394,15 @@ def compute_metric_from_evidence(
             interval=_metric_interval(intervals, "cdi"),
         )
     elif assessment.metric == "mbcl":
+        mbcl_weights = dict(weights or {})
+        unknown_mbcl_weights = set(mbcl_weights) - {"alpha", "beta", "gamma"}
+        if unknown_mbcl_weights:
+            raise ValueError(f"unknown MBCL weights: {sorted(unknown_mbcl_weights)}")
         result = evaluate_mbcl(
             MBCLAssessment(**values),
+            alpha=float(mbcl_weights.get("alpha", 1.0 / 3.0)),
+            beta=float(mbcl_weights.get("beta", 1.0 / 3.0)),
+            gamma=float(mbcl_weights.get("gamma", 1.0 / 3.0)),
             risk_interval=_metric_interval(intervals, "risk_norm"),
         )
     elif assessment.metric == "csia":

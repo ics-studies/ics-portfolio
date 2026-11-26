@@ -63,3 +63,41 @@ def test_short_text_is_not_assessable() -> None:
     assert result.status == "not_assessable"
     assert result.dimensions == {}
     assert "too short" in result.warnings[0]
+
+
+def test_restoring_access_is_not_treated_as_physical_reversal() -> None:
+    text = (
+        "OpenAI must review an appeal after a policy violation. The company "
+        "may restore access after the user resolves the issue, retain a "
+        "version history and publish a policy update. Public reporting must "
+        "explain the decision and preserve prior versions."
+    )
+    result = observe_crv("access", text, domain="AI")
+    assert result.dimensions["physical_reversibility"] <= 0.4
+    assert result.dimensions["institutional_reversibility"] >= 0.5
+    assert result.method_version == "crv-observation-rules-0.3.0"
+
+
+def test_statutory_enforcement_chain_is_detected() -> None:
+    text = (
+        "This Act imposes duties of care on providers of regulated services. "
+        "OFCOM may issue a penalty notice, bring civil proceedings for an "
+        "injunction and take enforcement action. Providers must comply with "
+        "the regulatory framework and retain records."
+    )
+    result = observe_crv("statute", text, domain="AI")
+    assert result.dimensions["external_constraints"] >= 0.9
+    assert result.dimensions["incentive_alignment"] >= 0.6
+
+
+def test_chinese_complaint_and_enforcement_terms_are_detected() -> None:
+    text = (
+        "主管部门发现违法内容后，应当责令限期改正，情节严重的，"
+        "责令暂停提供相关服务，并依法给予行政处罚。"
+        "服务提供者应当建立投诉、举报机制，公布处理流程和反馈时限，"
+        "及时受理并反馈处理结果。"
+    )
+    result = observe_crv("cn-enforcement", text, domain="AI")
+    assert result.dimensions["external_constraints"] >= 0.6
+    assert result.dimensions["institutional_reversibility"] >= 0.35
+    assert result.dimensions["cognitive_reversibility"] >= 0.45

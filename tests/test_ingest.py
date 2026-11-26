@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import pytest
 from docx import Document
@@ -76,6 +77,80 @@ def test_ingest_docx() -> None:
     document = ingest_bytes(buffer.getvalue(), "report.docx")
     assert len(document.blocks) == 3
     assert any("Scope 1" in block.text for block in document.blocks)
+
+
+def _docx_bytes() -> bytes:
+    buffer = io.BytesIO()
+    word = Document()
+    word.add_paragraph("A normal governance policy.")
+    word.save(buffer)
+    return buffer.getvalue()
+
+
+def _rewrite_docx(
+    source_data: bytes,
+    *,
+    document_xml: bytes | None = None,
+    extras: list[tuple[str | ZipInfo, bytes]] | None = None,
+) -> bytes:
+    output = io.BytesIO()
+    with (
+        ZipFile(io.BytesIO(source_data)) as source,
+        ZipFile(
+            output,
+            "w",
+            ZIP_DEFLATED,
+            compresslevel=9,
+        ) as target,
+    ):
+        for item in source.infolist():
+            payload = (
+                document_xml
+                if document_xml is not None and item.filename == "word/document.xml"
+                else source.read(item.filename)
+            )
+            target.writestr(item, payload)
+        for name, payload in extras or []:
+            target.writestr(name, payload)
+    return output.getvalue()
+
+
+def test_ingest_docx_rejects_unsafe_compression_ratio() -> None:
+    source = _docx_bytes()
+    with ZipFile(io.BytesIO(source)) as archive:
+        original = archive.read("word/document.xml")
+    huge = b"A" * (4 * 1024 * 1024)
+    document_xml = original.replace(b"A normal governance policy.", huge)
+    compressed = _rewrite_docx(source, document_xml=document_xml)
+
+    with pytest.raises(ValueError, match="unsafe compression ratio"):
+        ingest_bytes(compressed, "compressed.docx")
+
+
+def test_ingest_docx_rejects_too_many_entries() -> None:
+    compressed = _rewrite_docx(
+        _docx_bytes(),
+        extras=[(f"word/extra-{index}.xml", b"x") for index in range(2_001)],
+    )
+
+    with pytest.raises(ValueError, match="entry limit"):
+        ingest_bytes(compressed, "many-entries.docx")
+
+
+def test_ingest_docx_rejects_unsafe_paths_and_symlinks() -> None:
+    traversal = _rewrite_docx(_docx_bytes(), extras=[("../escape.xml", b"x")])
+    with pytest.raises(ValueError, match="unsafe path"):
+        ingest_bytes(traversal, "traversal.docx")
+
+    symlink_buffer = io.BytesIO(_docx_bytes())
+    symlink = ZipInfo("word/link.xml")
+    symlink.external_attr = (0o120777 & 0xFFFF) << 16
+    symlink_data = _rewrite_docx(
+        symlink_buffer.getvalue(),
+        extras=[(symlink, b"target")],
+    )
+    with pytest.raises(ValueError, match="Symbolic links"):
+        ingest_bytes(symlink_data, "symlink.docx")
 
 
 def test_ingest_pdf_text_layer() -> None:

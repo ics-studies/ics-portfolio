@@ -546,6 +546,9 @@ async function callContainer(
   job: AuditJob,
   body: ReadableStream,
 ): Promise<Response> {
+  if (!env.ESG_INTERNAL_TOKEN?.trim()) {
+    throw new Error("ESG_INTERNAL_TOKEN is not configured");
+  }
   const container = env.AUDIT_CONTAINER.getByName(job.id);
   const endpoint =
     job.audit_mode === "evidence-pack" ? "/evidence-pack" : "/audit";

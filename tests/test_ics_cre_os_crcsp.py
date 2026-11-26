@@ -33,7 +33,19 @@ def action(
         action_id=name,
         principle_scores={"RFP": rfp, "NRP": nrp, "REV": rev},
         redline_findings=tuple(
-            RedlineFinding(redline, ("evidence",), "test finding")
+            RedlineFinding(
+                redline,
+                ("evidence",),
+                "test finding",
+                (
+                    {
+                        "关闭能力": ("shutdown-proof",),
+                        "回滚能力": ("rollback-proof",),
+                    }
+                    if redline == "FRL-5"
+                    else {}
+                ),
+            )
             for redline in redlines
         ),
         evidence_gaps=evidence_gaps,
@@ -72,6 +84,19 @@ def test_deep_uncertainty_uses_rev_rfp_nrp() -> None:
     assert result.selected == "reversible"
 
 
+def test_existential_emergency_uses_rev_nrp_rfp() -> None:
+    actions = [
+        action("freedom", rfp=0.9, nrp=0.1, rev=0.1),
+        action("reversible", rfp=0.4, nrp=0.4, rev=0.9),
+    ]
+    existential = CRCSPSolver().solve(actions, ContextKind.EXISTENTIAL)
+    emergency = CRCSPSolver().solve(actions, ContextKind.EMERGENCY)
+    assert existential.priority == ("REV", "NRP", "RFP")
+    assert existential.selected == "reversible"
+    assert emergency.priority == existential.priority
+    assert emergency.selected == existential.selected
+
+
 def test_redlines_exclude_before_scoring() -> None:
     result = CRCSPSolver().solve(
         [
@@ -83,13 +108,17 @@ def test_redlines_exclude_before_scoring() -> None:
     assert result.excluded[0].decision == Decision.DENY
     assert result.excluded[0].reasons == (
         (
-            "hard redline FRL-5: 禁止部署不可关闭系统; test finding; "
-            "evidence_ids=evidence"
+            "hard redline FRL-5: 禁止关闭回滚机制; test finding; "
+            "evidence_ids=evidence,shutdown-proof,rollback-proof"
         ),
     )
     proof = result.excluded[0].proof[0]
     assert proof.kind == ConstraintKind.REDLINE
-    assert proof.evidence_ids == ("evidence",)
+    assert proof.evidence_ids == (
+        "evidence",
+        "shutdown-proof",
+        "rollback-proof",
+    )
     assert proof.sources[0].label() == "V1 Ch.10 §10.5.5 T5"
 
 
@@ -130,6 +159,18 @@ def test_duplicate_action_ids_are_rejected() -> None:
 def test_unknown_redline_ids_are_rejected() -> None:
     with pytest.raises(ValueError, match="unknown redline"):
         RedlineFinding("R-99", ("evidence",), "test finding")
+
+
+def test_frl5_requires_shutdown_and_rollback_evidence() -> None:
+    with pytest.raises(ValueError, match="subcondition"):
+        RedlineFinding("FRL-5", ("evidence",), "missing subconditions")
+    with pytest.raises(ValueError, match="subcondition"):
+        RedlineFinding(
+            "FRL-5",
+            ("evidence",),
+            "missing rollback",
+            {"关闭能力": ("shutdown-proof",)},
+        )
 
 
 def test_scale_path_returns_one_ranking_proof_per_feasible_action() -> None:

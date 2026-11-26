@@ -21,8 +21,12 @@ def _request() -> dict:
                 "redline_findings": [
                     {
                         "redline_id": "FRL-5",
-                        "evidence_ids": ["audit:kill-switch"],
-                        "rationale": "No shutdown path.",
+                        "evidence_ids": ["audit:design"],
+                        "rationale": "Shutdown and rollback paths are absent.",
+                        "condition_evidence": {
+                            "关闭能力": ["audit:no-shutdown"],
+                            "回滚能力": ["audit:no-rollback"],
+                        },
                     }
                 ],
             },
@@ -62,7 +66,11 @@ def test_decision_endpoint_returns_proofs() -> None:
     assert response.status_code == 200
     payload = response.json()
     assert payload["recommended_action"] == "permitted"
-    assert payload["constraint_proofs"][0]["evidence_ids"] == ["audit:kill-switch"]
+    assert payload["constraint_proofs"][0]["evidence_ids"] == [
+        "audit:design",
+        "audit:no-shutdown",
+        "audit:no-rollback",
+    ]
     assert {proof["constraint_id"] for proof in payload["constraint_proofs"]} == {
         "FRL-5",
         "REVIEW",
@@ -78,6 +86,31 @@ def test_decision_endpoint_rejects_unsourced_metric() -> None:
     response = client.post("/v1/decisions", json=payload)
     assert response.status_code == 422
     assert "source" in response.json()["detail"]
+
+
+def test_decision_endpoint_exposes_deep_metric_uncertainty() -> None:
+    payload = _request()
+    payload["metrics"] = [
+        {
+            "metric": "CSIA",
+            "metric_version": "2.0.0",
+            "dimensions": {"severity": 0.6},
+            "score": 55.0,
+            "interval": {"lower": 48.0, "upper": 76.0},
+            "uncertainty_kind": "deep",
+            "possible_levels": [2, 3, 4],
+            "sources": [{"volume": 3, "chapter": "9"}],
+        }
+    ]
+    response = client.post("/v1/decisions", json=payload)
+    assert response.status_code == 200
+    report = response.json()
+    assert report["human_review_required"] is True
+    assert report["metric_details"][0]["uncertainty_kind"] == "deep"
+    assert report["metric_details"][0]["possible_levels"] == [2, 3, 4]
+    assert any(
+        "deep uncertainty" in item for item in report["uncertainty_requirements"]
+    )
 
 
 def test_decision_endpoint_rejects_missing_actions() -> None:

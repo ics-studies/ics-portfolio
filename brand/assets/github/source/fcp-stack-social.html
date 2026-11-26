@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="file:///C:/Users/Administrator/Documents/ChatGPT/ICS%E7%AB%8B%E4%BD%93%E4%BA%A7%E5%93%81%E7%BB%84%E5%90%88%E5%BC%80%E5%8F%91/brand/visual-system/fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1280px;height:640px;overflow:hidden}
+body{
+  color:#e2e8f0;
+  font-family:'Inter',sans-serif;
+  background:
+    radial-gradient(circle at 82% 17%,#FBBF2429,transparent 25%),
+    radial-gradient(circle at 10% 86%,#06B6D42e,transparent 32%),
+    linear-gradient(135deg,#081426 0%,#132746 56%,#0c1e39 100%);
+}
+.card{position:relative;width:100%;height:100%;padding:58px 68px 44px;overflow:hidden}
+.grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(#06B6D40c 1px,transparent 1px),
+    linear-gradient(90deg,#06B6D40c 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:linear-gradient(90deg,transparent 18%,black 60%,transparent);
+}
+.stars{
+  position:absolute;inset:0;
+  background-image:
+    radial-gradient(circle at 16% 22%,rgba(255,255,255,.72) 0 1px,transparent 1.5px),
+    radial-gradient(circle at 74% 58%,rgba(34,211,238,.78) 0 1.4px,transparent 2px),
+    radial-gradient(circle at 91% 33%,rgba(167,139,250,.7) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 53% 12%,rgba(255,255,255,.46) 0 1px,transparent 1.5px);
+}
+.orbital{
+  position:absolute;
+  width:470px;height:470px;
+  right:-80px;top:86px;
+  border:1px solid #06B6D455;
+  border-radius:50%;
+  box-shadow:0 0 0 56px #06B6D40d,0 0 0 108px #FBBF2409;
+}
+.orbital::before{
+  content:"";position:absolute;inset:78px;border:1px solid #FBBF244d;border-radius:50%;
+}
+.orbital::after{
+  content:"";position:absolute;width:18px;height:18px;border-radius:50%;
+  top:32px;right:92px;background:#FBBF24;box-shadow:0 0 22px #FBBF24;
+}
+.path{
+  position:absolute;right:32px;top:258px;width:400px;height:1px;
+  background:linear-gradient(90deg,transparent,#06B6D466,#FBBF2488,transparent);
+  transform:rotate(-17deg);transform-origin:right;
+}
+.brand{display:flex;align-items:center;gap:16px;position:relative;z-index:2}
+.mark{position:relative;width:42px;height:42px;border:1px solid #06B6D488;border-radius:50%}
+.mark::before{content:"";position:absolute;inset:9px;border:1px solid #FBBF2466;border-radius:50%}
+.mark::after{
+  content:"";position:absolute;width:7px;height:7px;border-radius:50%;left:50%;top:-3px;
+  transform:translateX(-50%);background:#FBBF24;box-shadow:0 0 11px #FBBF24;
+}
+.brand-copy{font-family:'Space Grotesk',sans-serif}
+.brand-copy strong{
+  display:block;font-family:'Orbitron',sans-serif;font-size:22px;letter-spacing:.13em;color:white
+}
+.brand-copy span{display:block;margin-top:2px;font-size:11px;letter-spacing:.11em;color:rgba(226,232,240,.55)}
+.content{position:relative;z-index:2;width:800px;margin-top:74px}
+.label{
+  color:#FBBF24;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;
+  letter-spacing:.17em
+}
+h1{
+  margin:21px 0 20px;color:white;font-family:'Space Grotesk',sans-serif;
+  font-size:58px;line-height:1.08;letter-spacing:-.035em;font-weight:600
+}
+.subtitle{max-width:760px;margin:0;color:rgba(226,232,240,.82);font-size:22px;line-height:1.52}
+.bottom{
+  position:absolute;z-index:2;left:68px;right:68px;bottom:34px;display:flex;
+  justify-content:space-between;align-items:flex-end;border-top:1px solid rgba(255,255,255,.13);
+  padding-top:14px;font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:.08em;
+  color:rgba(226,232,240,.5)
+}
+.signal{
+  position:absolute;z-index:2;right:72px;bottom:74px;color:#FBBF24;
+  font-family:'Orbitron',sans-serif;font-size:42px;letter-spacing:.08em;opacity:.78
+}
+.gold{color:#FBBF24}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="grid"></div><div class="stars"></div><div class="orbital"></div><div class="path"></div>
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <span class="brand-copy"><strong>ICS</strong><span>INTERSTELLAR CIVILIZATION STUDIES</span></span>
+  </div>
+  <div class="content">
+    <div class="label">FIRST CONTACT PROTOCOLS</div>
+    <h1>A protocol for what<br>remains uncertain.</h1>
+    <p class="subtitle">Signal verification, biosignature evidence, translation, public response and coordination.</p>
+  </div>
+  <div class="signal">05</div>
+  <div class="bottom">
+    <span>VERIFY  /  PRESERVE  /  INTERPRET  /  COMMUNICATE  /  COORDINATE</span>
+    <span>ICS-TEC · 2026</span>
+  </div>
+</main>
+</body>
+</html>

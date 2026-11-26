@@ -1,5 +1,9 @@
 # DS-EOS PP-Grader Research Prototype
 
+The complete DS-EOS five-module local reference is documented in
+[`DS_EOS_SYSTEM.md`](DS_EOS_SYSTEM.md). PP-Grader remains the planetary-
+protection module and is not the whole DS-EOS product.
+
 Status: local research prototype, not a compliance certification.
 
 `ics_ds_eos` implements the narrow DS-EOS module agreed for initial

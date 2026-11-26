@@ -120,8 +120,8 @@ export const landingPage = page(
       <a href="https://github.com/franka328162810-cell/esg-commitment-audit">GitHub</a>.</p>
     <nav>
       <a href="/workspace">Workbench</a>
-      <a href="/privacy">Privacy draft</a>
-      <a href="/terms">Terms draft</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
       <a href="mailto:franka328162810@gmail.com">Support</a>
     </nav>
     <p class="muted">Operator: Xue Zhi Xin (ICS-TEC). Last updated: 2026-11-24.</p>
@@ -346,8 +346,8 @@ export const aiRevisabilityPage = page(
     <nav>
       <a href="/">Home</a>
       <a href="/workspace">Workbench</a>
-      <a href="/privacy">Privacy draft</a>
-      <a href="/terms">Terms draft</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
       <a href="mailto:franka328162810@gmail.com">Support</a>
     </nav>
   </article>`,
@@ -497,8 +497,8 @@ export const workspacePage = page(
 
     <nav>
       <a href="/">Home</a>
-      <a href="/privacy">Privacy draft</a>
-      <a href="/terms">Terms draft</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
       <a href="mailto:franka328162810@gmail.com">Support</a>
     </nav>
   </article>
@@ -1175,72 +1175,134 @@ export const workspacePage = page(
 );
 
 export const privacyPage = page(
-  "隐私政策草案 | ICS Audit Tools",
+  "Privacy Policy | ICS Audit Tools",
   `<article>
-    <p class="eyebrow">隐私政策草案</p>
-    <h1>我们如何处理数据</h1>
-    <p class="notice"><strong>草案提示：</strong>本页是正式收费前的透明说明草案，不构成法律意见，正式商业运营前应由合格律师按实际经营主体、地区与支付方案复核。</p>
-    <h2>1. 运营者与联系</h2>
-    <p>运营者：Xue Zhi Xin (ICS-TEC)。隐私与删除请求：<a href="mailto:franka328162810@gmail.com">franka328162810@gmail.com</a>。</p>
-    <h2>2. 处理的数据</h2>
+    <p class="eyebrow">ICS-TEC / PRIVACY</p>
+    <h1>Privacy Policy</h1>
+    <p><strong>Effective date:</strong> 26 November 2026</p>
+    <p class="notice"><strong>Plain-language summary.</strong> We process the account information needed to provide the service and the documents you deliberately submit for analysis. We do not sell customer data or use customer documents to train general AI models. Source uploads are deleted after success or final failure; reports normally expire after seven days.</p>
+
+    <h2>1. Controller and contact</h2>
+    <p>The service is operated by <strong>Xue Zhi Xin (ICS-TEC)</strong>, an independent operator based in the People's Republic of China. Privacy requests and complaints may be sent to <a href="mailto:franka328162810@gmail.com">franka328162810@gmail.com</a>.</p>
+
+    <h2>2. Scope and roles</h2>
+    <p>This policy covers account, activation, support, security and usage data processed by ICS-TEC. For documents and personal information that a business customer submits to the audit service, the customer is normally the data controller and ICS-TEC acts as its processor or service provider. Those customers should contact ICS-TEC if they require a data-processing agreement.</p>
+    <p>Gumroad and its payment providers handle checkout, payment credentials, taxes and subscription administration under their own terms and privacy notices. ICS-TEC does not receive full card numbers or payment verification codes.</p>
+
+    <h2>3. Information we process</h2>
     <ul>
-      <li>用户上传的 TXT、Markdown、DOCX、PDF、证据包 ZIP，以及文件名、大小、哈希和内容类型。</li>
-      <li>分析生成的承诺、分数、证据位置和报告。</li>
-      <li>组织名称、套餐、用量、API Key 的不可逆哈希、前缀、任务状态和错误信息。</li>
-      <li>开通付费后产生的支付平台客户、订阅和 Webhook 标识。我们不存储银行卡号或支付验证码。</li>
-      <li>保障安全与排障所需的时间、区域、错误和性能日志。</li>
+      <li>Account and activation data: organization name, plan, license status, usage period, API-key prefix and an irreversible API-key hash.</li>
+      <li>Submitted content: uploaded PDF, DOCX, TXT, Markdown or evidence-pack ZIP files; file metadata; extracted text; evidence locations; generated reports and job status.</li>
+      <li>Billing identifiers: Gumroad customer, sale, subscription, refund, cancellation and webhook identifiers. License keys are encrypted before storage when needed for status checks.</li>
+      <li>Technical data: request time, coarse region, error and performance logs, security events, IP-derived network information and device/browser information made available by the network or browser.</li>
+      <li>Support communications that you send to us.</li>
     </ul>
-    <h2>3. 处理目的</h2>
-    <p>用于执行用户请求的文本分析、生成报告、租户隔离、配额和计费、安全防护、故障排查、支持以及履行法定义务。未经单独同意，不将客户文件用于训练通用 AI 模型，也不出售客户数据。</p>
-    <h2>4. 保留与删除</h2>
+    <p>Do not submit identity documents, payment credentials, medical records, children's data, special-category data or unrelated highly sensitive personal information.</p>
+
+    <h2>4. Purposes and legal bases</h2>
+    <p>Depending on the applicable law, we process information to perform the contract, take steps at your request before a contract, comply with legal obligations, protect the service and other users, improve reliability, and pursue legitimate interests that do not override your rights. Where consent is the required basis, we will request it separately and you may withdraw it.</p>
+    <p>We do not use customer documents or reports to train general-purpose AI models. We do not sell personal information or share it for cross-context behavioural advertising.</p>
+
+    <h2>5. Retention and deletion</h2>
     <ul>
-      <li>原始上传：成功处理或最终失败后立即删除。</li>
-      <li>分析报告：默认 7 天后删除；用户可提前删除。</li>
-      <li>任务元数据：计划保留 180 天后清理；安全或计费记录可能在法律允许的必要期限内保留。</li>
-      <li>删除请求可能受司法、税务、反欺诈或安全保留义务限制。</li>
+      <li>Source uploads: deleted after successful processing or final failure, subject to backup and security delay.</li>
+      <li>Generated reports: normally deleted after seven days or earlier when you request deletion.</li>
+      <li>Terminal job metadata: normally deleted after 180 days.</li>
+      <li>Billing, tax, fraud-prevention and security records: retained for the period required by applicable law or reasonably necessary to establish or defend legal claims.</li>
+      <li>Support messages and deletion evidence: retained only as reasonably necessary to handle the request and demonstrate compliance.</li>
     </ul>
-    <h2>5. 服务商与跨境处理</h2>
-    <p>当前基础设施使用 Cloudflare（Workers、D1、R2、Queues、Containers）并在其全球网络中处理数据。交易、税费和订阅管理由 Gumroad 及其支付与结算服务商处理；ICS-TEC 不接收或存储银行卡号。上述服务商可能依其条款进行跨境处理。</p>
-    <h2>6. 安全与控制</h2>
-    <p>服务采用 HTTPS、租户隔离、API Key 哈希、私有对象存储、短期报告访问和用量限制。互联网服务不存在绝对安全，用户应保护 API Key，不上传无权处理的机密或高度敏感个人信息。</p>
-    <h2>7. 用户权利</h2>
-    <p>用户可请求访问、更正、导出或删除与其账户有关的个人数据，并可提出投诉。请使用账户关联邮箱发送请求；为防止冒用，我们可能要求合理验证。</p>
-    <h2>8. 儿童与年龄</h2>
-    <p>本服务面向机构和成年专业用户，不面向未成年人，也不得用于上传未成年人的敏感个人信息。</p>
-    <h2>9. 更新</h2>
-    <p>重大变更将通过服务页面或账户联系渠道提示。本页说明当前付费试点，尚未经过律师独立复核。</p>
-    <nav><a href="/">返回首页</a><a href="/terms">服务条款草案</a></nav>
+    <p>Some service providers may keep short-lived operational backups or logs under their own retention rules. We may retain information when required by law, a court, a regulator or a valid legal hold.</p>
+
+    <h2>6. Service providers and international processing</h2>
+    <p>The service uses Cloudflare for hosting, networking, storage, queues, security and compute, and Gumroad and its payment or payout providers for checkout and subscription administration. These providers may act as processors, service providers or independent controllers depending on the function and their terms.</p>
+    <p>Cloud infrastructure is global. Information may therefore be processed outside your country. Where required, transfers are supported by an adequacy decision, standard contractual clauses, the UK International Data Transfer Addendum, contractual safeguards, necessity for the requested service or another lawful transfer mechanism. A concise subprocessor list is available on request.</p>
+
+    <h2>7. Security</h2>
+    <p>We use HTTPS, tenant-scoped access, one-time API-key disclosure, key hashes, private object storage, short report lifetimes, upload limits and access controls. No internet service can guarantee absolute security. You are responsible for protecting your API key and for ensuring that you have authority to submit each document.</p>
+
+    <h2>8. Cookies and browser storage</h2>
+    <p>The current workbench does not use advertising cookies. It may use essential browser session storage to keep an API key in the current tab and limited security-related storage or logs. Disabling essential storage may prevent the workbench from operating.</p>
+
+    <h2>9. Your rights</h2>
+    <p>Subject to applicable law, you may request access, correction, deletion, restriction, portability, objection to certain processing, withdrawal of consent, or information about recipients and transfers. California, UK, EEA, Chinese and other jurisdictions provide different rights and exceptions.</p>
+    <p>Send requests to <a href="mailto:franka328162810@gmail.com">franka328162810@gmail.com</a>. We may request reasonable verification. You may also complain to your local data-protection or consumer authority. If a business customer controls the submitted data, direct the request to that customer where appropriate and we will assist it.</p>
+
+    <h2>10. Automated analysis</h2>
+    <p>The service classifies documents and produces evidence-linked findings. It does not make legal, employment, credit, insurance, immigration, educational, political or other high-impact decisions about an individual. A qualified person must review source documents and outputs before relying on them.</p>
+
+    <h2>11. Children and professional use</h2>
+    <p>The service is intended for organisations and professional users aged 18 or over. It is not directed to children, and you must not submit children's personal information or use the service to evaluate a child.</p>
+
+    <h2>12. Changes</h2>
+    <p>We may update this policy to reflect changes in the service, providers or law. Material changes will be posted on this page with a new effective date. This policy is periodically reviewed, but it is not a substitute for jurisdiction-specific legal advice.</p>
+    <nav><a href="/">Home</a><a href="/terms">Terms of Service</a></nav>
   </article>`,
+  "en",
 );
 
 export const termsPage = page(
-  "服务条款草案 | ICS Audit Tools",
+  "Terms of Service | ICS Audit Tools",
   `<article>
-    <p class="eyebrow">服务条款草案</p>
-    <h1>使用本服务前请阅读</h1>
-    <p class="notice"><strong>草案提示：</strong>本页不构成法律意见，也尚未经过律师独立复核。当前付费服务由 Xue Zhi Xin (ICS-TEC) 运营，并通过 Gumroad 收款。</p>
-    <h2>1. 服务范围</h2>
-    <p>ICS-TEC 提供 AI Alignment Revisability Audit 与 ESG Commitment Audit。前者审查 AI 政策、治理文件及用户提交的证据包；后者对可持续与气候承诺文本做结构化抽取、评分和证据定位。结果可能不完整或存在误判，必须由用户结合原文复核。</p>
-    <h2>2. 不提供专业鉴证</h2>
-    <p>本服务不是审计、鉴证、法律、税务、投资或合规认证服务，不构成对“漂绿”、违法或重大性的事实认定。用户不得把结果作为唯一决策依据，也不得对外声称获得 ICS-TEC 或第三方的认证。</p>
-    <h2>3. 账户与 API Key</h2>
-    <p>用户应提供真实、必要的账户信息，妥善保管 API Key，并对该凭据下发生的活动负责。发现泄露应立即停用并联系我们。一个组织的额度和报告不得用于规避租户限制。</p>
-    <h2>4. 上传内容与授权</h2>
-    <p>用户声明其拥有处理上传内容所需的权利和合法基础。不得上传违法内容、无权披露的商业秘密、支付凭证、身份证件、医疗记录或其他与承诺分析无关的高度敏感个人信息。用户授予的服务处理许可仅限于完成请求、安全和依法履约所必需的范围。</p>
-    <h2>5. 可接受使用</h2>
-    <p>不得攻击、绕过配额、探测其他租户、传播恶意文件、自动生成误导性审计结论、侵犯知识产权或违反适用法律。我们可暂停高风险账户并保留依法报告的权利。</p>
-    <h2>6. 试用与付费</h2>
-    <p>当前价格为首发价：AI Alignment Revisability Audit 为 US$99/月，ESG Commitment Audit 为 US$29/月；各计划每月最多处理 100 个任务，并分别限前 20 个客户组织。订阅按月续费，交易与税费由 Gumroad 处理。两项公开报价均包含首次购买后 30 天无理由全额退款。取消续费后，已产生费用和依法应退款项按订单及适用消费者保护规则处理。</p>
-    <h2>7. 可用性与变更</h2>
-    <p>除非另签书面 SLA，本服务按“现状”和“可用”基础提供。我们会采取合理措施维护安全与连续性，但不保证服务永不中断。可能为安全、法律、维护或产品改进限制或更新功能。</p>
-    <h2>8. 知识产权</h2>
-    <p>开源代码适用仓库中的 Apache License 2.0；形式化材料适用其标注的 CC BY-SA 4.0。托管服务、品牌和用户文件的权利仍归各自权利人。用户保留其上传内容的权利。</p>
-    <h2>9. 责任限制</h2>
-    <p>在适用法律允许的最大范围内，ICS-TEC 不对因完全依赖自动分析、用户上传侵权内容或用户违反条款造成的间接损失承担责任。最终责任上限与例外将在正式条款中明确，不得排除法律禁止排除的责任。</p>
-    <h2>10. 终止与联系</h2>
-    <p>用户可停止使用并请求删除。严重违法、安全风险或未付款可能导致暂停或终止。联系：<a href="mailto:franka328162810@gmail.com">franka328162810@gmail.com</a>。</p>
-    <nav><a href="/">返回首页</a><a href="/privacy">隐私政策草案</a></nav>
+    <p class="eyebrow">ICS-TEC / TERMS</p>
+    <h1>Terms of Service</h1>
+    <p><strong>Effective date:</strong> 26 November 2026</p>
+    <p class="notice"><strong>Key limitation.</strong> These tools review documented structure and submitted evidence. They do not certify AI safety, legal compliance, audit assurance, investment merit, the truth of a commitment or whether an organisation is engaged in greenwashing.</p>
+
+    <h2>1. Who provides the service</h2>
+    <p>The service is provided by <strong>Xue Zhi Xin (ICS-TEC)</strong>, an independent operator based in the People's Republic of China. Contact: <a href="mailto:franka328162810@gmail.com">franka328162810@gmail.com</a>.</p>
+
+    <h2>2. Acceptance and eligibility</h2>
+    <p>By purchasing, activating or using the service, you agree to these terms. You must be at least 18 and, when acting for an organisation, authorised to bind that organisation. If you do not agree, do not use the service.</p>
+
+    <h2>3. Service scope</h2>
+    <p>AI Alignment Revisability Audit reviews written AI policies, governance documents, model or system documentation and submitted evidence packs. ESG Commitment Audit extracts sustainability or climate commitments and assesses their observable, enforceable and revisable structure. Outputs may be incomplete, uncertain or wrong and must be reviewed against the source.</p>
+    <p>The service is document-analysis and decision-support software. It is not a statutory audit, assurance engagement, model-safety evaluation, legal opinion, tax or investment advice, compliance certificate, due-diligence conclusion or finding of misconduct.</p>
+
+    <h2>4. Account, license and API key</h2>
+    <p>A paid plan provides the access stated on the product page for one organisation. Keep the Gumroad license key and generated API key confidential. You are responsible for activity performed with your key. Notify us promptly if you believe it has been compromised. Plans and reports may not be shared to circumvent organisation, usage or technical limits.</p>
+
+    <h2>5. Customer content</h2>
+    <p>You retain ownership of content you upload. You grant ICS-TEC a limited licence to host, copy, parse and analyse that content solely to provide the requested service, secure the service, support you and comply with law. You represent that you have the rights, notices and lawful basis needed to submit the content.</p>
+    <p>Do not upload illegal content, payment credentials, identity documents, medical records, children's data, unrelated special-category information or confidential material that you are not authorised to disclose.</p>
+
+    <h2>6. Human review and outputs</h2>
+    <p>You are responsible for reviewing findings, evidence, uncertainty and source text before making a decision or publishing a conclusion. Do not describe an output as a legal opinion, audit opinion, certification, safety approval or evidence that a commitment was fulfilled. Do not use the service to evaluate an individual's personality, political views, employment, credit, insurance, education, immigration status or legal liability.</p>
+
+    <h2>7. Acceptable use</h2>
+    <p>You must not attack or disrupt the service; bypass quotas, authentication or tenant isolation; access another customer's reports; upload malware; infringe intellectual-property or privacy rights; impersonate another person; generate misleading audit claims; or use the service in violation of law. We may restrict or suspend access to protect users, infrastructure, rights or legal compliance.</p>
+
+    <h2>8. Third-party services</h2>
+    <p>Checkout, payment, taxes, receipts and subscription administration are provided through Gumroad and its providers under their own terms. Cloudflare and other infrastructure providers support hosting and security. ICS-TEC is not responsible for a third party's independent acts, but will take reasonable steps within its control to address verified billing or service problems.</p>
+
+    <h2>9. Prices, renewals, cancellation and refunds</h2>
+    <p>Current public founding prices are US$99 per month for AI Alignment Revisability Audit and US$29 per month for ESG Commitment Audit, each limited to the first 20 customer organisations while capacity remains. Each plan includes up to 100 jobs per month and the limits stated on the product page. Taxes are displayed or collected according to the checkout process.</p>
+    <p>Subscriptions renew monthly until cancelled. Cancel future renewal through the Gumroad purchase or library page. Ending a paid membership deactivates hosted access after the billing status is checked. Each public offer includes a full refund when requested within 30 days of the initial purchase. Nothing in these terms removes a refund, cancellation, conformity or other right that applicable consumer law does not allow us to exclude.</p>
+
+    <h2>10. Availability, changes and termination</h2>
+    <p>The service is provided on an as-available basis, without a service-level guarantee unless a separate written agreement states otherwise. We may maintain, update, limit or discontinue features for security, law, capacity or product reasons. We may suspend or terminate access for serious misuse, non-payment, security risk or legal requirement. Where appropriate, we will give reasonable notice and preserve rights that cannot lawfully be removed.</p>
+
+    <h2>11. Intellectual property</h2>
+    <p>Open-source code is licensed under Apache License 2.0. Formal or normative materials are licensed under the terms identified with those materials, including CC BY-SA 4.0 where marked. ICS-TEC retains rights in the hosted service, product presentation, proprietary rules, calibration assets, brand and documentation that are not expressly licensed. No trademark licence is granted except as stated in a separate brand policy.</p>
+
+    <h2>12. Disclaimers</h2>
+    <p>To the maximum extent permitted by law, the service is provided without implied warranties of merchantability, fitness for a particular purpose, non-infringement, accuracy or uninterrupted availability. We do not warrant that an audit will find every relevant statement or control, or that a document is complete, truthful, lawful or safe.</p>
+
+    <h2>13. Responsibility and liability</h2>
+    <p>To the maximum extent permitted by law, neither party is liable for indirect, incidental, special or consequential loss, lost profits, lost goodwill or loss arising from a decision made solely from an automated output. ICS-TEC's aggregate liability arising from the service will not exceed the greater of the amount you paid to ICS-TEC during the 12 months before the event giving rise to the claim or US$100.</p>
+    <p>Nothing in these terms excludes liability that cannot lawfully be excluded, including mandatory consumer rights. You are responsible for claims arising from content you were not authorised to submit or from your unlawful use of the service.</p>
+
+    <h2>14. Governing law and disputes</h2>
+    <p>These terms are governed by the laws of the People's Republic of China, without prejudice to mandatory protections available in your country of residence. Subject to any non-waivable consumer forum right, the competent courts at ICS-TEC's principal place of business in the People's Republic of China have exclusive jurisdiction. Before starting proceedings, please contact us so that we can try to resolve the issue.</p>
+
+    <h2>15. General</h2>
+    <p>If a provision is unenforceable, it will be limited to the minimum extent necessary and the remaining terms will continue. A failure to enforce a term is not a waiver. You may not assign your rights without our consent. We may assign these terms with a business or service operation while preserving accrued rights. These terms and the linked privacy policy form the agreement about the hosted service, alongside any mandatory Gumroad terms and any separately signed agreement.</p>
+
+    <h2>16. Contact</h2>
+    <p>Questions, notices and complaints: <a href="mailto:franka328162810@gmail.com">franka328162810@gmail.com</a>.</p>
+    <p class="muted">These terms are written for a small international software service. They are periodically reviewed, but they are not a substitute for advice from a qualified lawyer in the operator's or customer's jurisdiction.</p>
+    <nav><a href="/">Home</a><a href="/privacy">Privacy Policy</a></nav>
   </article>`,
+  "en",
 );
 
 export function activationPageFor(product: "esg" | "ai"): string {

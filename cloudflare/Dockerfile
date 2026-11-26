@@ -1,4 +1,4 @@
-FROM python:3.13-slim
+FROM python:3.13-slim@sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -8,12 +8,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+ARG PIP_VERSION=26.3
+ARG APP_VERSION=0.6.2
+RUN python -m pip install --no-cache-dir "pip==${PIP_VERSION}"
+
 COPY container-requirements.lock /tmp/
-RUN pip install --no-cache-dir --prefer-binary --timeout 120 --retries 10 \
+RUN python -m pip install --no-cache-dir --prefer-binary --timeout 120 --retries 10 \
     -r /tmp/container-requirements.lock
 
-COPY container-dist/esg_commitment_audit-*.whl /tmp/
-RUN pip install --no-cache-dir --no-deps /tmp/esg_commitment_audit-*.whl
+COPY container-dist/esg_commitment_audit-${APP_VERSION}-py3-none-any.whl /tmp/
+RUN python -m pip install --no-cache-dir --no-deps \
+    "/tmp/esg_commitment_audit-${APP_VERSION}-py3-none-any.whl"
 
 COPY container_api.py /app/container_api.py
 

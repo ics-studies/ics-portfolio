@@ -7,15 +7,15 @@
     "machine": "AMD64"
   },
   "summary": {
-    "checks": 8,
-    "passed": 8,
+    "checks": 10,
+    "passed": 10,
     "failed": 0
   },
   "results": [
     {
       "check": "evidence_gate",
       "status": "passed",
-      "elapsed_seconds": 0.000144,
+      "elapsed_seconds": 0.000155,
       "details": {
         "missing_dimensions": [
           "sociality"
@@ -24,11 +24,31 @@
       "error": null
     },
     {
+      "check": "measurement_kernel",
+      "status": "passed",
+      "elapsed_seconds": 0.001069,
+      "details": {
+        "metric": "UCS",
+        "audit_sha256": "4270630c8b44298842992ca09db80ac7d3b1b128f401313955773274ebe4b929"
+      },
+      "error": null
+    },
+    {
+      "check": "uncertainty_engine",
+      "status": "passed",
+      "elapsed_seconds": 0.000102,
+      "details": {
+        "kind": "deep",
+        "unidentified_possibility": true
+      },
+      "error": null
+    },
+    {
       "check": "crv_observation",
       "status": "passed",
-      "elapsed_seconds": 0.008579,
+      "elapsed_seconds": 0.003387,
       "details": {
-        "method": "crv-observation-rules-0.2.0",
+        "method": "crv-observation-rules-0.3.0",
         "dimensions": 10
       },
       "error": null
@@ -36,7 +56,7 @@
     {
       "check": "generic_constraints",
       "status": "passed",
-      "elapsed_seconds": 0.000143,
+      "elapsed_seconds": 0.000123,
       "details": {
         "proofs": 1
       },
@@ -45,7 +65,7 @@
     {
       "check": "ndss_api",
       "status": "passed",
-      "elapsed_seconds": 0.039269,
+      "elapsed_seconds": 0.050876,
       "details": {
         "recommended_action": "permitted",
         "proofs": 2
@@ -55,7 +75,7 @@
     {
       "check": "sstp_quality",
       "status": "passed",
-      "elapsed_seconds": 0.000383,
+      "elapsed_seconds": 0.000391,
       "details": {
         "scenarios": 4,
         "quality_passed": 4
@@ -65,7 +85,7 @@
     {
       "check": "vgt_branch_merge",
       "status": "passed",
-      "elapsed_seconds": 0.000252,
+      "elapsed_seconds": 0.000258,
       "details": {
         "merged_version": "2.1.1"
       },
@@ -74,7 +94,7 @@
     {
       "check": "three_product_contract",
       "status": "passed",
-      "elapsed_seconds": 0.350436,
+      "elapsed_seconds": 0.228144,
       "details": {
         "product_ids": [
           "ai-revisability",
@@ -87,7 +107,7 @@
     {
       "check": "calibration_fail_closed",
       "status": "passed",
-      "elapsed_seconds": 9.3e-05,
+      "elapsed_seconds": 8.6e-05,
       "details": {
         "passed": false,
         "fail_closed": true

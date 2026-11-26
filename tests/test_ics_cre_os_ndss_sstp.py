@@ -18,6 +18,7 @@ from ics_cre_os.evidence_assessment import (
     MetricEvidenceAssessment,
     compute_metric_from_evidence,
 )
+from ics_cre_os.measurement import MeasurementRequest, measure
 from ics_cre_os.metrics import (
     CRV_ENF_SUBDIMENSIONS,
     CRV_OBS_SUBDIMENSIONS,
@@ -30,6 +31,7 @@ from ics_cre_os.models import (
     EvidenceSpan,
     MetricResult,
     SourceRef,
+    UncertaintyInterval,
 )
 from ics_cre_os.ndss import NDSS
 from ics_cre_os.sstp import (
@@ -39,6 +41,7 @@ from ics_cre_os.sstp import (
     StressTestEngine,
     standard_scenarios,
 )
+from ics_cre_os.uncertainty import UncertaintyEnvelope, UncertaintyKind
 from ics_cre_os.version import SemVer
 
 REVIEWED_AT = datetime(2026, 11, 25, 0, 30, tzinfo=UTC)
@@ -73,6 +76,59 @@ def test_ndss_preserves_claim_boundary_and_requests_review() -> None:
     assert report.constraint_proofs[0].missing_evidence == ("rollback_test",)
     assert "decision support only" in report.claim_boundary
     json.dumps(report.to_dict(), ensure_ascii=False)
+
+
+def test_ndss_keeps_deep_uncertainty_visible() -> None:
+    evidence = EvidenceRecord(
+        "reviewed evidence",
+        EvidenceGrade.DOCUMENTED,
+        spans=(
+            EvidenceSpan(
+                "review:deep",
+                SourceRef(0, "review", version=None, work="TEST"),
+                "review record",
+            ),
+        ),
+    )
+    deep = UncertaintyEnvelope(
+        kind=UncertaintyKind.DEEP,
+        point=0.5,
+        interval=UncertaintyInterval(0.2, 0.8),
+        unidentified_possibility=True,
+        rationale="unknown model class",
+        sources=(SourceRef(4, "4", "4.1"),),
+    )
+    measurement = measure(
+        MeasurementRequest(
+            assessment=MetricEvidenceAssessment(
+                "ucs",
+                {
+                    key: DimensionAssessment(
+                        key,
+                        0.5,
+                        evidence_ids=("review:deep",),
+                        rubric_id="UCS-2.0.0",
+                        rationale="reviewed",
+                    )
+                    for key in UCS_DIMENSIONS
+                },
+                reviewer_id="reviewer",
+                reviewed_at=REVIEWED_AT,
+                confirmed=True,
+            ),
+            evidence=(evidence,),
+            dimension_uncertainty={key: deep for key in UCS_DIMENSIONS},
+        )
+    )
+    report = NDSS().assess(
+        [action("candidate")],
+        [measurement],
+        context=ContextKind.DEEP_UNCERTAINTY,
+    )
+    assert report.human_review_required is True
+    assert report.uncertainty_requirements == (
+        "UCS: deep uncertainty requires scenario review",
+    )
 
 
 def test_sstp_is_reproducible_and_deterministic() -> None:
@@ -144,7 +200,15 @@ def test_ndss_exposes_redline_evidence_in_its_decision_trace() -> None:
         "forbidden",
         {"RFP": 1.0, "NRP": 1.0, "REV": 1.0},
         redline_findings=(
-            RedlineFinding("FRL-5", ("audit:closeability",), "no shutdown path"),
+            RedlineFinding(
+                "FRL-5",
+                ("audit:closeability",),
+                "shutdown and rollback paths are absent",
+                {
+                    "关闭能力": ("audit:shutdown-absent",),
+                    "回滚能力": ("audit:rollback-absent",),
+                },
+            ),
         ),
     )
     report = NDSS().assess(
@@ -152,7 +216,11 @@ def test_ndss_exposes_redline_evidence_in_its_decision_trace() -> None:
         [metric],
     )
     assert report.recommended_action == "permitted"
-    assert report.constraint_proofs[0].evidence_ids == ("audit:closeability",)
+    assert report.constraint_proofs[0].evidence_ids == (
+        "audit:closeability",
+        "audit:shutdown-absent",
+        "audit:rollback-absent",
+    )
     assert report.ranking_proof[0].action_id == "permitted"
 
 

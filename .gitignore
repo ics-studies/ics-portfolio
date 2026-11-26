@@ -6,11 +6,14 @@ tools/
 *.docx
 *.pdf
 !examples/*.pdf
+!brand/github/repositories/*/docs/manual-en.pdf
 
 # Local environments and tooling
 .venv/
 .docker-config/
-.chrome-gumroad/
+.chrome-*/
+.chrome/
+.edge-headless/
 .claude-plugin-*/
 .claude-dist-test/
 .codex-mcp-*/
@@ -37,6 +40,10 @@ outputs/
 .esg-commitment-audit-service/
 .wrangler/
 private-backups/
+output/
+review-deliverables-*/
+tmp/
+/ICS_*.zip
 
 # Secrets and editor state
 .env

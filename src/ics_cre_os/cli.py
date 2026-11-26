@@ -22,6 +22,8 @@ from .crcsp import (
     Decision,
     RedlineFinding,
 )
+from .evidence_assessment import DimensionAssessment, MetricEvidenceAssessment
+from .measurement import MeasurementRequest, measure
 from .metrics import (
     MBCLAssessment,
     evaluate_cdi,
@@ -33,9 +35,22 @@ from .metrics import (
     evaluate_ucs_structured,
     rfd_delta,
 )
-from .models import MetricResult, SourceRef
+from .models import (
+    EvidenceGrade,
+    EvidenceRecord,
+    EvidenceSpan,
+    MetricResult,
+    SourceRef,
+    UncertaintyInterval,
+)
 from .ndss import NDSS
+from .platform import evaluate_platform_status
 from .serialization import to_json
+from .uncertainty import (
+    ScenarioValue,
+    UncertaintyEnvelope,
+    UncertaintyKind,
+)
 from .version import SemVer
 
 
@@ -76,6 +91,97 @@ def _evaluate(metric: str, payload: dict[str, Any]) -> Any:
     raise ValueError(f"unknown metric: {metric}")
 
 
+def _interval(payload: dict[str, Any]) -> UncertaintyInterval:
+    return UncertaintyInterval(
+        lower=float(payload["lower"]),
+        upper=float(payload["upper"]),
+    )
+
+
+def _uncertainty(payload: dict[str, Any]) -> UncertaintyEnvelope:
+    raw_interval = payload.get("interval")
+    return UncertaintyEnvelope(
+        kind=UncertaintyKind(str(payload["kind"])),
+        point=(float(payload["point"]) if payload.get("point") is not None else None),
+        interval=(_interval(raw_interval) if isinstance(raw_interval, dict) else None),
+        samples=tuple(float(value) for value in payload.get("samples", ())),
+        ambiguity=float(payload.get("ambiguity", 0.0)),
+        scenarios=tuple(
+            ScenarioValue(
+                scenario_id=str(item["scenario_id"]),
+                value=float(item["value"]),
+                description=str(item.get("description", "")),
+            )
+            for item in payload.get("scenarios", ())
+        ),
+        unidentified_possibility=bool(payload.get("unidentified_possibility", False)),
+        rationale=str(payload["rationale"]),
+        sources=tuple(SourceRef(**source) for source in payload.get("sources", ())),
+    )
+
+
+def _measurement_request(payload: dict[str, Any]) -> MeasurementRequest:
+    items = {}
+    for key, raw in dict(payload["items"]).items():
+        raw_uncertainty = raw.get("uncertainty")
+        items[str(key)] = DimensionAssessment(
+            key=str(key),
+            value=raw.get("value"),
+            evidence_ids=tuple(str(value) for value in raw.get("evidence_ids", ())),
+            rubric_id=str(raw.get("rubric_id", "")),
+            rationale=str(raw.get("rationale", "")),
+            missing_evidence=tuple(
+                str(value) for value in raw.get("missing_evidence", ())
+            ),
+            uncertainty=(
+                _interval(raw_uncertainty)
+                if isinstance(raw_uncertainty, dict)
+                else None
+            ),
+        )
+    evidence = tuple(
+        EvidenceRecord(
+            claim=str(raw["claim"]),
+            grade=EvidenceGrade(str(raw.get("grade", "documented"))),
+            spans=tuple(
+                EvidenceSpan(
+                    evidence_id=str(span["evidence_id"]),
+                    source=SourceRef(**span["source"]),
+                    locator=str(span["locator"]),
+                    quote=(
+                        str(span["quote"]) if span.get("quote") is not None else None
+                    ),
+                    sha256=(
+                        str(span["sha256"]) if span.get("sha256") is not None else None
+                    ),
+                )
+                for span in raw.get("spans", ())
+            ),
+            human_confirmed=bool(raw.get("human_confirmed", False)),
+            notes=tuple(str(value) for value in raw.get("notes", ())),
+        )
+        for raw in payload.get("evidence", ())
+    )
+    assessment = MetricEvidenceAssessment(
+        metric=str(payload["metric"]),
+        items=items,
+        reviewer_id=str(payload["reviewer_id"]),
+        reviewed_at=datetime.fromisoformat(str(payload["reviewed_at"])),
+        confirmed=bool(payload.get("confirmed", False)),
+        metric_version=str(payload.get("metric_version", "2.0.0")),
+    )
+    return MeasurementRequest(
+        assessment=assessment,
+        evidence=evidence,
+        dimension_uncertainty={
+            str(key): _uncertainty(raw)
+            for key, raw in dict(payload["uncertainty"]).items()
+        },
+        weights=dict(payload.get("weights", {})),
+        research_mode=bool(payload.get("research_mode", False)),
+    )
+
+
 def _decision_brief(payload: dict[str, Any]) -> Any:
     actions = []
     for raw in payload.get("actions", ()):
@@ -93,6 +199,12 @@ def _decision_brief(payload: dict[str, Any]) -> Any:
                             str(value) for value in item.get("evidence_ids", ())
                         ),
                         rationale=str(item["rationale"]),
+                        condition_evidence={
+                            str(key): tuple(str(value) for value in values)
+                            for key, values in dict(
+                                item.get("condition_evidence", {})
+                            ).items()
+                        },
                     )
                     for item in raw.get("redline_findings", ())
                 ),
@@ -122,6 +234,7 @@ def _decision_brief(payload: dict[str, Any]) -> Any:
     ]
     metrics = []
     for raw in payload.get("metrics", ()):
+        raw_interval = raw.get("interval")
         metrics.append(
             MetricResult(
                 metric=str(raw["metric"]),
@@ -131,10 +244,22 @@ def _decision_brief(payload: dict[str, Any]) -> Any:
                     for key, value in dict(raw["dimensions"]).items()
                 },
                 score=float(raw["score"]) if raw.get("score") is not None else None,
+                interval=(
+                    UncertaintyInterval(
+                        lower=float(raw_interval["lower"]),
+                        upper=float(raw_interval["upper"]),
+                    )
+                    if isinstance(raw_interval, dict)
+                    else None
+                ),
                 sources=tuple(SourceRef(**source) for source in raw.get("sources", ())),
                 warnings=tuple(str(value) for value in raw.get("warnings", ())),
                 claim_boundary=str(raw.get("claim_boundary", "")),
                 status=str(raw.get("status", "calculated")),
+                uncertainty_kind=str(raw.get("uncertainty_kind", "unspecified")),
+                possible_levels=tuple(
+                    int(value) for value in raw.get("possible_levels", ())
+                ),
             )
         )
     return NDSS().assess(
@@ -193,6 +318,13 @@ def main(argv: list[str] | None = None) -> int:
     metric.add_argument("name", choices=["ucs", "rfd", "crv", "cdi", "mbcl", "csia"])
     metric.add_argument("--input", required=True, help="JSON file or '-' for stdin")
 
+    measurement = commands.add_parser("measure")
+    measurement.add_argument(
+        "--input",
+        required=True,
+        help="Evidence-gated measurement JSON file or '-' for stdin",
+    )
+
     decision = commands.add_parser("decide")
     decision.add_argument("--input", required=True, help="JSON file or '-' for stdin")
 
@@ -202,6 +334,7 @@ def main(argv: list[str] | None = None) -> int:
         required=True,
         help="JSON file or '-' for stdin",
     )
+    commands.add_parser("status")
 
     args = parser.parse_args(argv)
     try:
@@ -213,8 +346,14 @@ def main(argv: list[str] | None = None) -> int:
             report = _calibration_report(_load_json(args.input))
             print(to_json(report.to_dict(), pretty=True))
             return 0 if report.passed else 1
+        if args.command == "status":
+            status = evaluate_platform_status()
+            print(to_json(status.to_dict(), pretty=True))
+            return 0 if status.structural_complete else 1
         if args.command == "decide":
             result = _decision_brief(_load_json(args.input))
+        elif args.command == "measure":
+            result = measure(_measurement_request(_load_json(args.input)))
         else:
             result = _evaluate(args.name, _load_json(args.input))
         print(to_json(result, pretty=True))

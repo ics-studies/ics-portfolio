@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from ics_cre_os.measurement import METRIC_METHODS
 from ics_cre_os.metrics import (
     CDI_DIMENSIONS,
     CRV_OBS_SUBDIMENSIONS,
@@ -19,6 +20,7 @@ from ics_cre_os.metrics import (
     evaluate_csia,
     evaluate_mbcl,
     evaluate_rfd_capacity,
+    evaluate_rfd_ratio,
     evaluate_ucs_research_score,
     evaluate_ucs_structured,
     information_processing,
@@ -26,6 +28,7 @@ from ics_cre_os.metrics import (
 )
 from ics_cre_os.models import EvidenceGrade, EvidenceRecord, UncertaintyInterval
 from ics_cre_os.registry import FRLS, GovernanceLayer, RuntimeLayer, principle_order
+from ics_cre_os.rules import INDICATORS
 from ics_cre_os.version import SemVer
 
 
@@ -56,7 +59,14 @@ def test_layer_namespaces_and_principles() -> None:
     assert principle_order(deep_uncertainty=False) == ("RFP", "NRP", "REV")
     assert principle_order(deep_uncertainty=True) == ("REV", "RFP", "NRP")
     assert set(FRLS) == {"FRL-1", "FRL-2", "FRL-3", "FRL-4", "FRL-5"}
-    assert FRLS["FRL-5"].statement == "禁止部署不可关闭系统"
+    assert FRLS["FRL-5"].statement == "禁止关闭回滚机制"
+    assert FRLS["FRL-5"].subconditions == ("关闭能力", "回滚能力")
+
+
+def test_metric_registries_do_not_drift() -> None:
+    for metric_id, method in METRIC_METHODS.items():
+        assert INDICATORS[metric_id].version == SemVer.parse(method.method_version)
+        assert set(INDICATORS[metric_id].dimensions) == set(method.dimensions)
 
 
 def test_positive_evidence_requires_source_and_confirmation() -> None:
@@ -103,6 +113,25 @@ def test_rfd_capacity_and_delta_are_separate() -> None:
     assert capacity.sources[1].label().startswith("RECURSIVE_FREEDOM_LOWER")
     assert rfd_delta(0.7, 0.4) == pytest.approx(-0.3)
     assert rfd_delta(0.2, 0.9) == pytest.approx(0.7)
+
+
+def test_rfd_reachability_ratio_requires_recursive_layer_two() -> None:
+    provisional = evaluate_rfd_ratio(
+        7,
+        10,
+        achieved_recursion_layer=1,
+    )
+    assert provisional.score == pytest.approx(0.7)
+    assert provisional.status == "below_recursive_layer"
+    assert provisional.sources[0].work == "RECURSIVE_FREEDOM_LOWER"
+
+    recursive = evaluate_rfd_ratio(
+        7,
+        10,
+        achieved_recursion_layer=2,
+    )
+    assert recursive.status == "calculated"
+    assert recursive.warnings == []
 
 
 def test_crv_uses_second_volume_subdimensions() -> None:
@@ -238,3 +267,33 @@ def test_csia_uses_declared_weights_and_reversibility_direction() -> None:
     dimensions["reversibility"] = 0.0
     worst = evaluate_csia(dimensions)
     assert worst.score == pytest.approx(100.0)
+    assert worst.existential is True
+
+
+def test_csia_critical_and_existential_gates_override_low_scores() -> None:
+    critical = evaluate_csia(
+        {
+            "scope": 0.9,
+            "temporal_depth": 0.0,
+            "severity": 0.1,
+            "reversibility": 0.9,
+            "uncertainty": 0.1,
+            "cascade": 0.0,
+        }
+    )
+    assert critical.score < 25
+    assert critical.critical is True
+    assert critical.level == 3
+
+    existential = evaluate_csia(
+        {
+            "scope": 0.95,
+            "temporal_depth": 0.0,
+            "severity": 0.95,
+            "reversibility": 0.05,
+            "uncertainty": 0.1,
+            "cascade": 0.0,
+        }
+    )
+    assert existential.existential is True
+    assert existential.level == 4

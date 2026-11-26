@@ -1,0 +1,42 @@
+{
+  "gate": "P1",
+  "status": "PASS",
+  "reviewed_at": "2026-11-27",
+  "reviewer": "Codex",
+  "candidate_id": "ics-portfolio-1.0.0-rc.1",
+  "branch": "codex/portfolio-1.0.0-rc.1",
+  "release_tag": "portfolio-v1.0.0-rc.1",
+  "base_revision": "7c24efc61e04789713a804160d5124256debab0d",
+  "source_scope": "release/SOURCE_FREEZE_SCOPE_2026-11-27.json",
+  "checks": {
+    "candidate_is_staged_as_one_change_set": true,
+    "diff_whitespace_check": "PASS",
+    "sensitive_paths_staged": [],
+    "tracked_credentials_found": 0,
+    "chinese_manual_bundles_ignored": true,
+    "browser_profiles_ignored": true,
+    "controlled_output_ignored": true,
+    "public_english_manuals_addable": true,
+    "artifact_hashes_recorded": true,
+    "source_scope_recorded": true
+  },
+  "artifact_manifest": "release/candidate-release-manifest-2026-11-27.json",
+  "public_claim_boundary": [
+    "English manuals only",
+    "No Chinese manuals or bilingual masters",
+    "No customer data",
+    "No private calibration evidence",
+    "No unpublished second-edition material"
+  ],
+  "commit_policy": {
+    "author_name": "Xue Zhi Xin (ICS-TEC)",
+    "author_email": "franka328162810@gmail.com",
+    "tag_type": "annotated",
+    "tag_resolves_the_frozen_revision": true,
+    "clean_worktree_required_after_commit": true
+  },
+  "limitations": [
+    "The local tag is not pushed while the external release gate remains blocked.",
+    "P0 owner-account verification and post-gate publication authorization remain outstanding."
+  ]
+}

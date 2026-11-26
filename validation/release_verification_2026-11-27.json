@@ -1,0 +1,52 @@
+{
+  "gate": "P3",
+  "status": "PASS",
+  "reviewed_at": "2026-11-27",
+  "reviewer": "Codex",
+  "checks": {
+    "python_tests": {
+      "passed": 288,
+      "failed": 0,
+      "warning": "One Starlette test-client deprecation warning"
+    },
+    "plugin_tests": {
+      "passed": 14,
+      "failed": 0
+    },
+    "ruff_lint": "PASS",
+    "ruff_format": {
+      "files": 133,
+      "status": "PASS"
+    },
+    "cloudflare_typescript": "PASS",
+    "cre_os_platform_gate": {
+      "passed": 17,
+      "failed": 0
+    },
+    "cre_os_acceptance": {
+      "passed": 10,
+      "failed": 0
+    },
+    "ds_eos_acceptance": {
+      "passed": 6,
+      "failed": 0
+    },
+    "fcp_stack_acceptance": {
+      "passed": 7,
+      "failed": 0
+    },
+    "manual_quality": {
+      "passed": 105,
+      "failed": 0
+    },
+    "manual_pdf_layout": {
+      "passed": 128,
+      "failed": 0
+    },
+    "p4_security_review": "PASS"
+  },
+  "limitations": [
+    "Test evidence is valid for the current candidate snapshot, not for a future source change.",
+    "External user validation remains P9."
+  ]
+}

@@ -13,6 +13,7 @@ from .crcsp import (
     RankingProof,
 )
 from .evidence_assessment import MetricComputation
+from .measurement import MeasurementResult
 from .models import MetricResult, SourceRef
 from .serialization import to_jsonable
 
@@ -28,6 +29,11 @@ class MetricDecisionSummary:
     missing_dimensions: tuple[str, ...]
     warnings: tuple[str, ...]
     sources: tuple[SourceRef, ...]
+    uncertainty_kind: str = "unspecified"
+    interval_lower: float | None = None
+    interval_upper: float | None = None
+    possible_levels: tuple[int, ...] = ()
+    uncertainty_available: bool = False
 
 
 @dataclass(frozen=True)
@@ -47,12 +53,53 @@ class DecisionBrief:
     human_review_required: bool
     claim_boundary: str
     sources: tuple[SourceRef, ...]
+    uncertainty_requirements: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, object]:
         return to_jsonable(self)
 
 
-def _metric_detail(metric: MetricResult | MetricComputation) -> MetricDecisionSummary:
+def _metric_detail(
+    metric: MetricResult | MetricComputation | MeasurementResult,
+) -> MetricDecisionSummary:
+    if isinstance(metric, MeasurementResult):
+        interval = metric.interval.projected_interval() if metric.interval else None
+        primary = dict(metric.primary)
+        score_value = primary.get("score", primary.get("capacity_proxy"))
+        vector_value = primary.get("vector")
+        dimensions = (
+            {str(key): float(value) for key, value in dict(vector_value).items()}
+            if isinstance(vector_value, dict)
+            else {}
+        )
+        if metric.interval is not None:
+            kind = metric.interval.kind.value
+        else:
+            kinds = {
+                envelope.kind.value for envelope in metric.component_intervals.values()
+            }
+            kind = max(
+                kinds,
+                key={"risk": 0, "knightian": 1, "deep": 2}.get,
+                default="unspecified",
+            )
+        return MetricDecisionSummary(
+            metric=metric.metric_id,
+            metric_version=metric.method_version,
+            status=metric.status,
+            score=(float(score_value) if score_value is not None else None),
+            dimensions=dimensions,
+            evidence_ids=metric.audit.evidence_ids if metric.audit else (),
+            missing_dimensions=metric.missing_dimensions,
+            warnings=metric.warnings,
+            sources=metric.sources,
+            uncertainty_kind=kind,
+            interval_lower=interval.lower if interval else None,
+            interval_upper=interval.upper if interval else None,
+            possible_levels=metric.possible_levels,
+            uncertainty_available=bool(metric.interval or metric.component_intervals),
+        )
+
     if isinstance(metric, MetricResult):
         return MetricDecisionSummary(
             metric=metric.metric,
@@ -66,6 +113,15 @@ def _metric_detail(metric: MetricResult | MetricComputation) -> MetricDecisionSu
             missing_dimensions=(),
             warnings=tuple(metric.warnings),
             sources=tuple(metric.sources),
+            uncertainty_kind=metric.uncertainty_kind,
+            interval_lower=(
+                metric.interval.lower if metric.interval is not None else None
+            ),
+            interval_upper=(
+                metric.interval.upper if metric.interval is not None else None
+            ),
+            possible_levels=tuple(metric.possible_levels),
+            uncertainty_available=metric.interval is not None,
         )
 
     result = metric.result
@@ -101,6 +157,20 @@ def _metric_detail(metric: MetricResult | MetricComputation) -> MetricDecisionSu
         missing_dimensions=tuple(metric.missing_dimensions),
         warnings=tuple(metric.warnings),
         sources=tuple(metric.sources),
+        uncertainty_kind="unspecified",
+        interval_lower=(
+            result.interval.lower
+            if result is not None and getattr(result, "interval", None) is not None
+            else None
+        ),
+        interval_upper=(
+            result.interval.upper
+            if result is not None and getattr(result, "interval", None) is not None
+            else None
+        ),
+        uncertainty_available=(
+            result is not None and getattr(result, "interval", None) is not None
+        ),
     )
 
 
@@ -113,13 +183,16 @@ class NDSS:
     def assess(
         self,
         actions: list[CandidateAction],
-        metrics: list[MetricResult | MetricComputation],
+        metrics: list[MetricResult | MetricComputation | MeasurementResult],
         *,
         context: ContextKind = ContextKind.ROUTINE,
         escalate_on_evidence_gap: bool = False,
         constraints: list[ConstraintRule] | None = None,
     ) -> DecisionBrief:
-        metric_names = [metric.metric for metric in metrics]
+        metric_names = [
+            metric.metric_id if isinstance(metric, MeasurementResult) else metric.metric
+            for metric in metrics
+        ]
         if len(metric_names) != len(set(metric_names)):
             raise ValueError("metric names must be unique")
         details = tuple(_metric_detail(metric) for metric in metrics)
@@ -140,9 +213,34 @@ class NDSS:
             tuple(gap for action in actions for gap in action.evidence_gaps)
             + metric_evidence_requests
         )
+        uncertainty_requirements = tuple(
+            requirement
+            for detail in details
+            for requirement in (
+                (f"{detail.metric}: deep uncertainty requires scenario review",)
+                if detail.uncertainty_kind == "deep"
+                else ()
+            )
+            + (
+                (
+                    (
+                        f"{detail.metric}: interval crosses levels "
+                        f"{', '.join(str(level) for level in detail.possible_levels)}"
+                    ),
+                )
+                if len(detail.possible_levels) > 1
+                else ()
+            )
+            + (
+                (f"{detail.metric}: no uncertainty interval was supplied",)
+                if detail.status == "calculated" and not detail.uncertainty_available
+                else ()
+            )
+        )
         warnings = tuple(warning for detail in details for warning in detail.warnings)
         human_review = bool(
             evidence_requests
+            or uncertainty_requirements
             or any(detail.status == "not_assessable" for detail in details)
             or any(
                 excluded.decision in {Decision.DEFER, Decision.ESCALATE}
@@ -174,10 +272,12 @@ class NDSS:
             human_review_required=human_review,
             claim_boundary=(
                 "NDSS provides decision support only. It does not replace legal, "
-                "ethical, political, or institutional judgment."
+                "ethical, political, or institutional judgment. Deep or "
+                "unresolved uncertainty remains visible to the reviewer."
             ),
             sources=(
                 SourceRef(4, "7"),
                 SourceRef(3, "10"),
             ),
+            uncertainty_requirements=uncertainty_requirements,
         )

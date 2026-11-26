@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 import os
 import tempfile
 from io import BytesIO
@@ -62,6 +63,20 @@ async def _copy_upload_to_temp(
     return path
 
 
+def _require_internal_token(request: Request, supplied: str) -> None:
+    expected = request.app.state.internal_token
+    if not expected:
+        raise HTTPException(
+            status_code=503,
+            detail="Internal authentication is not configured",
+        )
+    if not supplied or not hmac.compare_digest(
+        supplied.encode("utf-8"),
+        expected.encode("utf-8"),
+    ):
+        raise HTTPException(status_code=401, detail="Invalid internal token")
+
+
 @app.post("/audit")
 async def audit(
     request: Request,
@@ -72,9 +87,7 @@ async def audit(
     x_esg_profile: str = Header("general"),
     x_esg_internal_token: str = Header(""),
 ) -> JSONResponse:
-    expected_token = request.app.state.internal_token
-    if expected_token and x_esg_internal_token != expected_token:
-        raise HTTPException(status_code=401, detail="Invalid internal token")
+    _require_internal_token(request, x_esg_internal_token)
     content_length = request.headers.get("content-length")
     if content_length and int(content_length) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Upload is too large")
@@ -146,9 +159,7 @@ async def evidence_pack(
     x_esg_filename: str = Header("evidence-pack.zip"),
     x_esg_internal_token: str = Header(""),
 ) -> JSONResponse:
-    expected_token = request.app.state.internal_token
-    if expected_token and x_esg_internal_token != expected_token:
-        raise HTTPException(status_code=401, detail="Invalid internal token")
+    _require_internal_token(request, x_esg_internal_token)
     filename = unquote(x_esg_filename)
     if not filename.lower().endswith(".zip"):
         raise HTTPException(status_code=400, detail="Evidence pack must be a ZIP file")

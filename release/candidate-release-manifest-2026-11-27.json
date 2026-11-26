@@ -1,0 +1,129 @@
+{
+  "manifest_version": "1.0",
+  "candidate_id": "ics-portfolio-1.0.0-rc.1",
+  "candidate_version": "1.0.0-rc.1",
+  "release_batch_date": "2026-11-27",
+  "status": "DRAFT_BLOCKED",
+  "release_order": [
+    "ai-alignment-revisability-audit",
+    "esg-commitment-audit",
+    "cre-os",
+    "ds-eos",
+    "fcp-stack"
+  ],
+  "products": [
+    {
+      "id": "ai-alignment-revisability-audit",
+      "display_name": "AI Alignment Revisability Audit",
+      "version": "0.6.2",
+      "kind": "Codex plugin with local and remote MCP",
+      "artifact": "dist-independent-2026-11-27/plugins/ai-alignment-revisability-audit-0.6.2-plugin.zip",
+      "sha256": "a9ec08ec3470a4d63e95b27db0ed0d38f4456583ed46c7e09d4fe81094901677",
+      "english_manual": "output/manuals-v2/english/01_AI_ALIGNMENT_REVISABILITY_AUDIT_EN_v2.pdf",
+      "english_manual_sha256": "8b99dddf4bc049b02c0b8530784b2119dcb199faae3f33dabd8acabbdb21d8be",
+      "repository_tree_sha256": "ba2630b4d721e0bb9762992ff1c7e2750d07921815999de2ac1e491466f7d5a6"
+    },
+    {
+      "id": "esg-commitment-audit",
+      "display_name": "ESG Commitment Audit",
+      "version": "0.6.2",
+      "kind": "Codex plugin with local and remote MCP",
+      "artifact": "dist-independent-2026-11-27/plugins/esg-commitment-audit-0.6.2-plugin.zip",
+      "sha256": "647af053757d914da35b7f32aaba54c75d7ed16e66b6f9dab8b22783c20ff50c",
+      "english_manual": "output/manuals-v2/english/02_ESG_COMMITMENT_AUDIT_EN_v2.pdf",
+      "english_manual_sha256": "9f10df8151b20fd44151ce4879f74f38045dfd6f6d4dec9c0b62c11d83e1c2be",
+      "repository_tree_sha256": "e3cf23463f113c02efc62ba86c5b5c008f08fb5e7199accff0a89c5f6f30eaf5"
+    },
+    {
+      "id": "cre-os",
+      "display_name": "CRE-OS",
+      "version": "1.0.0",
+      "kind": "Python wheel and shared technical foundation",
+      "artifact": "dist-independent-2026-11-27/wheels/ics_cre_os-1.0.0-py3-none-any.whl",
+      "sha256": "12c85802db3ecb88a85a9d6bfd3687d4ddfba93e26f42704304c9e067645473f",
+      "english_manual": "output/manuals-v2/english/03_CRE_OS_EN_v2.pdf",
+      "english_manual_sha256": "0d51d4fb22720973e0983385b5427de61dec295257de55f5d909c04d6ae80bdd",
+      "repository_tree_sha256": "3273c7ac35a58ea8e4281c6294a6069ad81386c5b9048cbb2d2b607d157f8720"
+    },
+    {
+      "id": "ds-eos",
+      "display_name": "DS-EOS",
+      "version": "0.2.0",
+      "kind": "Python wheel and five-module reference application",
+      "artifact": "dist-independent-2026-11-27/wheels/ics_ds_eos-0.2.0-py3-none-any.whl",
+      "sha256": "d8089fbf8e8dd171301caafa813e7d2ff7fc3a277337d381649930f1a3f68901",
+      "english_manual": "output/manuals-v2/english/04_DS_EOS_EN_v2.pdf",
+      "english_manual_sha256": "5e5db15d21531fff421ad85f0c8a4f86d4f0e80b856e2f31415c497e792942ca",
+      "repository_tree_sha256": "7548e66b751ed3943502722e82559f65d36d7695203efd98d08390bcc7dc58da"
+    },
+    {
+      "id": "fcp-stack",
+      "display_name": "FCP-Stack",
+      "version": "0.1.0",
+      "kind": "Python wheel and open protocol reference",
+      "artifact": "dist-independent-2026-11-27/wheels/ics_fcp_stack-0.1.0-py3-none-any.whl",
+      "sha256": "e77643135bd8717f61b3d419d31d7aa24932b8de4b40cb0d2d81f6831aa7cbb9",
+      "english_manual": "output/manuals-v2/english/05_FCP_STACK_EN_v2.pdf",
+      "english_manual_sha256": "9cc6e68f8e5807d0e31713483948918984e4878715f2025e7b7d283a67f380ce",
+      "repository_tree_sha256": "89a68fa60d270c3e39694108519cf670ff31c59ba46d42bd7a324db422971d71"
+    }
+  ],
+  "shared_artifacts": {
+    "audit_application_wheel": {
+      "path": "cloudflare/container-dist/esg_commitment_audit-0.6.2-py3-none-any.whl",
+      "sha256": "2bee6849482ff370a2980b3a005f4be2b627cb8cae680bff462f5b86e4b9ee55"
+    },
+    "container_image": {
+      "image_id": "sha256:ba0b107a3cd3eb2cb5b345458deffe3cbd94a44d4cdc7c52bb884364f74aafc2",
+      "base_image": "python:3.13-slim@sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50",
+      "pip_version": "26.3",
+      "application_version": "0.6.2"
+    }
+  },
+  "supported_clients": {
+    "codex": "supported and tested",
+    "claude_code_stdio": "supported and tested",
+    "generic_remote_mcp": "protocol tested",
+    "claude_code_remote_http": "not verified",
+    "hermes": "unverified template",
+    "workbuddy": "unverified template"
+  },
+  "deployment_modes": {
+    "audit_tools": [
+      "local CLI",
+      "local web",
+      "Codex plugin",
+      "Claude Code stdio MCP",
+      "remote Streamable HTTP MCP",
+      "hosted Cloudflare API and container"
+    ],
+    "long_horizon_products": [
+      "local Python wheel",
+      "local CLI"
+    ]
+  },
+  "authorization": {
+    "composition_approved": true,
+    "approved_by": "Xue Zhi Xin (ICS-TEC)",
+    "approved_at": "2026-11-27",
+    "external_execution_authorized": false,
+    "reason": "P0-P10 gates have not all passed and no new post-gate external publication authorization has been recorded."
+  },
+  "owner": {
+    "github_organization": "ics-studies",
+    "required_owner_account": "ics-studies-admin",
+    "verified": false
+  },
+  "source": {
+    "base_revision": "7c24efc61e04789713a804160d5124256debab0d",
+    "current_branch": "codex/cre-os-core",
+    "planned_release_branch": "codex/portfolio-1.0.0-rc.1",
+    "planned_tag": "portfolio-v1.0.0-rc.1",
+    "clean_release_commit": null
+  },
+  "blocking_issues": [
+    "The GitHub owner account has not been verified as ics-studies-admin.",
+    "External execution remains unauthorized until all P0-P10 gates pass and a new explicit authorization is recorded.",
+    "The source worktree is not yet frozen into a clean release commit."
+  ]
+}

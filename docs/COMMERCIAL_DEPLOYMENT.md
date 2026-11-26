@@ -55,9 +55,11 @@ complete path without a charge: Gumroad license -> `/ai-revisability-audit/activ
 production audit. The test organization, key hash, reports and reserved founding
 seat were then removed.
 
-The legal pages have not received independent counsel review. GitHub Actions
-now probes public availability every 15 minutes, but a separate external alert
-destination has not been verified end to end.
+The English legal pages have completed an internal documentary review recorded
+in `docs/LEGAL_TEXT_REVIEW_2026-11-26.md`; independent counsel has not reviewed
+them and the revised source has not been deployed under the current external
+release freeze. GitHub Actions probes public availability every 15 minutes, but
+a separate external alert destination has not been verified end to end.
 
 ## Public endpoints
 
@@ -382,8 +384,9 @@ document complexity can move CPU and duration materially.
 
 ## Remaining launch risks
 
-- Have privacy, terms, refund, tax, and data-processing language reviewed for
-  the seller's jurisdiction and customer markets.
+- Obtain jurisdiction-specific lawyer and tax review of the revised privacy,
+  terms, refund and data-processing language; also verify that the live Gumroad
+  listing uses the same seller identity and refund wording.
 - Configure and test external alerts.
 - Authenticate the separate `cf` billing CLI with Billing Edit permission and
   verify the Workers spend policy. A Workers limit does not cap Containers,

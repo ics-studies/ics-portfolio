@@ -1,0 +1,54 @@
+{
+  "status": "DIRTY_NOT_FROZEN",
+  "candidate_id": "ics-portfolio-1.0.0-rc.1",
+  "base_revision": "7c24efc61e04789713a804160d5124256debab0d",
+  "current_branch": "codex/cre-os-core",
+  "planned_release_branch": "codex/portfolio-1.0.0-rc.1",
+  "planned_tag": "portfolio-v1.0.0-rc.1",
+  "release_commit": null,
+  "include_paths": [
+    ".codex-plugin",
+    ".github",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "adapters",
+    "brand/github",
+    "brand/assets/github",
+    "cloudflare",
+    "docs",
+    "examples",
+    "formalizations",
+    "plugins",
+    "pyproject.toml",
+    "scripts",
+    "src",
+    "tests",
+    "validation"
+  ],
+  "exclude_patterns": [
+    ".chrome-*",
+    ".edge-headless",
+    ".env",
+    ".venv",
+    "cloudflare/.dev.vars",
+    "dist*",
+    "output",
+    "private-backups",
+    "review-deliverables-*",
+    "tmp",
+    "*.docx",
+    "*.zip"
+  ],
+  "public_scope_rules": [
+    "Only English manuals may be published.",
+    "Chinese manuals, bilingual masters and controlled review files remain internal.",
+    "Customer data, calibration evidence and unpublished second-edition material remain excluded.",
+    "Generated browser profiles and credentials must never enter a release commit."
+  ],
+  "blocking_issues": [
+    "The worktree contains uncommitted product, documentation and release-control changes.",
+    "No clean release commit and tag have been created.",
+    "The exact public repository file allowlist must be generated from the approved portfolio layout after source review."
+  ]
+}
