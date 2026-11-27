@@ -18,6 +18,7 @@ ROOT_FILES = (
 ROOT_DIRECTORIES = (
     ".agents",
     ".codex-plugin",
+    "adapters",
     "assets",
     "examples",
     "plugins",
