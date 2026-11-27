@@ -6,6 +6,8 @@ An independent Codex plugin for reviewing whether AI policies, constitutions,
 model cards and governance frameworks define who can change the rules, how
 changes are challenged and rolled back, and what operating evidence exists.
 
+**Product type:** hosted audit service and Codex/Claude MCP plugin.
+
 ## Included
 
 - 28 written governance controls.
@@ -28,7 +30,7 @@ API key and the first 20 customer organizations.
 
 ```powershell
 codex plugin marketplace add ics-studies/ai-alignment-revisability-audit --ref main
-codex plugin add ai-alignment-revisability-audit@ics-tec
+codex plugin add ai-alignment-revisability-audit@ics-studies-ai-audit
 $env:ICS_AUDIT_API_KEY = "<AI API key>"
 ```
 

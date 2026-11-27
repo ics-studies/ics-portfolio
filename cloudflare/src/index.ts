@@ -3,6 +3,10 @@ import {
   activationPageFor,
   aiRevisabilityPage,
   aiRevisabilitySamplePage,
+  creOsPage,
+  dsEosPage,
+  esgCommitmentPage,
+  fcpStackPage,
   htmlResponse,
   landingPage,
   privacyPage,
@@ -837,11 +841,20 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
-    if (
-      request.method === "GET" &&
-      (path === "/" || path === "/esg-commitment-audit")
-    ) {
+    if (request.method === "GET" && path === "/") {
       return htmlResponse(landingPage);
+    }
+    if (request.method === "GET" && path === "/esg-commitment-audit") {
+      return htmlResponse(esgCommitmentPage);
+    }
+    if (request.method === "GET" && path === "/cre-os") {
+      return htmlResponse(creOsPage);
+    }
+    if (request.method === "GET" && path === "/ds-eos") {
+      return htmlResponse(dsEosPage);
+    }
+    if (request.method === "GET" && path === "/fcp-stack") {
+      return htmlResponse(fcpStackPage);
     }
     if (request.method === "GET" && path === "/privacy") {
       return htmlResponse(privacyPage);

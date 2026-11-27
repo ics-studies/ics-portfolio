@@ -35,9 +35,8 @@ ICS Codex plugins.
 Install:
 
 ```powershell
-codex plugin marketplace add franka328162810-cell/esg-commitment-audit --ref main
-codex plugin add esg-commitment-audit@ics-tec
-codex plugin add ai-alignment-revisability-audit@ics-tec
+Historical release note. Current installation is documented in
+`PLUGIN_RELEASE_NOTES_V062.md`.
 ```
 
 Set `ICS_AUDIT_API_KEY` after purchasing and activating the matching plan.

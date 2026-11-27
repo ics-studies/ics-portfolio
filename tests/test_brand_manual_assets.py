@@ -39,10 +39,25 @@ def test_social_previews_have_exact_github_dimensions() -> None:
 
 def test_product_readmes_are_english_and_reference_social_preview() -> None:
     repository_root = BRAND / "github" / "repositories"
+    expected_links = {
+        "ai-alignment-revisability-audit": (
+            "ics-studies/ai-alignment-revisability-audit",
+            "ai-alignment-revisability-audit@ics-studies-ai-audit",
+        ),
+        "esg-commitment-audit": (
+            "ics-studies/esg-commitment-audit",
+            "esg-commitment-audit@ics-studies-esg-audit",
+        ),
+        "cre-os": ("releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl",),
+        "ds-eos": ("releases/download/v0.2.1/ics_ds_eos-0.2.1-py3-none-any.whl",),
+        "fcp-stack": ("releases/download/v0.1.1/ics_fcp_stack-0.1.1-py3-none-any.whl",),
+    }
     for name in PUBLIC_REPOS:
         readme = (repository_root / name / "README.md").read_text(encoding="utf-8")
         assert "./assets/social-preview.png" in readme
         assert not re.search(r"[\u4e00-\u9fff]", readme)
+        for expected in expected_links[name]:
+            assert expected in readme
         assert (repository_root / name / "assets" / "social-preview.png").exists()
         assert (repository_root / name / "docs" / "manual-en.pdf").exists()
         for common_file in (
@@ -54,7 +69,6 @@ def test_product_readmes_are_english_and_reference_social_preview() -> None:
             "CODE_OF_CONDUCT.md",
         ):
             assert (repository_root / name / common_file).exists()
-        assert "ics-studies/ics-portfolio" in readme
 
     for name in ("ai-alignment-revisability-audit", "esg-commitment-audit"):
         marketplace = (
@@ -62,6 +76,22 @@ def test_product_readmes_are_english_and_reference_social_preview() -> None:
         ).read_text(encoding="utf-8")
         assert f'"name": "{name}"' in marketplace
         assert f'"./plugins/{name}"' in marketplace
+
+
+def test_public_portfolio_readme_lists_five_products_and_live_install_paths() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    headings = (
+        "## 1. AI Alignment Revisability Audit",
+        "## 2. ESG Commitment Audit",
+        "## 3. CRE-OS",
+        "## 4. DS-EOS",
+        "## 5. FCP-Stack",
+    )
+    positions = [readme.index(heading) for heading in headings]
+    assert positions == sorted(positions)
+    assert "ai-alignment-revisability-audit@ics-studies-ai-audit" in readme
+    assert "esg-commitment-audit@ics-studies-esg-audit" in readme
+    assert "@ics-tec" not in readme
 
 
 def test_nine_manual_sources_and_pdfs_exist_per_language() -> None:

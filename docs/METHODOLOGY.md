@@ -81,7 +81,7 @@ plausible assumptions.
 
 These labels describe the written commitment only.
 
-## Recursive Freedom Audit for AI
+## AI Alignment Revisability Audit
 
 The review applies a separate, non-scoring structural checklist to AI policies,
 model cards, governance procedures, and similar written controls:

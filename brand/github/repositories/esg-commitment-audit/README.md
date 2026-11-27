@@ -16,6 +16,8 @@ revised.
 [Customer guide](./docs/customer-guide.md) ·
 [Product plan](https://icsstudies.gumroad.com/l/esg-commitment-audit)
 
+**Product type:** hosted audit service and Codex/Claude MCP plugin.
+
 ## What it extracts
 
 - commitment text and category;
@@ -53,7 +55,7 @@ For the hosted Codex plugin:
 
 ```powershell
 codex plugin marketplace add ics-studies/esg-commitment-audit --ref main
-codex plugin add esg-commitment-audit@ics-studies
+codex plugin add esg-commitment-audit@ics-studies-esg-audit
 $env:ICS_AUDIT_API_KEY = "<ESG API key>"
 ```
 

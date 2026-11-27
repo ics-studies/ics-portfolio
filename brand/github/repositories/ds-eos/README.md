@@ -16,6 +16,8 @@ mission-assurance system, launch authorization or resource-rights determination.
 [English manual](./docs/manual-en.pdf) ·
 [CRE-OS core](https://github.com/ics-studies/cre-os)
 
+**Product type:** institutional deep-space decision platform.
+
 ## Five modules
 
 | Module | Function |
@@ -30,7 +32,8 @@ mission-assurance system, launch authorization or resource-rights determination.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install "git+https://github.com/ics-studies/ics-portfolio.git"
+.\.venv\Scripts\python.exe -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl"
+.\.venv\Scripts\python.exe -m pip install --no-deps "https://github.com/ics-studies/ds-eos/releases/download/v0.2.1/ics_ds_eos-0.2.1-py3-none-any.whl"
 ds-eos status
 ```
 

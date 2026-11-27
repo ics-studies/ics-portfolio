@@ -1,0 +1,69 @@
+{
+  "gate": "ics_cre_os_platform_completion",
+  "date": "2026-11-28",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "machine": "AMD64"
+  },
+  "platform_status": {
+    "platform_version": "1.0.1",
+    "structural_complete": true,
+    "six_metrics_complete": true,
+    "evidence_contract_complete": true,
+    "portable_record_complete": true,
+    "measurement_complete": true,
+    "uncertainty_complete": true,
+    "cr_csp_complete": true,
+    "ndss_complete": true,
+    "sstp_complete": true,
+    "vgt_complete": true,
+    "scientific_complete": false,
+    "output_modes_complete": true,
+    "commercial_release_allowed": true,
+    "release_state": "founding_customer_release_approved",
+    "calibrated_metrics": [],
+    "provisional_metrics": [
+      "UCS",
+      "RFD",
+      "CRV",
+      "CDI",
+      "MBCL",
+      "CSIA"
+    ],
+    "uncalibrated_metrics": [],
+    "missing_requirements": [],
+    "claim_boundary": "Structural completion means the canonical evidence gate, portable audit record, measurement kernel, uncertainty engine, six metric contracts, CR-CSP, NDSS, SSTP and VGT are present and mutually usable. All six metrics have provisional source-adjudicated twenty-case benchmarks. This does not mean independent construct validation, external validation, production certification or scientific completion."
+  },
+  "checks": {
+    "six_metric_contracts": true,
+    "evidence_contract": true,
+    "portable_record": true,
+    "measurement_kernel": true,
+    "uncertainty_engine": true,
+    "cr_csp": true,
+    "ndss": true,
+    "sstp": true,
+    "vgt": true,
+    "ucs_default_vector": true,
+    "internal_acceptance": true,
+    "crv_twenty_case_gate": true,
+    "core_metric_twenty_case_gate": true,
+    "cr_csp_scale_baseline": true,
+    "sstp_quality_baseline": true,
+    "scientific_completion_not_overclaimed": true,
+    "commercial_release_gate_passed": true
+  },
+  "summary": {
+    "checks": 17,
+    "passed": 17,
+    "failed": 0
+  },
+  "decision": {
+    "structural_platform_established": true,
+    "may_start_dependent_products": true,
+    "scientific_completion": false,
+    "commercial_release": "founding_customer_release_approved"
+  },
+  "claim_boundary": "This establishes the structural CRE-OS contract and the approved founding-customer release state. It records provisional source-adjudicated twenty-case benchmarks for UCS, RFD, CDI, MBCL and CSIA, but does not establish independent construct validation, scientific completion or a certification claim."
+}

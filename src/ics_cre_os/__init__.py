@@ -1,5 +1,7 @@
 """Reference implementation of the CRE-OS shared audit core."""
 
+__version__ = "1.0.1"
+
 from .audit import (
     AuditChangeReport,
     ChangeDirection,
@@ -257,5 +259,3 @@ __all__ = [
     "standard_scenarios",
     "weighted_sum_envelope",
 ]
-
-__version__ = "1.0.0"

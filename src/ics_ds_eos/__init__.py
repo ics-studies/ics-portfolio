@@ -1,5 +1,7 @@
 """DS-EOS research-prototype modules."""
 
+__version__ = "0.2.1"
+
 from .cirb_space import (
     ActionCategory,
     AffectedSubject,
@@ -129,5 +131,3 @@ __all__ = [
     "evaluate_ds_eos_status",
     "evaluate_sre_fair",
 ]
-
-__version__ = "0.2.0"

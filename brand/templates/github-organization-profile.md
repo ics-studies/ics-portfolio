@@ -42,10 +42,9 @@ long-horizon decisions.
 
 ## Portfolio and research
 
-- [ICS Portfolio](https://github.com/ics-studies/ics-portfolio)
-- [Publications](https://github.com/ics-studies/publications)
-- [Games](https://github.com/ics-studies/games)
-- [ICS website](https://ics-studies.org/en/)
+- [ICS Product Portfolio](https://github.com/ics-studies/ics-portfolio)
+- [ICS academic website](https://ics-studies.org/en/)
+- [ICS publications on Zenodo](https://zenodo.org/)
 
 ## Use boundaries
 

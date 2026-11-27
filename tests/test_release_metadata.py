@@ -36,16 +36,31 @@ def test_esg_gumroad_asset_source_has_no_ics_product_label() -> None:
 def test_public_catalog_puts_ai_before_esg() -> None:
     public_pages = (ROOT / "cloudflare/src/public-pages.ts").read_text(encoding="utf-8")
     landing = public_pages.split("export const landingPage", 1)[1].split(
-        "export const recursiveFreedomPage", 1
+        "export const esgCommitmentPage", 1
     )[0]
-    assert landing.index("AI Alignment Revisability Audit") < landing.index(
-        "ESG Commitment Audit"
+    headings = (
+        "<h3>AI Alignment Revisability Audit</h3>",
+        "<h3>ESG Commitment Audit</h3>",
+        "<h3>CRE-OS</h3>",
+        "<h3>DS-EOS</h3>",
+        "<h3>FCP-Stack</h3>",
     )
+    positions = [landing.index(heading) for heading in headings]
+    assert positions == sorted(positions)
     assert public_pages.index('value="ai-revisability" checked') < public_pages.index(
         'value="commitment"'
     )
+    for page_name in (
+        "export const esgCommitmentPage",
+        "export const creOsPage",
+        "export const dsEosPage",
+        "export const fcpStackPage",
+    ):
+        assert page_name in public_pages
 
     worker = (ROOT / "cloudflare/src/index.ts").read_text(encoding="utf-8")
+    for route in ("/esg-commitment-audit", "/cre-os", "/ds-eos", "/fcp-stack"):
+        assert f'path === "{route}"' in worker
     offers = worker.split('path === "/v1/offers"', 1)[1].split(
         'path === "/v1/admin/organizations"', 1
     )[0]

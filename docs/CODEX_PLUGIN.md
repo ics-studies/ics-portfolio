@@ -40,19 +40,22 @@ without merging the two product identities.
 ## Installation
 
 ```powershell
-codex plugin marketplace add ics-studies/ics-portfolio --ref main
-codex plugin add ai-alignment-revisability-audit@ics-tec
-codex plugin add esg-commitment-audit@ics-tec
+codex plugin marketplace add ics-studies/ai-alignment-revisability-audit --ref main
+codex plugin marketplace add ics-studies/esg-commitment-audit --ref main
+codex plugin add ai-alignment-revisability-audit@ics-studies-ai-audit
+codex plugin add esg-commitment-audit@ics-studies-esg-audit
 ```
 
 Other lifecycle commands:
 
 ```powershell
-codex plugin marketplace upgrade ics-tec
+codex plugin marketplace upgrade ics-studies-ai-audit
+codex plugin marketplace upgrade ics-studies-esg-audit
 codex plugin list --available --json
-codex plugin remove esg-commitment-audit@ics-tec
-codex plugin remove ai-alignment-revisability-audit@ics-tec
-codex plugin marketplace remove ics-tec
+codex plugin remove esg-commitment-audit@ics-studies-esg-audit
+codex plugin remove ai-alignment-revisability-audit@ics-studies-ai-audit
+codex plugin marketplace remove ics-studies-esg-audit
+codex plugin marketplace remove ics-studies-ai-audit
 ```
 
 ## API-key setup

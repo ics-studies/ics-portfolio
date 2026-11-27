@@ -6,6 +6,8 @@ An independent Codex plugin for extracting sustainability and climate
 commitments from long reports, tracing each finding to source evidence, and
 testing observability, enforceability and revisability.
 
+**Product type:** hosted audit service and Codex/Claude MCP plugin.
+
 ## Included
 
 - Chinese and English commitment extraction.
@@ -28,7 +30,7 @@ the first 20 customer organizations.
 
 ```powershell
 codex plugin marketplace add ics-studies/esg-commitment-audit --ref main
-codex plugin add esg-commitment-audit@ics-tec
+codex plugin add esg-commitment-audit@ics-studies-esg-audit
 $env:ICS_AUDIT_API_KEY = "<ESG API key>"
 ```
 

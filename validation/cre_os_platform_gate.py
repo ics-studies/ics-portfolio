@@ -61,7 +61,10 @@ def run_gate() -> dict[str, Any]:
             and sstp["summary"]["digest_matches"] == 4
         ),
         "scientific_completion_not_overclaimed": (status.scientific_complete is False),
-        "commercial_release_frozen": status.commercial_release_allowed is False,
+        "commercial_release_gate_passed": (
+            status.commercial_release_allowed
+            and status.release_state == "founding_customer_release_approved"
+        ),
     }
     return {
         "gate": "ics_cre_os_platform_completion",
@@ -85,11 +88,11 @@ def run_gate() -> dict[str, Any]:
             "commercial_release": status.release_state,
         },
         "claim_boundary": (
-            "This establishes the local structural CRE-OS contract only. It "
-            "records provisional source-adjudicated twenty-case benchmarks for "
-            "UCS, RFD, CDI, MBCL and CSIA, but does not establish independent "
-            "construct validation, public-service security, external validation, "
-            "customer acceptance, or permission to publish externally."
+            "This establishes the structural CRE-OS contract and the approved "
+            "founding-customer release state. It records provisional "
+            "source-adjudicated twenty-case benchmarks for UCS, RFD, CDI, MBCL "
+            "and CSIA, but does not establish independent construct validation, "
+            "scientific completion or a certification claim."
         ),
     }
 

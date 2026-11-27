@@ -39,7 +39,7 @@ class PluginProduct:
 PYTHON_PRODUCTS = (
     PythonProduct(
         distribution="ics-cre-os",
-        version="1.0.0",
+        version="1.0.1",
         package="ics_cre_os",
         description=(
             "ICS shared evidence, uncertainty, metric and version-governance core"
@@ -54,11 +54,11 @@ PYTHON_PRODUCTS = (
     ),
     PythonProduct(
         distribution="ics-ds-eos",
-        version="0.2.0",
+        version="0.2.1",
         package="ics_ds_eos",
         description=("Deep Space Ethics Operating System local five-module reference"),
         documentation=ROOT / "docs/DS_EOS_SYSTEM.md",
-        dependencies=("ics-cre-os==1.0.0",),
+        dependencies=("ics-cre-os==1.0.1",),
         scripts=(
             ("ds-eos", "ics_ds_eos.cli_unified:main"),
             ("ds-eos-pp-grader", "ics_ds_eos.cli:main"),
@@ -67,11 +67,11 @@ PYTHON_PRODUCTS = (
     ),
     PythonProduct(
         distribution="ics-fcp-stack",
-        version="0.1.0",
+        version="0.1.1",
         package="ics_fcp_stack",
         description="First Contact Protocol Stack local reference protocol",
         documentation=ROOT / "docs/FCP_STACK.md",
-        dependencies=("ics-cre-os==1.0.0",),
+        dependencies=("ics-cre-os==1.0.1",),
         scripts=(("fcp-stack", "ics_fcp_stack.cli:main"),),
         smoke_commands=(("fcp-stack", "status"),),
     ),

@@ -8,9 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BRAND_ROOT = ROOT / "brand/github/repositories"
-OUTPUT_ROOT = ROOT / "build/github-repositories-2026-11-27"
-WHEEL_ROOT = ROOT / "dist-independent-2026-11-27/wheels"
-PLUGIN_ROOT = ROOT / "dist-independent-2026-11-27/plugins"
+OUTPUT_ROOT = ROOT / "build/github-repositories-2026-11-28-final"
+WHEEL_ROOT = ROOT / "dist-independent-2026-11-28-final/wheels"
+PLUGIN_ROOT = ROOT / "dist-independent-2026-11-28-final/plugins"
 
 
 @dataclass(frozen=True)
@@ -55,7 +55,7 @@ SPECS = (
     RepositorySpec(
         name="cre-os",
         examples=("examples/ndss_decision.json",),
-        artifacts=(WHEEL_ROOT / "ics_cre_os-1.0.0-py3-none-any.whl",),
+        artifacts=(WHEEL_ROOT / "ics_cre_os-1.0.1-py3-none-any.whl",),
         support_docs=(
             ("docs/CRE_OS_COMPLETION.md", "docs/completion.md"),
             ("docs/CRE_OS_CORE.md", "docs/core-contract.md"),
@@ -64,7 +64,7 @@ SPECS = (
     RepositorySpec(
         name="ds-eos",
         examples=("examples/pp_grader_mars_sample.json",),
-        artifacts=(WHEEL_ROOT / "ics_ds_eos-0.2.0-py3-none-any.whl",),
+        artifacts=(WHEEL_ROOT / "ics_ds_eos-0.2.1-py3-none-any.whl",),
         support_docs=(
             ("docs/DS_EOS_SYSTEM.md", "docs/system-contract.md"),
             ("docs/DS_EOS_PP_GRADER.md", "docs/pp-grader.md"),
@@ -73,7 +73,7 @@ SPECS = (
     RepositorySpec(
         name="fcp-stack",
         examples=("examples/event.json",),
-        artifacts=(WHEEL_ROOT / "ics_fcp_stack-0.1.0-py3-none-any.whl",),
+        artifacts=(WHEEL_ROOT / "ics_fcp_stack-0.1.1-py3-none-any.whl",),
         support_docs=(),
     ),
 )
@@ -161,7 +161,7 @@ def main() -> int:
         )
     OUTPUT_ROOT.mkdir(parents=True)
     manifest = {
-        "date": "2026-11-27",
+        "date": "2026-11-28",
         "organization": "ics-studies",
         "public_language": "English only",
         "repositories": [build_repository(spec) for spec in SPECS],

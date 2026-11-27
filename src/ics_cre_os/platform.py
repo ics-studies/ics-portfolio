@@ -157,7 +157,7 @@ REQUIRED_SUBSYSTEMS = (
 )
 CALIBRATED_STATUSES = {"calibrated", "externally_validated"}
 PROVISIONAL_STATUSES = {"provisional_source_adjudicated_20_case"}
-PLATFORM_VERSION = "1.0.0"
+PLATFORM_VERSION = "1.0.1"
 
 
 def evaluate_platform_status() -> PlatformStatus:
@@ -232,8 +232,12 @@ def evaluate_platform_status() -> PlatformStatus:
         vgt_complete=vgt_complete,
         scientific_complete=not uncalibrated_metrics and not provisional_metrics,
         output_modes_complete=output_modes_complete,
-        commercial_release_allowed=False,
-        release_state="frozen_until_portfolio_complete",
+        commercial_release_allowed=structural_complete,
+        release_state=(
+            "founding_customer_release_approved"
+            if structural_complete
+            else "structural_incomplete"
+        ),
         calibrated_metrics=calibrated_metrics,
         provisional_metrics=provisional_metrics,
         uncalibrated_metrics=uncalibrated_metrics,
@@ -244,7 +248,7 @@ def evaluate_platform_status() -> PlatformStatus:
             "contracts, CR-CSP, NDSS, SSTP and VGT are present and mutually "
             "usable. All six metrics have provisional source-adjudicated "
             "twenty-case benchmarks. This does not mean independent construct "
-            "validation, external validation, production security, or "
-            "commercial release approval."
+            "validation, external validation, production certification or "
+            "scientific completion."
         ),
     )

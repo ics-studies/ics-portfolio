@@ -49,8 +49,8 @@ def test_scientific_and_commercial_completion_are_not_overclaimed() -> None:
         "CSIA",
     }
     assert status.uncalibrated_metrics == ()
-    assert status.commercial_release_allowed is False
-    assert status.release_state == "frozen_until_portfolio_complete"
+    assert status.commercial_release_allowed is True
+    assert status.release_state == "founding_customer_release_approved"
 
 
 def test_cli_reports_structural_platform_status(capsys) -> None:
@@ -58,7 +58,7 @@ def test_cli_reports_structural_platform_status(capsys) -> None:
     output = json.loads(capsys.readouterr().out)
     assert output["structural_complete"] is True
     assert output["scientific_complete"] is False
-    assert output["commercial_release_allowed"] is False
+    assert output["commercial_release_allowed"] is True
 
 
 def test_recorded_platform_gate_passes_without_release_claims() -> None:
@@ -72,5 +72,5 @@ def test_recorded_platform_gate_passes_without_release_claims() -> None:
     assert report["decision"]["may_start_dependent_products"] is True
     assert report["decision"]["scientific_completion"] is False
     assert report["decision"]["commercial_release"] == (
-        "frozen_until_portfolio_complete"
+        "founding_customer_release_approved"
     )

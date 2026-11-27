@@ -1,0 +1,46 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "esg-commitment-audit-api-preview",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-21",
+  "account_id": "aa7d0faa102dcea2d358907bbf96b7ec",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "esg-commitment-audit-db",
+      "database_id": "dd13954a-aebc-4434-ae0f-45c6ea31fa30",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "REPORTS",
+      "bucket_name": "esg-commitment-audit-reports"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "AUDIT_QUEUE",
+        "queue": "esg-commitment-audit-jobs"
+      }
+    ]
+  },
+  "vars": {
+    "SERVICE_NAME": "esg-commitment-audit",
+    "PUBLIC_BASE_URL": "http://127.0.0.1:8787",
+    "GUMROAD_PRODUCT_ID": "F6dg2UMZ2P3xRziFH4uhfw==",
+    "GUMROAD_AI_PRODUCT_ID": "ujjRmU0PfrT-Gxq4UMN7Hw==",
+    "GUMROAD_API_URL": "https://api.gumroad.com",
+    "AI_FOUNDING_SEAT_LIMIT": "20",
+    "MAX_UPLOAD_BYTES": "52428800",
+    "MAX_EVIDENCE_PACK_BYTES": "104857600",
+    "MAX_DOCUMENT_PAGES": "100",
+    "REPORT_RETENTION_DAYS": "7",
+    "JOB_METADATA_RETENTION_DAYS": "180"
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+}

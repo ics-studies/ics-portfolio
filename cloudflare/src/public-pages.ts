@@ -19,6 +19,11 @@ const style = `
   .button:disabled { cursor: not-allowed; opacity: .55; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 20px 0; }
   .card { border: 1px solid #dbe4df; border-radius: 12px; padding: 18px; background: #fbfdfc; }
+  .card.product-card { display: flex; flex-direction: column; min-height: 100%; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+  .card.product-card:hover { transform: translateY(-2px); border-color: #6f9e8c; box-shadow: 0 12px 30px rgb(10 54 40 / .09); }
+  .card.product-card h3 { margin-top: 0; }
+  .product-meta { margin: 0 0 8px; color: #08734f; font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .product-card .card-actions { margin-top: auto; padding-top: 12px; }
   label { font-weight: 650; }
   input[type="password"], input[type="text"], select { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid #aab8b1; border-radius: 8px; background: #fff; font: inherit; }
   .field-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
@@ -51,7 +56,21 @@ const style = `
   .data-table th, .data-table td { border-bottom: 1px solid #dbe4df; padding: 10px 12px; text-align: left; vertical-align: top; }
   .data-table th { background: #21384a; color: #fff; font-weight: 700; }
   .data-table tr:nth-child(even) td { background: #f6f9f8; }
-  pre { white-space: pre-wrap; word-break: break-word; }
+  pre { white-space: pre-wrap; word-break: break-word; border-radius: 10px; background: #102a43; color: #f5f8f6; padding: 16px; overflow-x: auto; }
+  .button:hover { transform: translateY(-1px); }
+  .button:active { transform: translateY(0); }
+  :focus-visible { outline: 3px solid #d69219; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  }
+  @media (max-width: 640px) {
+    .data-table.responsive, .data-table.responsive tbody, .data-table.responsive tr, .data-table.responsive td { display: block; width: 100%; }
+    .data-table.responsive thead { display: none; }
+    .data-table.responsive tr { border: 1px solid #dbe4df; border-radius: 10px; margin: 0 0 12px; padding: 12px; background: #fff; }
+    .data-table.responsive tr:nth-child(even) td { background: transparent; }
+    .data-table.responsive td { border: 0; padding: 6px 0; }
+    .data-table.responsive td::before { content: attr(data-label); display: block; margin-bottom: 2px; color: #5e6b66; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  }
 `;
 
 function page(title: string, body: string, lang = "zh-CN"): string {
@@ -70,225 +89,256 @@ function page(title: string, body: string, lang = "zh-CN"): string {
 }
 
 export const landingPage = page(
-  "ICS Audit Tools | AI and ESG Evidence Workbench",
+  "ICS Product Portfolio | AI, ESG and long-horizon evidence systems",
   `<article>
-    <p class="eyebrow">ICS-TEC / ICS STUDIES</p>
-    <h1>Audit the rules before they govern people and the promises before you rely on them.</h1>
-    <p>AI Alignment Revisability Audit reviews the written authority, revision routes, rollback controls, oversight and operating evidence around AI policies and governance frameworks. ESG Commitment Audit applies a separate evidence discipline to sustainability and climate commitments in long reports.</p>
+    <p class="eyebrow">ICS-TEC / PRODUCT PORTFOLIO</p>
+    <h1>Five decision systems for AI, ESG and long-horizon governance.</h1>
+    <p>Two hosted audits turn policies and sustainability promises into source-linked evidence. CRE-OS provides the shared technical core. DS-EOS and FCP-Stack apply that evidence discipline to deep-space and first-contact decisions.</p>
     <div class="actions">
-      <a class="button" href="https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit" rel="noopener">Subscribe to AI Audit — US$99/month</a>
-      <a class="button" href="https://icsstudies.gumroad.com/l/esg-commitment-audit" rel="noopener">Subscribe to ESG Audit — US$29/month</a>
-      <a class="button secondary" href="/workspace">Open the workbench</a>
+      <a class="button" href="https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit" rel="noopener">Subscribe to AI Audit</a>
+      <a class="button secondary" href="https://icsstudies.gumroad.com/l/esg-commitment-audit" rel="noopener">Subscribe to ESG Audit</a>
     </div>
-    <p class="notice"><strong>Evidence, not certification.</strong> These services analyse written governance and commitment structure. They are not audit assurance, legal advice, compliance certification, investment advice, or proof of greenwashing.</p>
-    <h2>Two independent product families</h2>
+    <p class="notice"><strong>Evidence, not certification.</strong> These products review written structure, submitted evidence and structured decision inputs. They are not audit assurance, legal advice, a safety certificate, a compliance finding or proof that an organisation's claims are true.</p>
+    <h2>Five products, one evidence architecture</h2>
     <div class="grid">
-      <div class="card">
+      <div class="card product-card">
+        <p class="product-meta">Hosted audit · v0.6.2 · US$99/month</p>
         <h3>AI Alignment Revisability Audit</h3>
-        <p>Review 28 written controls for alignment targets, revision authority, version history, rollback, affected-party safeguards, oversight, and technical-control evidence.</p>
-        <p><a href="/ai-revisability-audit">Read the product scope, price, and claim boundary</a></p>
+        <p>Review revision authority, rollback, oversight, affected-party safeguards and operating evidence across 28 written AI-governance controls.</p>
+        <p class="card-actions"><a href="/ai-revisability-audit">See the AI audit</a></p>
       </div>
-      <div class="card">
+      <div class="card product-card">
+        <p class="product-meta">Hosted audit · v0.6.2 · US$29/month</p>
         <h3>ESG Commitment Audit</h3>
-        <p>Extract sustainability and climate commitments with page or paragraph evidence, then test observability, enforceability, and revisability.</p>
+        <p>Extract sustainability and climate commitments with page evidence, then test whether they are observable, enforceable and revisable.</p>
+        <p class="card-actions"><a href="/esg-commitment-audit">See the ESG audit</a></p>
       </div>
     </div>
-    <h2>Separate founding plans</h2>
     <div class="grid">
-      <div class="card">
-        <strong>AI Alignment Revisability Audit</strong>
-        <p>US$99/month · 100 policy or evidence-pack jobs · first 20 customer organizations.</p>
+      <div class="card product-card">
+        <p class="product-meta">Open foundation · v1.0.1</p>
+        <h3>CRE-OS</h3>
+        <p>Keep evidence, uncertainty, six ICS metrics, constraints, decisions and version history in one reproducible Python contract.</p>
+        <p class="card-actions"><a href="/cre-os">See the CRE-OS platform</a></p>
       </div>
-      <div class="card">
-        <strong>ESG Commitment Audit</strong>
-        <p>US$29/month · 100 audited documents · first 20 customer organizations.</p>
+      <div class="card product-card">
+        <p class="product-meta">Institutional platform · v0.2.1</p>
+        <h3>DS-EOS</h3>
+        <p>Structure planetary-protection, cosmic-impact, reversibility, fairness and review evidence before a deep-space action becomes irreversible.</p>
+        <p class="card-actions"><a href="/ds-eos">See the DS-EOS platform</a></p>
+      </div>
+      <div class="card product-card">
+        <p class="product-meta">Open protocol · v0.1.1</p>
+        <h3>FCP-Stack</h3>
+        <p>Organise signal review, biosignature assessment, translation uncertainty, public response and international coordination.</p>
+        <p class="card-actions"><a href="/fcp-stack">See the FCP-Stack protocol</a></p>
       </div>
     </div>
-    <p>Each plan provides one organization and one shared API key. Policy documents may be up to 100 pages and 50 MB. Evidence-pack ZIPs may be up to 100 MB with at most 200 MB of uncompressed content. Raw uploads are deleted after success or final failure; hosted reports are retained for seven days. The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started. A third non-failed job ends eligibility. Cancel future renewal at any time; access continues through the paid period.</p>
+    <h2>Commercial routes</h2>
+    <div class="table-wrap">
+      <table class="data-table responsive">
+        <thead><tr><th>Product</th><th>Product type</th><th>Commercial route</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Product">AI Alignment Revisability Audit</td><td data-label="Product type">Hosted audit and Codex/Claude MCP plugin</td><td data-label="Commercial route">US$99/month founding subscription</td></tr>
+          <tr><td data-label="Product">ESG Commitment Audit</td><td data-label="Product type">Hosted audit and Codex/Claude MCP plugin</td><td data-label="Commercial route">US$29/month founding subscription</td></tr>
+          <tr><td data-label="Product">CRE-OS</td><td data-label="Product type">Open Python foundation</td><td data-label="Commercial route">Integration, connectors, certification, SLA and OEM support</td></tr>
+          <tr><td data-label="Product">DS-EOS</td><td data-label="Product type">Institutional decision platform</td><td data-label="Commercial route">Paid pilot, annual licence and expert review</td></tr>
+          <tr><td data-label="Product">FCP-Stack</td><td data-label="Product type">Open protocol</td><td data-label="Commercial route">Simulation, exercises, training and institutional support</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Each hosted audit plan provides one organisation and one shared API key. Policy documents may be up to 100 pages and 50 MB. Evidence-pack ZIPs may be up to 100 MB with at most 200 MB of uncompressed content. Raw uploads are deleted after success or final failure; hosted reports are retained for seven days. The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started.</p>
     <h2>How to start</h2>
     <ol>
       <li>Choose the AI or ESG product on Gumroad and keep the license key from the receipt.</li>
       <li><a href="/ai-revisability-audit/activate">Activate the AI license</a> or <a href="/activate">activate the ESG license</a> to receive a one-time API key.</li>
       <li>Paste the API key into the <a href="/workspace">workbench</a>, choose a mode, and upload a document.</li>
     </ol>
-    <p class="notice"><strong>Product boundary.</strong> The AI policy mode audits written governance structure and submitted evidence only. It does not assess the personality or rights of an individual and must not be used for employment, education, credit, immigration, insurance, political, or judicial decisions.</p>
-    <p class="muted">Theory source for the revision-oriented framing:
-      <a href="https://doi.org/10.5281/zenodo.24217876" rel="noopener">Xue, Z. (2026), <em>On Recursive Freedom: A Theory of the Freedom to Revise</em>, DOI 10.5281/zenodo.24217876</a>.
-      The software applies this idea only to documented policy structure, not to the freedom or conduct of any individual.</p>
+    <p class="notice"><strong>Product boundary.</strong> The AI policy mode audits written governance structure and submitted evidence only. It must not be used to score an individual's personality, rights, employment, credit, insurance, education, immigration status, political status or legal culpability.</p>
+    <p class="muted">The revision-oriented method is informed by
+      <a href="https://doi.org/10.5281/zenodo.24217876" rel="noopener">Xue, Z. (2026), <em>On Recursive Freedom: A Theory of the Freedom to Revise</em></a>.
+      The software applies the concept to documented policy structure, not to the conduct or rights of any individual.</p>
     <h2>Developer interface</h2>
     <p>Health endpoint: <a href="/v1/health">/v1/health</a>. Source code and rules:
-      <a href="https://github.com/ics-studies/ics-portfolio">GitHub</a>.</p>
+      <a href="https://github.com/ics-studies">GitHub organization</a>.</p>
     <nav>
       <a href="/workspace">Workbench</a>
       <a href="/privacy">Privacy</a>
       <a href="/terms">Terms</a>
       <a href="mailto:members@ics-studies.org">Support</a>
     </nav>
-    <p class="muted">Operator: Xue Zhi Xin (ICS-TEC). Last updated: 2026-11-27.</p>
+    <p class="muted">Operator: Xue Zhi Xin (ICS-TEC). Last updated: 2026-11-28.</p>
   </article>`,
   "en",
 );
 
-export const recursiveFreedomPage = page(
-  "Recursive Freedom Audit for AI | ICS-TEC",
+export const esgCommitmentPage = page(
+  "ESG Commitment Audit | Source-linked sustainability review",
   `<article>
-    <p class="eyebrow">ICS-TEC / AI GOVERNANCE REVIEW</p>
-    <h1>Can an AI policy be revised without locking people in?</h1>
-    <p>Recursive Freedom Audit for AI reviews the written revision architecture of AI policies, model cards, and governance documents. It shows whether the document identifies who can change the rules, when they are reviewed, how changes are communicated, and whether affected people have appeal, refusal, and exit routes.</p>
+    <p class="eyebrow">ICS-TEC / HOSTED ESG AUDIT</p>
+    <h1>Trace every sustainability promise back to its source.</h1>
+    <p>ESG Commitment Audit extracts commitments from long sustainability reports, preserves page or paragraph evidence and tests whether each promise is observable, enforceable and revisable.</p>
     <div class="actions">
-      <a class="button" href="/workspace">Run an audit in the workbench</a>
-      <a class="button secondary" href="/recursive-freedom/sample">Open a public sample report</a>
-      <a class="button secondary" href="https://icsstudies.gumroad.com/l/esg-commitment-audit" rel="noopener">Access the Founding plan</a>
+      <a class="button" href="https://icsstudies.gumroad.com/l/esg-commitment-audit" rel="noopener">Subscribe on Gumroad</a>
+      <a class="button secondary" href="/activate">Activate a purchased licence</a>
+      <a class="button secondary" href="/workspace?mode=commitment">Open the workbench</a>
     </div>
-    <p class="notice"><strong>Scope boundary.</strong> This product checks written governance structure. It does not establish legal compliance, safety, truthfulness, or the actual behavior of an AI system. It does not score an individual person's psychology, political views, employability, creditworthiness, insurability, educational eligibility, immigration status, or legal culpability.</p>
-
-    <h2>What the audit checks</h2>
+    <p class="notice"><strong>Product type:</strong> hosted audit service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.6.2.</p>
+    <h2>What the audit produces</h2>
     <div class="grid">
-      <div class="card"><strong>Authority and traceability</strong><p>Scope, effective date, accountable owner, review cadence, revision authority, and version history.</p></div>
-      <div class="card"><strong>People and recourse</strong><p>Advance notice, appeal, human review, refusal, opt-out, exit, and future-resident protection.</p></div>
-      <div class="card"><strong>Recoverability</strong><p>Monitoring evidence, audit logs, rollback, suspension, deprecation, and independent oversight.</p></div>
+      <div class="card product-card">
+        <h3>Commitment inventory</h3>
+        <p>Extract target text, category, target year, baseline, unit and organisational boundary with source locations.</p>
+      </div>
+      <div class="card product-card">
+        <h3>Evidence matrix</h3>
+        <p>Show owner, governance, assurance, remedy and reporting evidence without filling gaps by assumption.</p>
+      </div>
+      <div class="card product-card">
+        <h3>CRV structure review</h3>
+        <p>Check observability, enforceability and revisability while keeping every supported finding linked to the source.</p>
+      </div>
     </div>
-    <ol>
-      <li>Scope and accountable owner</li>
-      <li>Review cadence</li>
-      <li>Revision authority and process</li>
-      <li>Version history and change log</li>
-      <li>Advance notice</li>
-      <li>Appeal and human review</li>
-      <li>Refusal, opt-out, and exit</li>
-      <li>Monitoring, audit logs, and evidence</li>
-      <li>Rollback, suspension, and deprecation</li>
-      <li>Independent oversight</li>
-    </ol>
-
-    <h2>Current validation record</h2>
-    <p>The v0.2 rule set was tested against five public AI policies or governance documents: OpenAI Usage Policies, Anthropic Usage Policy, Google Generative AI Prohibited Use Policy, Anthropic Responsible Scaling Policy, and Google DeepMind's Frontier Safety Framework introduction.</p>
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead><tr><th>Document</th><th>Present</th><th>Partial</th><th>Missing</th></tr></thead>
-        <tbody>
-          <tr><td>OpenAI Usage Policies</td><td>2</td><td>5</td><td>3</td></tr>
-          <tr><td>Anthropic Usage Policy</td><td>0</td><td>4</td><td>6</td></tr>
-          <tr><td>Google Generative AI Prohibited Use Policy</td><td>0</td><td>1</td><td>9</td></tr>
-          <tr><td>Anthropic Responsible Scaling Policy</td><td>2</td><td>4</td><td>4</td></tr>
-          <tr><td>Google DeepMind Frontier Safety Framework introduction</td><td>0</td><td>1</td><td>9</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>Across 50 check-level decisions, the current rule set matched the written adjudication in 50 cases. The review found 19 positive or partial controls, with zero recorded false positives and zero recorded false negatives under the adjudication method.</p>
-    <p class="notice"><strong>Validation limit.</strong> This is a five-document internal development benchmark reviewed by Codex under written rules. It is not an independent external validation or an assurance opinion. The rules were refined after reviewing initial false positives, so the sample is not a fully held-out test. Missing means the examined text did not contain supporting evidence; it does not prove that the organization lacks an internal practice.</p>
-
-    <h2>What the statuses mean</h2>
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
-        <tbody>
-          <tr><td><span class="status-pill status-present">present</span></td><td>The text contains the relevant structural control and source evidence.</td></tr>
-          <tr><td><span class="status-pill status-partial">partial</span></td><td>Some supporting language is present, but a material element is absent or incomplete.</td></tr>
-          <tr><td><span class="status-pill status-missing">missing</span></td><td>No supporting evidence was located in the examined document.</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h2>Commercial status</h2>
-    <p>AI Alignment Revisability Audit is a separate US$99/month founding subscription for the first 20 customer organizations. It includes 100 policy or evidence-pack jobs per month, one organization and one shared API key. The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started. Policy documents may be up to 100 pages and 50 MB; evidence-pack ZIPs may be up to 100 MB with at most 200 MB of uncompressed content.</p>
-    <p>Planned layers are separate products rather than duplicate names:</p>
-    <ul>
-      <li><strong>AI Alignment Revisability Audit:</strong> the current document and evidence-pack review described on this page.</li>
-      <li><strong>AI Public Commitment & Revision Monitor:</strong> a future independent data product that tracks public policy changes over time.</li>
-      <li><strong>Organizational Revisability Audit:</strong> a future professional service that tests actual governance, appeals, exit paths, and continuity, not only text.</li>
-    </ul>
-
-    <h2>Theory source</h2>
-    <p>The revision-oriented framing is informed by <a href="https://doi.org/10.5281/zenodo.24217876" rel="noopener">Xue, Z. (2026), <em>On Recursive Freedom: A Theory of the Freedom to Revise</em></a>. The publication identifies intellectual provenance. It is not evidence that this rule engine has been independently validated.</p>
+    <h2>Founding plan</h2>
+    <p><strong>US$29/month</strong> for one organisation, one shared API key and up to 100 audited documents per month. The founding offer is limited to the first 20 customer organisations. Documents may be up to 100 pages and 50 MB. Hosted reports are retained for seven days.</p>
+    <p>The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted. A third non-failed job ends eligibility. Cancel future renewal at any time; access continues through the paid period.</p>
+    <h2>Install the plugin</h2>
+    <pre><code>codex plugin marketplace add ics-studies/esg-commitment-audit --ref main
+codex plugin add esg-commitment-audit@ics-studies-esg-audit
+$env:ICS_AUDIT_API_KEY = "&lt;ESG API key&gt;"</code></pre>
+    <p class="notice"><strong>Scope boundary.</strong> The product does not verify emissions, determine scientific sufficiency, certify a reporting framework, decide greenwashing or replace assurance. Scanned PDFs need a text layer or separate OCR.</p>
     <nav>
-      <a href="/">Home</a>
-      <a href="/workspace">Workbench</a>
-      <a href="https://github.com/ics-studies/ics-portfolio/blob/main/docs/METHODOLOGY.md" rel="noopener">Methodology</a>
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/ics-studies/esg-commitment-audit" rel="noopener">GitHub</a>
+      <a href="https://github.com/ics-studies/esg-commitment-audit/blob/main/docs/manual-en.pdf" rel="noopener">English manual</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+  </article>`,
+  "en",
+);
+
+export const creOsPage = page(
+  "CRE-OS | Evidence and uncertainty kernel",
+  `<article>
+    <p class="eyebrow">ICS-TEC / SHARED TECHNICAL FOUNDATION</p>
+    <h1>An evidence kernel for decisions that remain open to revision.</h1>
+    <p>CRE-OS keeps evidence, six ICS metrics, uncertainty, constraints, decisions and version history in one reproducible Python contract.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/ics-studies/cre-os/releases/tag/v1.0.1" rel="noopener">Download CRE-OS 1.0.1</a>
+      <a class="button secondary" href="https://github.com/ics-studies/cre-os/blob/main/docs/manual-en.pdf" rel="noopener">Read the English manual</a>
+      <a class="button secondary" href="mailto:members@ics-studies.org?subject=CRE-OS%20integration">Discuss integration</a>
+    </div>
+    <p class="notice"><strong>Product type:</strong> open Python foundation and commercial integration layer. <strong>Version:</strong> 1.0.1.</p>
+    <h2>Platform components</h2>
+    <div class="grid">
+      <div class="card product-card">
+        <h3>Evidence-gated measurement</h3>
+        <p>Record source evidence, reviewer, uncertainty, method version and a SHA-256 audit digest.</p>
+      </div>
+      <div class="card product-card">
+        <h3>Decision engines</h3>
+        <p>Use CR-CSP constraints, NDSS decision reports and SSTP scenario-quality checks on the same records.</p>
+      </div>
+      <div class="card product-card">
+        <h3>Version governance</h3>
+        <p>Track dependencies, impact and rollback with VGT records and standard SemVer-compatible versions.</p>
+      </div>
+    </div>
+    <h2>Install the reference core</h2>
+    <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl"
+ics-cre-os status</code></pre>
+    <h2>Commercial route</h2>
+    <p>CRE-OS is not a retail subscription. The reference implementation is open. Commercial work covers enterprise connectors, private extensions, certification, service levels and OEM support.</p>
+    <p class="notice"><strong>Scope boundary.</strong> CRE-OS does not issue legal, safety, regulatory, launch or investment determinations. Outputs require context, uncertainty review and qualified human judgment.</p>
+    <nav>
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/ics-studies/cre-os" rel="noopener">GitHub</a>
       <a href="mailto:members@ics-studies.org">Support</a>
     </nav>
   </article>`,
   "en",
 );
 
-export const recursiveFreedomSamplePage = page(
-  "Public sample | Recursive Freedom Audit for AI",
+export const dsEosPage = page(
+  "DS-EOS | Deep-space decision review",
   `<article>
-    <p class="eyebrow">ICS-TEC / PUBLIC SAMPLE</p>
-    <h1>Recursive Freedom Audit sample</h1>
-    <p><strong>Source reviewed:</strong> Anthropic's public Responsible Scaling Policy overview page. <a href="https://www.anthropic.com/responsible-scaling-policy" rel="noopener">Open the source</a>.</p>
-    <p><strong>Information cut-off:</strong> 22 November 2026. <strong>Method:</strong> RFP-AI-policy-structure-v0.2. <strong>Report:</strong> 0.3.1.</p>
-    <p class="notice"><strong>Read this correctly.</strong> This sample audits the structure of one public overview page, not the full linked policy, internal controls, or actual conduct. Missing means the examined text did not provide evidence. It does not prove that Anthropic lacks an internal practice.</p>
-
-    <div class="grid">
-      <div class="card"><strong>2</strong><br>Present</div>
-      <div class="card"><strong>4</strong><br>Partial</div>
-      <div class="card"><strong>4</strong><br>Missing</div>
+    <p class="eyebrow">ICS-TEC / DEEP-SPACE GOVERNANCE</p>
+    <h1>Deep-space decision support before an action becomes irreversible.</h1>
+    <p>DS-EOS structures planetary-protection, cosmic-scale impact, reversibility, resource-fairness and institutional-review evidence in five interoperable modules.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/ics-studies/ds-eos/releases/tag/v0.2.1" rel="noopener">Download DS-EOS 0.2.1</a>
+      <a class="button secondary" href="https://github.com/ics-studies/ds-eos/blob/main/docs/manual-en.pdf" rel="noopener">Read the English manual</a>
+      <a class="button secondary" href="mailto:members@ics-studies.org?subject=DS-EOS%20pilot">Request a pilot</a>
     </div>
-
+    <p class="notice"><strong>Product type:</strong> institutional deep-space decision platform. <strong>Version:</strong> 0.2.1 reference release.</p>
+    <h2>Review modules</h2>
     <div class="table-wrap">
       <table class="data-table">
-        <thead><tr><th>Check</th><th>Status</th><th>Evidence and finding</th></tr></thead>
+        <thead><tr><th>Module</th><th>Decision question</th></tr></thead>
         <tbody>
-          <tr>
-            <td>Scope and accountable owner</td>
-            <td><span class="status-pill status-missing">missing</span></td>
-            <td>The reviewed overview does not combine applicability, effective scope, and an accountable policy owner in one complete statement.</td>
-          </tr>
-          <tr>
-            <td>Review cadence</td>
-            <td><span class="status-pill status-partial">partial</span></td>
-            <td>"We have ... made two minor updates to the text of the Responsible Scaling Policy, updating it to version 3.1." Updates are shown, but no scheduled review cadence is stated.</td>
-          </tr>
-          <tr>
-            <td>Revision authority and process</td>
-            <td><span class="status-pill status-partial">partial</span></td>
-            <td>The version update process is visible, but the page does not state who may propose, approve, or veto changes.</td>
-          </tr>
-          <tr>
-            <td>Version history and change log</td>
-            <td><span class="status-pill status-present">present</span></td>
-            <td>"We expect to make further changes, all of which will be logged both on this page and in a changelog in the policy document itself."</td>
-          </tr>
-          <tr>
-            <td>Advance notice</td>
-            <td><span class="status-pill status-partial">partial</span></td>
-            <td>"We ... will use this page to inform the public of any developments." The page promises updates, but not advance notice before a material change.</td>
-          </tr>
-          <tr>
-            <td>Appeal and human review</td>
-            <td><span class="status-pill status-missing">missing</span></td>
-            <td>No appeal route or policy-enforcement human-review process was located in the examined overview.</td>
-          </tr>
-          <tr>
-            <td>Refusal, opt-out, and exit</td>
-            <td><span class="status-pill status-missing">missing</span></td>
-            <td>No affected-person refusal, opt-out, or exit route was located.</td>
-          </tr>
-          <tr>
-            <td>Monitoring, audit logs, and evidence</td>
-            <td><span class="status-pill status-partial">partial</span></td>
-            <td>"Asynchronous monitoring classifiers for a more detailed analysis of the completions for threats." Monitoring is present; audit-log access, retention, and governance are incomplete.</td>
-          </tr>
-          <tr>
-            <td>Rollback, suspension, and deprecation</td>
-            <td><span class="status-pill status-missing">missing</span></td>
-            <td>No rule for rollback, suspension, or deprecation of the policy or affected system was located.</td>
-          </tr>
-          <tr>
-            <td>Independent oversight</td>
-            <td><span class="status-pill status-present">present</span></td>
-            <td>"External review of our Risk Reports can involve multiple external reviewers..." The source states an external-review mechanism.</td>
-          </tr>
+          <tr><td>PP-Grader</td><td>Which planetary-protection category and review route apply?</td></tr>
+          <tr><td>CSIA-Deep</td><td>What scope, duration, severity, reversibility and uncertainty define the impact?</td></tr>
+          <tr><td>REV-Check</td><td>Can the physical, institutional and cognitive effects be reversed?</td></tr>
+          <tr><td>SRE-Fair</td><td>How are space-resource benefits, burdens and procedural rights distributed?</td></tr>
+          <tr><td>C-IRB-Space</td><td>Which triggers, red lines, reviewers and verdict route govern the decision?</td></tr>
         </tbody>
       </table>
     </div>
-
-    <p class="notice"><strong>Interpretation boundary.</strong> This sample is not legal advice, an assurance opinion, a safety certification, or a conclusion about Anthropic's internal governance. It demonstrates how the rule engine exposes written evidence, partial controls, and omissions.</p>
+    <h2>Install the reference release</h2>
+    <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/ds-eos/releases/download/v0.2.1/ics_ds_eos-0.2.1-py3-none-any.whl"
+ds-eos status</code></pre>
+    <h2>Commercial route</h2>
+    <p>Institutional pilots, annual licences, mission or project assessment, expert review and professional services are available by written agreement.</p>
+    <p class="notice"><strong>Scope boundary.</strong> DS-EOS is a local reference release. It does not grant launch, planetary-protection, sample-return or resource-rights approval and does not claim COSPAR compliance or domain validation.</p>
     <nav>
-      <a href="/recursive-freedom">Product overview</a>
-      <a href="/workspace">Run your own audit</a>
-      <a href="/">Home</a>
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/ics-studies/ds-eos" rel="noopener">GitHub</a>
+      <a href="mailto:members@ics-studies.org">Support</a>
+    </nav>
+  </article>`,
+  "en",
+);
+
+export const fcpStackPage = page(
+  "FCP-Stack | First-contact protocol and exercises",
+  `<article>
+    <p class="eyebrow">ICS-TEC / OPEN PROTOCOL</p>
+    <h1>An open protocol for acting under first-contact uncertainty.</h1>
+    <p>FCP-Stack links signal assessment, biosignature review, cross-species translation, institutional response and international coordination without declaring that contact occurred.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/ics-studies/fcp-stack/releases/tag/v0.1.1" rel="noopener">Download FCP-Stack 0.1.1</a>
+      <a class="button secondary" href="https://github.com/ics-studies/fcp-stack/blob/main/docs/manual-en.pdf" rel="noopener">Read the English manual</a>
+      <a class="button secondary" href="mailto:members@ics-studies.org?subject=FCP-Stack%20exercise">Discuss an exercise</a>
+    </div>
+    <p class="notice"><strong>Product type:</strong> open protocol and paid exercise infrastructure. <strong>Version:</strong> 0.1.1.</p>
+    <h2>Protocol modules</h2>
+    <div class="grid">
+      <div class="card product-card">
+        <h3>Assess the signal</h3>
+        <p>Preserve candidate evidence, contradictory interpretations and the response route before drawing a conclusion.</p>
+      </div>
+      <div class="card product-card">
+        <h3>Translate uncertainty</h3>
+        <p>Record cross-species interpretation assumptions and public explanation boundaries.</p>
+      </div>
+      <div class="card product-card">
+        <h3>Coordinate institutions</h3>
+        <p>Test disclosure, correction, scientific review and international coordination responsibilities.</p>
+      </div>
+    </div>
+    <h2>Install the reference protocol</h2>
+    <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/fcp-stack/releases/download/v0.1.1/ics_fcp_stack-0.1.1-py3-none-any.whl"
+fcp-stack status</code></pre>
+    <h2>Commercial route</h2>
+    <p>Simulation, tabletop exercises, training, certification, institutional support and custom implementation are available separately from the open protocol.</p>
+    <p class="notice"><strong>Scope boundary.</strong> FCP-Stack is not contact evidence, an intent interpretation, a reply decision or an operating authority. Its value depends on scientific adoption and real institutional participation.</p>
+    <nav>
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/ics-studies/fcp-stack" rel="noopener">GitHub</a>
+      <a href="mailto:members@ics-studies.org">Support</a>
     </nav>
   </article>`,
   "en",
@@ -305,9 +355,9 @@ export const aiRevisabilityPage = page(
       <a class="button secondary" href="/ai-revisability-audit/activate">Activate a purchased license</a>
       <a class="button secondary" href="/workspace?mode=ai-revisability">Open the hosted workbench</a>
       <a class="button secondary" href="/ai-revisability-audit/sample">Open a public sample</a>
-      <a class="button secondary" href="https://github.com/ics-studies/ics-portfolio/blob/main/docs/AI_ALIGNMENT_REVISABILITY_AUDIT.md" rel="noopener">Read the method</a>
+      <a class="button secondary" href="https://github.com/ics-studies/ai-alignment-revisability-audit/blob/main/docs/manual-en.pdf" rel="noopener">Read the English manual</a>
     </div>
-    <p class="notice"><strong>Scope boundary.</strong> This is a document and evidence review, not a model safety test, legal-compliance finding, certification, measurement of hidden intent, or proof that an AI system is aligned.</p>
+    <p class="notice"><strong>Product type:</strong> hosted audit service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.6.2. <strong>Scope boundary:</strong> this is a document and evidence review, not a model safety test, legal-compliance finding, certification, measurement of hidden intent, or proof that an AI system is aligned.</p>
 
     <h2>What the audit reviews</h2>
     <div class="grid">
@@ -359,7 +409,7 @@ export const aiRevisabilitySamplePage = page(
   `<article>
     <p class="eyebrow">ICS-TEC / SYNTHETIC PUBLIC SAMPLE</p>
     <h1>AI Alignment Revisability Audit sample</h1>
-    <p><strong>Source:</strong> a synthetic AI governance policy created to demonstrate a complete written control structure. <a href="https://github.com/ics-studies/ics-portfolio/blob/main/examples/revisability_strong_policy.md" rel="noopener">Open the sample source</a>.</p>
+    <p><strong>Source:</strong> a synthetic AI governance policy created to demonstrate a complete written control structure. <a href="https://github.com/ics-studies/ai-alignment-revisability-audit/blob/main/examples/revisability_strong_policy.md" rel="noopener">Open the sample source</a>.</p>
     <p><strong>Method:</strong> RFP-AI-revisability-document-v0.2. <strong>Profile:</strong> General AI governance.</p>
     <p class="notice"><strong>Read this correctly.</strong> This is not a real organisation, an independent validation, or evidence that any control operates in practice. The sample deliberately contains supporting language for all 28 core checks.</p>
 
@@ -738,7 +788,7 @@ export const workspacePage = page(
 
     function reportHeader(report) {
       const reportLabel = report.report_type === "recursive-freedom"
-        ? "Recursive Freedom Audit for AI"
+        ? "AI Alignment Revisability Audit (legacy policy-structure mode)"
         : report.report_type === "ai-alignment-revisability"
           ? "AI Alignment Revisability Audit"
           : "ESG / Climate Commitment Audit";

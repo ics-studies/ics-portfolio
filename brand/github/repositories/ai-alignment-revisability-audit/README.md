@@ -17,6 +17,8 @@ It is an evidence product, not an AI-safety certificate.
 [English manual](./docs/manual-en.pdf) ·
 [Product plan](https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit)
 
+**Product type:** hosted audit service and Codex/Claude MCP plugin.
+
 ## What it reviews
 
 - alignment targets and normative hierarchy;
@@ -59,7 +61,7 @@ For the hosted Codex plugin:
 
 ```powershell
 codex plugin marketplace add ics-studies/ai-alignment-revisability-audit --ref main
-codex plugin add ai-alignment-revisability-audit@ics-studies
+codex plugin add ai-alignment-revisability-audit@ics-studies-ai-audit
 $env:ICS_AUDIT_API_KEY = "<AI API key>"
 ```
 
