@@ -13,7 +13,7 @@
     {
       "name": "ai-alignment-revisability-audit",
       "description": "Evidence-linked audit of AI policy revision authority, rollback, oversight and sealed operating evidence. CLI plus MCP/Codex adapters.",
-      "homepage": "https://ics-studies.org/en/",
+      "homepage": "https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-audit",
       "topics": [
         "ai-governance",
         "ai-alignment",
@@ -37,7 +37,7 @@
     {
       "name": "esg-commitment-audit",
       "description": "Source-linked ESG and climate commitment review for PDF and DOCX reports. Extract targets, baselines, owners, remedies and revision terms with page evidence.",
-      "homepage": "https://ics-studies.org/en/",
+      "homepage": "https://esg-commitment-audit-api.franka328162810.workers.dev/esg-commitment-audit",
       "topics": [
         "esg",
         "climate",
@@ -61,7 +61,7 @@
     {
       "name": "cre-os",
       "description": "Open evidence, uncertainty and version-governance kernel for AI policies, ESG commitments and long-horizon decisions.",
-      "homepage": "https://ics-studies.org/en/",
+      "homepage": "https://esg-commitment-audit-api.franka328162810.workers.dev/cre-os",
       "topics": [
         "ai-governance",
         "decision-support",
@@ -80,7 +80,7 @@
     {
       "name": "ds-eos",
       "description": "Five-module reference toolkit for planetary protection, cosmic-scale impact, reversibility, fairness and deep-space review.",
-      "homepage": "https://ics-studies.org/en/",
+      "homepage": "https://esg-commitment-audit-api.franka328162810.workers.dev/ds-eos",
       "topics": [
         "deep-space",
         "space-governance",
@@ -98,7 +98,7 @@
     {
       "name": "fcp-stack",
       "description": "Open protocol and audit toolkit for signal verification, biosignature assessment, translation, disclosure and international coordination.",
-      "homepage": "https://ics-studies.org/en/",
+      "homepage": "https://esg-commitment-audit-api.franka328162810.workers.dev/fcp-stack",
       "topics": [
         "seti",
         "meti",

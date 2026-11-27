@@ -40,6 +40,10 @@ jobs:
           workspace_file="$RUNNER_TEMP/workspace.html"
           ai_revisability_file="$RUNNER_TEMP/ai-revisability.html"
           ai_revisability_sample_file="$RUNNER_TEMP/ai-revisability-sample.html"
+          esg_product_file="$RUNNER_TEMP/esg-product.html"
+          cre_os_file="$RUNNER_TEMP/cre-os.html"
+          ds_eos_file="$RUNNER_TEMP/ds-eos.html"
+          fcp_stack_file="$RUNNER_TEMP/fcp-stack.html"
           landing_file="$RUNNER_TEMP/landing.html"
 
           health_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
@@ -88,14 +92,67 @@ jobs:
           grep --quiet 'AI Alignment Revisability Audit sample' "$ai_revisability_sample_file"
           grep --quiet 'synthetic AI governance policy' "$ai_revisability_sample_file"
 
+          esg_product_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output "$esg_product_file" --write-out '%{http_code}' \
+            "$base_url/esg-commitment-audit")"
+          printf 'ESG product HTTP %s\n' "$esg_product_status"
+          test "$esg_product_status" = "200"
+          grep --quiet 'ESG Commitment Audit | Source-linked sustainability review' "$esg_product_file"
+          grep --quiet 'US\$29/month' "$esg_product_file"
+
+          cre_os_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output "$cre_os_file" --write-out '%{http_code}' \
+            "$base_url/cre-os")"
+          printf 'CRE-OS HTTP %s\n' "$cre_os_status"
+          test "$cre_os_status" = "200"
+          grep --quiet 'CRE-OS | Evidence and uncertainty kernel' "$cre_os_file"
+          grep --quiet 'Version:</strong> 1.0.1' "$cre_os_file"
+
+          ds_eos_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output "$ds_eos_file" --write-out '%{http_code}' \
+            "$base_url/ds-eos")"
+          printf 'DS-EOS HTTP %s\n' "$ds_eos_status"
+          test "$ds_eos_status" = "200"
+          grep --quiet 'DS-EOS | Deep-space decision review' "$ds_eos_file"
+          grep --quiet 'Version:</strong> 0.2.1' "$ds_eos_file"
+
+          fcp_stack_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output "$fcp_stack_file" --write-out '%{http_code}' \
+            "$base_url/fcp-stack")"
+          printf 'FCP-Stack HTTP %s\n' "$fcp_stack_status"
+          test "$fcp_stack_status" = "200"
+          grep --quiet 'FCP-Stack | First-contact protocol and exercises' "$fcp_stack_file"
+          grep --quiet 'Version:</strong> 0.1.1' "$fcp_stack_file"
+
           landing_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
             --max-time 20 --user-agent "$user_agent" \
             --output "$landing_file" --write-out '%{http_code}' \
             "$base_url/")"
           printf 'Landing HTTP %s\n' "$landing_status"
           test "$landing_status" = "200"
+          grep --quiet 'Five decision systems for AI, ESG and long-horizon governance' "$landing_file"
           grep --quiet 'icsstudies.gumroad.com/l/esg-commitment-audit' "$landing_file"
           grep --quiet '14-day fair-use refund guarantee' "$landing_file"
+          for product_path in \
+            /ai-revisability-audit \
+            /esg-commitment-audit \
+            /cre-os \
+            /ds-eos \
+            /fcp-stack
+          do
+            grep --quiet "href=\"$product_path\"" "$landing_file"
+          done
+
+          recursive_freedom_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output /dev/null --write-out '%{http_code}' \
+            "$base_url/recursive-freedom")"
+          printf 'Legacy Recursive Freedom redirect HTTP %s\n' "$recursive_freedom_status"
+          test "$recursive_freedom_status" = "308"
 
   alert:
     needs: probe
