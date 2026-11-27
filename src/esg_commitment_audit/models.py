@@ -144,7 +144,7 @@ class WeightPreset(BaseModel):
 
 class AuditReport(BaseModel):
     report_version: str = "0.2.0"
-    methodology_version: str = "CRV-ESG-structure-v0.1"
+    methodology_version: str = "CRV-ESG-structure-v0.2"
     generated_at: datetime
     document: DocumentSummary
     weights: WeightPreset

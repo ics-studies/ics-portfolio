@@ -45,6 +45,10 @@ NON_COMMITMENT_RE = re.compile(
     r"\bbecame\s+an\s+assessment\s+requirement\b|"
     r"\bcommitted\s+to\s+amplifying\s+the\s+reach\b|"
     r"\bearly\s+investigations?\b|\bwe\s+believe\b|\bcan\s+reduce\b|"
+    r"\bthis category represents\b|\btarget (?:includes|does not include)\b|"
+    r"\bapplied to achieve our \d{4} target\b|"
+    r"^based on (?:our|the) cumulative\b|"
+    r"^based on [^.]{0,80}\bfrom \d{4} to \d{4}\b|"
     r"\bby\s+joining\s+in\s+our\s+goal\b|\bsome\s+vendors?\b|"
     r"\brather\s+than\s+rounding\s+down\b|"
     r"\bremain\s+committed\s+to\s+reporting\b|"
@@ -67,8 +71,27 @@ ONGOING_RE = re.compile(
     r"(?:持续推动|持续推进|持续完善|持续改进|不断优化|逐步推广)",
     re.IGNORECASE,
 )
+BOILERPLATE_RE = re.compile(
+    r"\bforward-looking statements?\b|"
+    r"\bprivate securities litigation reform act\b|"
+    r"\bno obligation to update or revise\b|"
+    r"\bthis (?:report|document) includes estimates\b|"
+    r"\bendnotes?\b|"
+    r"\b(?:accessed|published)\s+(?:january|february|march|april|may|june|july|"
+    r"august|september|october|november|december)\b",
+    re.IGNORECASE,
+)
+PROCUREMENT_TARGET_RE = re.compile(
+    r"\b(?:request|requests|requested|require|requires|required|ask|asks|"
+    r"work with suppliers?)\b[^.]{0,160}"
+    r"\b(?:purchase|purchasing|procure|procurement|source|sourcing)\b"
+    r"[^.]{0,120}\b(?:SAF|sustainable aviation fuel|renewable energy|"
+    r"clean electricity)\b",
+    re.IGNORECASE,
+)
 HISTORICAL_RE = re.compile(
     r"\b(?:in fy\d{2}|in fiscal year \d{4}|in 20\d{2}|reporting period|"
+    r"(?:from|between)\s+20\d{2}\s+(?:to|and|through)\s+20\d{2}|"
     r"continued to|achieved|reached|completed|"
     r"obtained certification|was|were|has|have|had)\b|"
     r"(?:报告期内|截至报告期末|同比|已达成|已完成|取得|实现了|达到了|下降了|"
@@ -107,9 +130,11 @@ TARGET_REFERENCE_RE = re.compile(
     re.IGNORECASE,
 )
 TARGET_YEAR_CONTEXT_RE = re.compile(
-    r"\b(?:by|before|from|starting|no later than)\s+"
+    r"\b(?:by|before|starting|no later than)\s+"
     r"(?:the\s+)?(?:end\s+of\s+)?(?:fiscal\s+year\s+|calendar\s+year\s+)?"
     r"(?:19|20)\d{2}\b|"
+    r"\b(?:19|20)\d{2}\s+(?:target|goal)\b|"
+    r"\b(?:target|goal)\s+(?:for|in)\s+(?:19|20)\d{2}\b|"
     r"(?:到|于|在)\s*(?:20\d{2})\s*年?|"
     r"(?:20\d{2})\s*年?(?:前|实现|达到|完成|目标)",
     re.IGNORECASE,
@@ -172,12 +197,13 @@ ADVOCACY_RE = re.compile(
     re.IGNORECASE,
 )
 GOAL_OUTCOME_RE = re.compile(
-    r"replenish|remove\s+plastics?|recycled|renewable materials?|"
+    r"replenish|remove\s+plastics?|recycled|reuse|recycling|renewable materials?|"
     r"eliminate waste|zero[\s-]+waste|waste\s+diversion|waste\s+prevention|"
-    r"carbon[\s-]+neutral|clean electricity|"
+    r"carbon[\s-]+neutral|carbon-free energy|clean electricity|"
     r"renewable electricity|source\s+100\s*%|single-use\s+plastics?|"
-    r"recyclable\s+packaging|"
-    r"water reuse|net[\s-]+zero|减排|碳中和|零废弃|回用|再生材料|清洁能源",
+    r"recyclable\s+packaging|sustainable aviation fuel|\bSAF\b|"
+    r"water reuse|net[\s-]+zero|certification|sustainable choices?|"
+    r"减排|碳中和|零废弃|回用|再生材料|清洁能源",
     re.IGNORECASE,
 )
 CONCRETE_FUTURE_ACTION_RE = re.compile(
@@ -213,6 +239,11 @@ CATEGORY_BOOSTS: dict[str, tuple[str, ...]] = {
         "emissions",
         "volatile organic compounds",
         "vocs",
+        "carbon-free energy",
+        "commuting",
+        "ev charging",
+        "sustainable choice",
+        "living building challenge",
         "碳中和",
         "净零",
         "碳排放",
@@ -230,6 +261,9 @@ CATEGORY_BOOSTS: dict[str, tuple[str, ...]] = {
         "renewable electricity",
         "renewable energy",
         "clean energy",
+        "carbon-free energy",
+        "pue",
+        "iso 50001",
         "green power",
         "可再生能源",
         "清洁能源",
@@ -241,6 +275,9 @@ CATEGORY_BOOSTS: dict[str, tuple[str, ...]] = {
         "water positive",
         "water use",
         "water withdrawal",
+        "water consumption",
+        "water replenishment",
+        "replenish",
         "freshwater withdrawal",
         "freshwater",
         "water usage effectiveness",
@@ -356,7 +393,8 @@ THEME_PATTERNS: dict[str, re.Pattern[str]] = {
         re.IGNORECASE,
     ),
     "recycled_materials": re.compile(
-        r"recycled cobalt|recycled tin|recycled gold|rare earth",
+        r"recycled cobalt|recycled tin|recycled gold|rare earth|"
+        r"recycled materials?|recycled content",
         re.IGNORECASE,
     ),
     "zero_waste": re.compile(r"zero[ -]?waste|零废弃", re.IGNORECASE),
@@ -437,6 +475,7 @@ def _choose_category(text: str) -> tuple[str, str]:
         for category_id, category in pack["categories"].items()
     }
     priority_patterns = (
+        ("E1", r"sustainable aviation fuel|\bSAF\b"),
         ("G4", r"tax transparency|税务透明|税收策略"),
         (
             "G3",
@@ -647,7 +686,21 @@ def _classify_statement(
 
     if table_target and (table_quantified or table_recurring or table_year_outcome):
         return True
+    if (
+        table_target
+        and len(clean) >= 20
+        and not historical_result
+        and not completed_result
+    ):
+        return True
     if TARGET_LIST_RE.search(clean) and goal_outcome:
+        return True
+    if (
+        target_reference
+        and goal_outcome
+        and PERCENT_RE.search(clean)
+        and not re.search(r"\b(?:no|not)\b[^.]{0,40}\btarget\b", clean, re.IGNORECASE)
+    ):
         return True
     if (
         target_reference
@@ -672,6 +725,12 @@ def _classify_statement(
         binding_requirement
         and not completed
         and (hard_future or TARGET_YEAR_CONTEXT_RE.search(clean) or table_target)
+    ):
+        return True
+    if (
+        PROCUREMENT_TARGET_RE.search(clean)
+        and TARGET_YEAR_CONTEXT_RE.search(clean)
+        and not completed
     ):
         return True
     if (
@@ -783,39 +842,13 @@ def _select_context_blocks(
         same_page = (
             primary.page_number is not None and block.page_number == primary.page_number
         )
-        same_section = primary.section is not None and block.section == primary.section
-        if same_page or same_section:
+        same_text_section = (
+            primary.page_number is None
+            and primary.section is not None
+            and block.section == primary.section
+        )
+        if (same_page or same_text_section) and not BOILERPLATE_RE.search(block.text):
             selected[block.block_id] = block
-
-    global_terms = (
-        "committee",
-        "board",
-        "oversight",
-        "assurance",
-        "verification",
-        "ghg protocol",
-        "gri",
-        "issb",
-        "tcfd",
-        "annual report",
-        "董事",
-        "委员会",
-        "监督",
-        "鉴证",
-        "审验",
-        "年度报告",
-        "可持续发展报告",
-        "绩效",
-    )
-    for block in document.blocks:
-        if block.block_id in selected or block.block_id == primary.block_id:
-            continue
-        if block.is_heading:
-            continue
-        if _contains_any(block.text, global_terms):
-            selected[block.block_id] = block
-        if len(selected) >= 16:
-            break
     return list(selected.values())
 
 
@@ -833,8 +866,9 @@ def _evidence_for_terms(
     if primary_only:
         return sources
     for block in context_blocks:
-        if _contains_any(block.text, terms):
-            sources.append(_evidence(block, block.text))
+        for unit_index, unit in enumerate(_commitment_units(block.text), start=1):
+            if _contains_any(unit, terms):
+                sources.append(_evidence(block, unit, unit_index=unit_index))
     return _dedupe_evidence(sources)[:4]
 
 
@@ -849,10 +883,141 @@ def _dedupe_evidence(evidence: list[EvidenceSpan]) -> list[EvidenceSpan]:
     return result
 
 
+def _infer_context_target_year(
+    text: str,
+    context_blocks: list[DocumentBlock],
+    target_percentages: list[float],
+    excluded_years: set[int] | None = None,
+    page_blocks: list[DocumentBlock] | None = None,
+) -> int | None:
+    primary_goals = _goal_keys(text)
+    primary_percentages = set(target_percentages)
+    candidates: list[int] = []
+    for block in context_blocks:
+        if BOILERPLATE_RE.search(block.text):
+            continue
+        if re.search(
+            r"\b(?:progress|status|report|environmental report|page)\b|进展|状态",
+            block.text,
+            re.IGNORECASE,
+        ):
+            continue
+        shared_goal = bool(primary_goals & _goal_keys(block.text))
+        block_percentages = {
+            float(match.group(1)) for match in PERCENT_RE.finditer(block.text)
+        }
+        shared_percentage = bool(primary_percentages & block_percentages)
+        if not shared_goal and not shared_percentage:
+            continue
+        for unit in _commitment_units(block.text):
+            if not TARGET_YEAR_CONTEXT_RE.search(unit):
+                continue
+            candidates.extend(
+                int(match.group(1))
+                for match in YEAR_RE.finditer(unit)
+                if int(match.group(1)) not in (excluded_years or set())
+            )
+    if not candidates and page_blocks:
+        for index, block in enumerate(page_blocks):
+            if re.search(
+                r"\b(?:progress|status|report|environmental report|page)\b|"
+                r"进展|状态",
+                block.text,
+                re.IGNORECASE,
+            ):
+                continue
+            if not re.fullmatch(
+                r"(?:FY)?\d{2,4}",
+                block.text.strip(),
+                re.IGNORECASE,
+            ):
+                continue
+            years = [
+                int(match.group(1))
+                for match in YEAR_RE.finditer(block.text)
+                if int(match.group(1)) not in (excluded_years or set())
+            ]
+            if not years:
+                continue
+            window = page_blocks[max(0, index - 8) : index + 9]
+            has_target_marker = any(
+                item.text.strip().casefold() in {"target", "targets", "目标"}
+                for item in window
+            )
+            has_shared_goal = any(
+                primary_goals & _goal_keys(item.text) for item in window
+            )
+            if has_target_marker and has_shared_goal:
+                candidates.extend(years)
+    return max(candidates) if candidates else None
+
+
+def _target_percentages(text: str) -> list[float]:
+    scored: dict[float, int] = {}
+    for match in PERCENT_RE.finditer(text):
+        value = float(match.group(1))
+        if not 0 <= value <= 1000:
+            continue
+        before = text[max(0, match.start() - 70) : match.start()]
+        after = text[match.end() : min(len(text), match.end() + 120)]
+        score = 0
+        if re.search(r"\btargets?\b|\bgoals?\b", after[:45], re.IGNORECASE):
+            score += 4
+        if re.search(
+            r"\b(?:aim(?:s|ing)?\s+(?:for|to|at)|expected|ensure|require|"
+            r"commitment)\b",
+            before[-60:] + after[:60],
+            re.IGNORECASE,
+        ):
+            score += 3
+        if re.search(
+            r"\b(?:by|before|no later than)\s+(?:the\s+)?(?:end\s+of\s+)?"
+            r"(?:19|20)\d{2}\b",
+            before[-80:] + after[:120],
+            re.IGNORECASE,
+        ):
+            score += 2
+        if score:
+            scored[value] = max(scored.get(value, 0), score)
+    if scored:
+        best = max(scored.values())
+        return sorted(value for value, score in scored.items() if score == best)
+
+    values: set[float] = set()
+    reduction_context = re.compile(
+        r"(?:reduce|cut|lower|decrease|减少|降低|削减|下降)"
+        r"[^。；;.!?]{0,48}?(\d{1,3}(?:\.\d+)?)\s*"
+        r"(?:%|％|percent\b)",
+        re.IGNORECASE,
+    )
+    for match in reduction_context.finditer(text):
+        value = float(match.group(1))
+        if 0 <= value <= 1000:
+            values.add(value)
+    if values:
+        return sorted(values)
+
+    for match in PERCENT_RE.finditer(text):
+        value = float(match.group(1))
+        window = text[max(0, match.start() - 60) : min(len(text), match.end() + 60)]
+        if 0 <= value <= 1000 and re.search(
+            r"target|goal|aim|expected|ensure|require|commit|reduce|cut|"
+            r"recycled|renewable|waste|water|emission|footprint|scope|"
+            r"energy|circular|packaging|SAF|减排|目标|降低|回收|可再生|"
+            r"废弃物|水|能源|循环|包装",
+            window,
+            re.IGNORECASE,
+        ):
+            values.add(value)
+    return sorted(values)
+
+
 def _extract_facts(
     text: str,
     primary_evidence: EvidenceSpan,
     context_blocks: list[DocumentBlock],
+    primary_block_text: str | None = None,
+    page_blocks: list[DocumentBlock] | None = None,
 ) -> tuple[CommitmentFacts, dict[str, list[EvidenceSpan]]]:
     pack = load_rule_pack()
     years = [int(match.group(1)) for match in YEAR_RE.finditer(text)]
@@ -863,47 +1028,58 @@ def _extract_facts(
     if baseline_year not in years:
         baseline_year = None
 
-    target_years = [
-        year
-        for year in years
-        if re.search(
-            rf"(?:by|before|no later than|到|于|前|实现|达到|目标)"
-            rf"[^。；;.!?]{{0,18}}{year}|"
-            rf"{year}[^。；;.!?]{{0,12}}(?:前|实现|达到|目标)",
-            text,
-            re.IGNORECASE,
+    target_year_matches = list(TARGET_YEAR_CONTEXT_RE.finditer(text))
+    for match in re.finditer(
+        r"\b(?:targets?|goals?|aim(?:s|ing)?)\b",
+        text,
+        re.IGNORECASE,
+    ):
+        target_year_matches.append(
+            re.search(
+                r".{0,28}",
+                text[max(0, match.start() - 28) : match.end() + 28],
+            )
         )
-    ]
+    target_years = sorted(
+        {
+            int(year_match.group(1))
+            for match in target_year_matches
+            if match is not None
+            for year_match in YEAR_RE.finditer(match.group(0))
+            if int(year_match.group(1)) != baseline_year
+        }
+    )
     if not target_years:
         target_years = [year for year in years if year != baseline_year]
     target_year = max(target_years) if target_years else None
+
+    target_percentages = _target_percentages(text)
+
+    if target_year is None:
+        inference_blocks = list(context_blocks)
+        if primary_block_text and primary_block_text != text:
+            inference_blocks.insert(
+                0,
+                DocumentBlock(
+                    block_id=primary_evidence.block_id,
+                    text=primary_block_text,
+                    paragraph_index=primary_evidence.paragraph_index,
+                    page_number=primary_evidence.page_number,
+                    section=primary_evidence.section,
+                    source_type=primary_evidence.source_type,
+                    table_role=primary_evidence.table_role,
+                ),
+            )
+        target_year = _infer_context_target_year(
+            text,
+            inference_blocks,
+            target_percentages,
+            {baseline_year} if baseline_year is not None else None,
+            page_blocks,
+        )
     milestone_years = sorted(
         {year for year in years if year != baseline_year and year != target_year}
     )
-
-    target_percentages: list[float] = []
-    reduction_context = re.compile(
-        r"(?:reduce|cut|lower|decrease|减少|降低|削减|下降)"
-        r"[^。；;.!?]{0,48}?(\d{1,3}(?:\.\d+)?)\s*"
-        r"(?:%|％|percent\b)",
-        re.IGNORECASE,
-    )
-    for match in reduction_context.finditer(text):
-        value = float(match.group(1))
-        if 0 <= value <= 100:
-            target_percentages.append(value)
-    if not target_percentages:
-        for match in PERCENT_RE.finditer(text):
-            value = float(match.group(1))
-            window = text[max(0, match.start() - 60) : match.end() + 60]
-            if 0 <= value <= 100 and re.search(
-                r"target|goal|aim|expected|ensure|require|commit|reduce|cut|"
-                r"recycled|renewable|waste|water|emission|footprint|scope|"
-                r"energy|减排|目标|降低|回收|可再生|废弃物|水|能源",
-                window,
-                re.IGNORECASE,
-            ):
-                target_percentages.append(value)
 
     scopes = sorted(
         {
@@ -992,7 +1168,11 @@ def _extract_facts(
         target_percentages=sorted(set(target_percentages)),
         baseline_year=baseline_year,
         target_year=target_year,
-        all_years=sorted(set(years)),
+        all_years=sorted(
+            set(years)
+            | ({target_year} if target_year is not None else set())
+            | ({baseline_year} if baseline_year is not None else set())
+        ),
         milestone_years=milestone_years,
         scopes_covered=scopes,
         reporting_standards=standards,
@@ -1070,6 +1250,99 @@ def _normalized(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip(" .。;；:：")
 
 
+def _clean_candidate_unit(text: str) -> str:
+    clean = " ".join(text.split()).strip()
+    clean = re.sub(
+        r"^(?:\d+(?:\.\d+)?\s*)?(?:L|m3|m³|kWh|MWh|GWh|MW|GW)"
+        r"\s*/\s*(?:kWh|MWh|GWh|year|yr),\s+(?=(?:our|we|microsoft|company)\b)",
+        "",
+        clean,
+        flags=re.IGNORECASE,
+    )
+    if clean and clean[0].islower():
+        clean = clean[0].upper() + clean[1:]
+    return clean.strip()
+
+
+def _reading_order_corruption(text: str) -> bool:
+    known_labels = re.findall(
+        r"\b[A-H]\s+(?:Capital Goods|Fuel- and Energy-Related Activities|"
+        r"Business Travel|Employee Commuting|Use of Sold Products|"
+        r"Waste Generated in Operations|Downstream Transportation)\b",
+        text,
+        re.IGNORECASE,
+    )
+    concatenated_words = re.findall(r"[a-z]{3,}[A-Z][a-z]{3,}", text)
+    if len(known_labels) >= 2:
+        return True
+    if len(concatenated_words) >= 2:
+        return True
+    return bool(
+        re.search(
+            r"(?:GoodsWe|Activities\s*\(Market-Based\)stronger|"
+            r"stronger partnerships, and access to Conduct|"
+            r"our depends not only on supplier action)",
+            text,
+            re.IGNORECASE,
+        )
+    )
+
+
+def _goal_keys(text: str) -> set[str]:
+    patterns = {
+        "net_zero": r"net[\s-]+zero|净零",
+        "sustainable_choices": r"sustainable choices?",
+        "carbon_free_247": (
+            r"(?:carbon-free energy[^.]{0,100}(?:24/7|24 hours a day|365 days)|"
+            r"(?:24/7|24 hours a day|365 days)[^.]{0,100}carbon-free energy)"
+        ),
+        "carbon_negative": r"carbon[\s-]+negative|负碳",
+        "water_positive": r"water[\s-]+positive|水正效益",
+        "water_replenishment": (r"replenish[^.]{0,100}water|water[^.]{0,100}replenish"),
+        "water_efficiency_target": r"water usage effectiveness|\bWUE\b",
+        "zero_waste": r"zero[\s-]+waste|零废弃",
+        "operational_waste_diversion": (
+            r"operational waste diversion|waste across campuses|"
+            r"construction and demolition waste"
+        ),
+        "cloud_hardware_circularity": (
+            r"reuse and recycling rate (?:for|across) "
+            r"(?:servers|components|decommissioned)|cloud hardware|"
+            r"decommissioned hardware"
+        ),
+        "ecosystem_land": (
+            r"protect(?:ing)?\s+more\s+land|more\s+land\s+than\s+we\s+use|"
+            r"protect\s+ecosystems?"
+        ),
+        "circular_rack_packaging": r"(?:rack|server)[^.]{0,80}packaging|packaging[^.]{0,80}(?:rack|server)",
+        "recycled_device_content": r"devices?[^.]{0,100}recycled|recycled[^.]{0,100}devices?",
+    }
+    return {
+        key
+        for key, pattern in patterns.items()
+        if re.search(pattern, text, re.IGNORECASE)
+    }
+
+
+def _scope_tokens(text: str) -> set[str]:
+    scope_patterns = {
+        "data_centers": r"data cent(?:er|re)s?",
+        "manufacturing": r"manufactur|final assembly",
+        "offices": r"\boffices?\b",
+        "campuses": r"\bcampuses?\b",
+        "suppliers": r"\bsuppliers?\b|supply chain",
+        "packaging": r"\bpackaging\b",
+        "devices": r"\bdevices?\b|consumer hardware",
+        "fleet": r"\bfleet\b",
+        "communities": r"\bcommunities\b",
+    }
+    return {
+        key
+        for key, pattern in scope_patterns.items()
+        if re.search(pattern, text, re.IGNORECASE)
+    }
+
+
 def _is_duplicate(left: CommitmentRecord, right: CommitmentRecord) -> bool:
     if left.category != right.category:
         return False
@@ -1081,10 +1354,29 @@ def _is_duplicate(left: CommitmentRecord, right: CommitmentRecord) -> bool:
     right_percentages = set(right.facts.target_percentages)
     if left_percentages and right_percentages and left_percentages != right_percentages:
         return False
-
     normalized_left = _normalized(left.text)
     normalized_right = _normalized(right.text)
     similarity = SequenceMatcher(None, normalized_left, normalized_right).ratio()
+    left_scopes_text = _scope_tokens(left.text)
+    right_scopes_text = _scope_tokens(right.text)
+    if (
+        left_scopes_text
+        and right_scopes_text
+        and not left_scopes_text & right_scopes_text
+    ):
+        return False
+    shared_goals = _goal_keys(left.text) & _goal_keys(right.text)
+    if (
+        shared_goals
+        and (
+            left.facts.target_year == right.facts.target_year
+            or left.facts.target_year is None
+            or right.facts.target_year is None
+        )
+        and (shared_goals != {"zero_waste"} or similarity >= 0.45)
+    ):
+        return True
+
     if normalized_left in normalized_right or normalized_right in normalized_left:
         length_ratio = min(len(normalized_left), len(normalized_right)) / max(
             len(normalized_left), len(normalized_right)
@@ -1097,7 +1389,7 @@ def _is_duplicate(left: CommitmentRecord, right: CommitmentRecord) -> bool:
         and left_percentages == right_percentages
         and left.facts.target_year is not None
         and (left.facts.target_year == right.facts.target_year)
-        and (similarity >= 0.20 or bool(_themes(left.text) & _themes(right.text)))
+        and bool(_themes(left.text) & _themes(right.text))
     ):
         return True
 
@@ -1130,6 +1422,55 @@ def _candidate_key(document: IngestedDocument, record: CommitmentRecord) -> str:
     return f"{document.sha256[:10]}-p{page:03d}-{digest}"
 
 
+def _fact_completeness(record: CommitmentRecord) -> int:
+    facts = record.facts
+    return sum(
+        (
+            facts.target_year is not None,
+            facts.baseline_year is not None,
+            bool(facts.target_percentages),
+            bool(facts.scopes_covered),
+            bool(facts.milestone_years),
+        )
+    )
+
+
+def _merge_facts(left: CommitmentFacts, right: CommitmentFacts) -> CommitmentFacts:
+    list_fields = (
+        "quantitative_expressions",
+        "target_percentages",
+        "all_years",
+        "milestone_years",
+        "scopes_covered",
+        "reporting_standards",
+        "responsible_bodies",
+        "assurance_terms",
+        "reporting_terms",
+        "binding_terms",
+        "remedy_terms",
+        "review_terms",
+        "revision_trigger_terms",
+        "withdrawal_terms",
+        "mitigation_terms",
+        "conditional_terms",
+        "method_terms",
+        "staged_terms",
+    )
+    updates: dict[str, object] = {}
+    for field_name in list_fields:
+        updates[field_name] = list(
+            dict.fromkeys(
+                [
+                    *getattr(left, field_name),
+                    *getattr(right, field_name),
+                ]
+            )
+        )
+    for field_name in ("baseline_year", "target_year"):
+        updates[field_name] = getattr(left, field_name) or getattr(right, field_name)
+    return left.model_copy(update=updates)
+
+
 def _deduplicate(records: list[CommitmentRecord]) -> list[CommitmentRecord]:
     unique: list[CommitmentRecord] = []
     for record in records:
@@ -1139,22 +1480,46 @@ def _deduplicate(records: list[CommitmentRecord]) -> list[CommitmentRecord]:
         )
         if duplicate is None:
             unique.append(record)
-        elif (
-            record.evidence.source_type == "table"
-            and duplicate.evidence.source_type != "table"
-        ) or (
-            _normalized(duplicate.text) in _normalized(record.text)
-            and len(record.text) > len(duplicate.text) + 15
-        ):
-            duplicate.duplicate_evidence.append(duplicate.evidence)
-            duplicate.evidence = record.evidence
-            duplicate.text = record.text
-            duplicate.extraction_confidence = record.extraction_confidence
-            duplicate.facts = record.facts
-            duplicate.evidence_by_fact = record.evidence_by_fact
-            duplicate.related_evidence = record.related_evidence
         else:
-            duplicate.duplicate_evidence.append(record.evidence)
+            previous_facts = duplicate.facts.model_copy(deep=True)
+            previous_evidence_by_fact = {
+                key: list(values) for key, values in duplicate.evidence_by_fact.items()
+            }
+            previous_related = list(duplicate.related_evidence)
+            replace = (
+                (
+                    record.evidence.source_type == "table"
+                    and duplicate.evidence.source_type != "table"
+                )
+                or (
+                    _normalized(duplicate.text) in _normalized(record.text)
+                    and len(record.text) > len(duplicate.text) + 15
+                )
+                or _fact_completeness(record) > _fact_completeness(duplicate)
+            )
+            if replace:
+                duplicate.duplicate_evidence.append(duplicate.evidence)
+                duplicate.evidence = record.evidence
+                duplicate.text = record.text
+                duplicate.extraction_confidence = record.extraction_confidence
+                duplicate.evidence_by_fact = record.evidence_by_fact
+                duplicate.related_evidence = record.related_evidence
+            else:
+                duplicate.duplicate_evidence.append(record.evidence)
+            duplicate.facts = _merge_facts(previous_facts, record.facts)
+            for key, values in previous_evidence_by_fact.items():
+                duplicate.evidence_by_fact.setdefault(key, [])
+                duplicate.evidence_by_fact[key] = _dedupe_evidence(
+                    [*duplicate.evidence_by_fact[key], *values]
+                )
+            for key, values in record.evidence_by_fact.items():
+                duplicate.evidence_by_fact.setdefault(key, [])
+                duplicate.evidence_by_fact[key] = _dedupe_evidence(
+                    [*duplicate.evidence_by_fact[key], *values]
+                )
+            duplicate.related_evidence = _dedupe_evidence(
+                [*duplicate.related_evidence, *previous_related]
+            )
             duplicate.duplicate_evidence = _dedupe_evidence(
                 duplicate.duplicate_evidence
             )
@@ -1167,18 +1532,29 @@ def extract_commitments(document: IngestedDocument) -> list[CommitmentRecord]:
     records: list[CommitmentRecord] = []
     seen: set[str] = set()
     sequence = 0
+    page_blocks: dict[int, list[DocumentBlock]] = {}
+    for block in document.blocks:
+        if block.page_number is not None:
+            page_blocks.setdefault(block.page_number, []).append(block)
 
     for block_index, block in enumerate(document.blocks):
         if block.is_heading or block.table_role == "progress":
             continue
         for unit_index, unit in enumerate(_commitment_units(block.text), start=1):
+            unit = _clean_candidate_unit(unit)
             if re.match(r"^(?:目标进展|进展\s*[：:])", unit):
                 continue
             if (
                 block.table_role != "target"
                 and PROGRESS_START_RE.match(unit)
                 and not FUTURE_HARD_RE.search(unit)
+                and not (
+                    TARGET_REFERENCE_RE.search(unit)
+                    and (PERCENT_RE.search(unit) or QUANTITY_RE.search(unit))
+                )
             ):
+                continue
+            if _reading_order_corruption(unit):
                 continue
             if len(unit) < 8 or not _classify_statement(
                 unit,
@@ -1198,7 +1574,11 @@ def extract_commitments(document: IngestedDocument) -> list[CommitmentRecord]:
             primary_evidence = _evidence(block, unit, unit_index=unit_index)
             context_blocks = _select_context_blocks(document, block_index, block)
             facts, evidence_by_fact = _extract_facts(
-                unit, primary_evidence, context_blocks
+                unit,
+                primary_evidence,
+                context_blocks,
+                block.text,
+                page_blocks.get(block.page_number or -1, []),
             )
             related_evidence = _dedupe_evidence(
                 [

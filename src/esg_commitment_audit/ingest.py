@@ -125,18 +125,16 @@ def _ingest_pdf(data: bytes) -> tuple[list[DocumentBlock], list[str]]:
             if _page_needs_layout(text):
                 used_layout_blocks = True
                 pdf_page = plumber_pdf.pages[page_number - 1]
+                warnings.extend(_rotation_warnings(page_number, pdf_page))
                 try:
                     layout_text = page.extract_text(extraction_mode="layout") or text
                 except Exception:  # noqa: BLE001 - fall back to geometric layout.
                     layout_text = ""
-                cjk_count = len(re.findall(r"[\u3400-\u9fff]", text))
-                visible_count = len(re.sub(r"\s+", "", text))
-                if visible_count and cjk_count / visible_count >= 0.03:
-                    layout_regions = _pdf_text_regions(pdf_page)
-                else:
+                layout_regions = _pdf_text_regions(pdf_page)
+                if not layout_regions or (
+                    len(layout_regions) == 1 and len(layout_text) > 500
+                ):
                     layout_regions = _layout_text_regions(layout_text)
-                    if not layout_regions:
-                        layout_regions = _pdf_text_regions(pdf_page)
                 paragraphs = []
             else:
                 layout_regions = []
@@ -240,6 +238,23 @@ def _ingest_pdf(data: bytes) -> tuple[list[DocumentBlock], list[str]]:
     if not blocks:
         raise ValueError("No text layer was found in the PDF. OCR is not included.")
     return (blocks if used_layout_blocks else _stitch_page_fragments(blocks)), warnings
+
+
+def _rotation_warnings(page_number: int, page: object) -> list[str]:
+    try:
+        rotated = [
+            char for char in getattr(page, "chars", ()) if not char.get("upright", True)
+        ]
+    except Exception:  # noqa: BLE001 - warning inspection is best effort.
+        return []
+    if not rotated:
+        return []
+    return [
+        (
+            f"Page {page_number}: rotated text discovered in "
+            f"{len(rotated)} characters; extraction may be incomplete."
+        )
+    ]
 
 
 def _page_needs_layout(text: str) -> bool:
@@ -566,6 +581,40 @@ def _assign_layout_table_roles(regions: list[_TextRegion]) -> None:
         for region in regions
         if (role := _layout_label_role(region.text)) is not None
     ]
+    target_headers = [
+        region for region in regions if _layout_label_role(region.text) == "target"
+    ]
+    progress_headers = [
+        region for region in regions if _layout_label_role(region.text) == "progress"
+    ]
+    header_pairs = [
+        (target, progress)
+        for target in target_headers
+        for progress in progress_headers
+        if abs(target.top - progress.top) <= 1.5
+    ]
+    if header_pairs:
+        for region in regions:
+            if _layout_label_role(region.text) is not None:
+                continue
+            preceding = [
+                pair
+                for pair in header_pairs
+                if max(pair[0].top, pair[1].top) <= region.top
+            ]
+            if not preceding:
+                continue
+            target, progress = max(
+                preceding,
+                key=lambda pair: max(pair[0].top, pair[1].top),
+            )
+            if _horizontal_overlap(target, region) > 0:
+                region.table_role = "target"
+            elif _horizontal_overlap(progress, region) > 0:
+                region.table_role = "progress"
+            else:
+                region.table_role = "neutral"
+        return
     if {role for _, role in labels} != {"target", "progress"} or len(labels) < 2:
         return
     for region in regions:

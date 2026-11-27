@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "build/github-portfolio-public-2026-11-28-final"
+OUTPUT = ROOT / "build/github-portfolio-public-2026-11-28-v063-release"
 
 ROOT_FILES = (
     ".gitignore",
@@ -39,7 +39,7 @@ PUBLIC_DOCS = (
     "FCP_STACK.md",
     "LIMITATIONS.md",
     "METHODOLOGY.md",
-    "PLUGIN_RELEASE_NOTES_V062.md",
+    "PLUGIN_RELEASE_NOTES_V063.md",
     "PORTFOLIO_COMMERCIAL_TRACKS_2026-11-27.md",
     "PORTFOLIO_STATUS.md",
     "PRODUCT_GUIDE.md",
