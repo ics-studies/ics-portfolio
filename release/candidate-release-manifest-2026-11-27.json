@@ -21,7 +21,7 @@
       "sha256": "6839de197846dd137e734101e8ef28c073bd5cd600b1296c37c1b10687f728c7",
       "english_manual": "output/manuals-v2/english/01_AI_ALIGNMENT_REVISABILITY_AUDIT_EN_v2.pdf",
       "english_manual_sha256": "cab760333982689767f1883997435290ef887d4966a2f397a1a165ac22447481",
-      "repository_tree_sha256": "3ae2c84df936674acdc69e09819752781cb194d8"
+      "repository_tree_sha256": "e0fee9dc2949931cc19fc97aee97208c38222358"
     },
     {
       "id": "esg-commitment-audit",
@@ -32,7 +32,7 @@
       "sha256": "4c5d536d08860d6f64bba7a333552a863e4596e0f4b8dea5ff65d37551a92cd7",
       "english_manual": "output/manuals-v2/english/02_ESG_COMMITMENT_AUDIT_EN_v2.pdf",
       "english_manual_sha256": "e67813fea8851e53ad2810274bf3514f64fb222e8aeb8223a7e3af3475d3015c",
-      "repository_tree_sha256": "7dbb020fef8bd1eaac95519189923306c5e9fb9a"
+      "repository_tree_sha256": "0898b8ad56f609a18f09f86c81a43565402e0ea4"
     },
     {
       "id": "cre-os",
@@ -119,12 +119,12 @@
   },
   "source": {
     "base_revision": "7c24efc61e04789713a804160d5124256debab0d",
-    "release_commit": "03a80c36a97bd89467d77de1b86a968fe77ff08a",
-    "release_tree": "fb03365aee210a72fdd86d4f0985c92579172dea",
+    "release_commit": "e02e3e21a90f763abbb90a42b02780e52514e8ff",
+    "release_tree": "eb36858b919567f1ec40e6a4fc8b2c112d0a5def",
     "current_branch": "codex/portfolio-1.0.0",
     "planned_release_branch": "codex/portfolio-1.0.0",
     "planned_tag": "portfolio-v1.0.0",
-    "tag_object": "e709a7a2f64b1713edfcae6b1a8d35b5d5719b46",
+    "tag_object": "2ade39d75cb73af3f9356e16d648e40c567f4828",
     "clean_release_tag": "portfolio-v1.0.0"
   },
   "blocking_issues": []

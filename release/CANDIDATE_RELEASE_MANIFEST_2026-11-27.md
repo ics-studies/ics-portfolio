@@ -36,9 +36,9 @@ deployment modes.
 Planned branch: `codex/portfolio-1.0.0`
 Planned tag: `portfolio-v1.0.0`
 
-Frozen source commit: `03a80c36a97bd89467d77de1b86a968fe77ff08a`
+Frozen source commit: `e02e3e21a90f763abbb90a42b02780e52514e8ff`
 
-Source tree: `fb03365aee210a72fdd86d4f0985c92579172dea`
+Source tree: `eb36858b919567f1ec40e6a4fc8b2c112d0a5def`
 
 ## Authorization and ownership
 
