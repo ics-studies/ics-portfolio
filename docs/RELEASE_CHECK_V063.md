@@ -69,6 +69,9 @@ Microsoft 2026 report upload returned:
 | AI Gumroad page | HTTP `200`; displays `VERSION 0.6.3` |
 | ESG Gumroad page | HTTP `200`; displays `VERSION 0.6.3` and `CRV-ESG-structure-v0.2` |
 | GitHub production health | passed after the portfolio push |
+| GitHub Release asset checksums | both plugin ZIPs match the approved SHA-256 values |
+| Isolated Codex cold install | AI and ESG plugins installed, listed and removed independently at `0.6.3` |
+| Hosted audit execution | temporary trial organisation completed one job, deleted it and was deactivated |
 
 Both GitHub product releases contain the independently named plugin ZIP and
 English manual. The public portfolio build contains the Claude Code, Hermes,
