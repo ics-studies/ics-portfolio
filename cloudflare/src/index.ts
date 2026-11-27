@@ -945,7 +945,7 @@ export default {
             checkout_url:
               "https://icsstudies.gumroad.com/l/esg-commitment-audit",
             activation_url: `${publicUrl}/activate`,
-            product_url: publicUrl,
+            product_url: `${publicUrl}/esg-commitment-audit`,
             privacy_url: `${publicUrl}/privacy`,
             terms_url: `${publicUrl}/terms`,
           },
