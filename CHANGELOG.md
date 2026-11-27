@@ -17,6 +17,9 @@
 - Deployed API Worker `b60a8185-cbfd-4eeb-862c-b0e3a2dcc348`, remote MCP Worker
   `53da401a-4e1b-4faa-b1c1-ae9934164e69` and container
   `0.6.3-release-2026-11-28`.
+- Published independent AI and ESG `v0.6.3` GitHub Releases, the portfolio
+  `portfolio-v1.0.2` release, and the 0.6.3 descriptions on both Gumroad
+  products without changing commercial terms.
 
 ## 1.0.1 — public distribution correction
 

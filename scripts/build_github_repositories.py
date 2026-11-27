@@ -33,7 +33,7 @@ SPECS = (
         ),
         artifacts=(PLUGIN_ROOT / "ai-alignment-revisability-audit-0.6.3-plugin.zip",),
         support_docs=(
-            ("docs/PLUGIN_RELEASE_NOTES_V063.md", "docs/release-notes.md"),
+            ("docs/PLUGIN_RELEASE_NOTES_AI_V063.md", "docs/release-notes.md"),
             ("docs/COMMERCIAL_REFUND_POLICY_2026-11-27.md", "docs/refund-policy.md"),
         ),
     ),
@@ -48,7 +48,7 @@ SPECS = (
         artifacts=(PLUGIN_ROOT / "esg-commitment-audit-0.6.3-plugin.zip",),
         support_docs=(
             ("docs/PRODUCT_GUIDE.md", "docs/customer-guide.md"),
-            ("docs/PLUGIN_RELEASE_NOTES_V063.md", "docs/release-notes.md"),
+            ("docs/PLUGIN_RELEASE_NOTES_ESG_V063.md", "docs/release-notes.md"),
             ("docs/COMMERCIAL_REFUND_POLICY_2026-11-27.md", "docs/refund-policy.md"),
         ),
     ),

@@ -59,6 +59,22 @@ Microsoft 2026 report upload returned:
 - Remote MCP `/mcp/ai` initialization returned HTTP `200` and version `0.6.3`.
 - Cloudflare observability remains enabled.
 
+## Publication checks
+
+| Destination | Verified result |
+|---|---|
+| AI GitHub Release | `https://github.com/ics-studies/ai-alignment-revisability-audit/releases/tag/v0.6.3` |
+| ESG GitHub Release | `https://github.com/ics-studies/esg-commitment-audit/releases/tag/v0.6.3` |
+| Portfolio GitHub Release | `https://github.com/ics-studies/ics-portfolio/releases/tag/portfolio-v1.0.2` |
+| AI Gumroad page | HTTP `200`; displays `VERSION 0.6.3` |
+| ESG Gumroad page | HTTP `200`; displays `VERSION 0.6.3` and `CRV-ESG-structure-v0.2` |
+| GitHub production health | passed after the portfolio push |
+
+Both GitHub product releases contain the independently named plugin ZIP and
+English manual. The public portfolio build contains the Claude Code, Hermes,
+WorkBuddy and generic MCP adapter templates and passes all 14 public plugin
+tests.
+
 ## Compatibility and rollback
 
 - The JSON report schema remains `0.6.0`.
