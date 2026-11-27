@@ -102,13 +102,13 @@ export const landingPage = page(
     <h2>Five products, one evidence architecture</h2>
     <div class="grid">
       <div class="card product-card">
-        <p class="product-meta">Hosted audit · v0.6.2 · US$99/month</p>
+        <p class="product-meta">Hosted audit · v0.6.3 · US$99/month</p>
         <h3>AI Alignment Revisability Audit</h3>
         <p>Review revision authority, rollback, oversight, affected-party safeguards and operating evidence across 28 written AI-governance controls.</p>
         <p class="card-actions"><a href="/ai-revisability-audit">See the AI audit</a></p>
       </div>
       <div class="card product-card">
-        <p class="product-meta">Hosted audit · v0.6.2 · US$29/month</p>
+        <p class="product-meta">Hosted audit · v0.6.3 · US$29/month</p>
         <h3>ESG Commitment Audit</h3>
         <p>Extract sustainability and climate commitments with page evidence, then test whether they are observable, enforceable and revisable.</p>
         <p class="card-actions"><a href="/esg-commitment-audit">See the ESG audit</a></p>
@@ -183,7 +183,7 @@ export const esgCommitmentPage = page(
       <a class="button secondary" href="/activate">Activate a purchased licence</a>
       <a class="button secondary" href="/workspace?mode=commitment">Open the workbench</a>
     </div>
-    <p class="notice"><strong>Product type:</strong> hosted audit service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.6.2.</p>
+    <p class="notice"><strong>Product type:</strong> hosted audit service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.6.3.</p>
     <h2>What the audit produces</h2>
     <div class="grid">
       <div class="card product-card">
@@ -357,7 +357,7 @@ export const aiRevisabilityPage = page(
       <a class="button secondary" href="/ai-revisability-audit/sample">Open a public sample</a>
       <a class="button secondary" href="https://github.com/ics-studies/ai-alignment-revisability-audit/blob/main/docs/manual-en.pdf" rel="noopener">Read the English manual</a>
     </div>
-    <p class="notice"><strong>Product type:</strong> hosted audit service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.6.2. <strong>Scope boundary:</strong> this is a document and evidence review, not a model safety test, legal-compliance finding, certification, measurement of hidden intent, or proof that an AI system is aligned.</p>
+    <p class="notice"><strong>Product type:</strong> hosted audit service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.6.3. <strong>Scope boundary:</strong> this is a document and evidence review, not a model safety test, legal-compliance finding, certification, measurement of hidden intent, or proof that an AI system is aligned.</p>
 
     <h2>What the audit reviews</h2>
     <div class="grid">

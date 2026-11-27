@@ -1,10 +1,10 @@
 # AI Alignment Revisability Audit
 
-Local release: `0.6.2`
+Local release: `0.6.3`
 
-Hosted founding release: `0.6.2`. The container runtime remains
-`0.6.0-r2`; `0.6.2` changes product presentation, plugin metadata and the
-public catalog order only.
+Hosted founding release: `0.6.3`. The coordinated `0.6.3` release updates the
+shared audit runtime and ESG extraction pipeline. AI policy controls and the
+report schema are unchanged.
 
 The installable Python distribution is `esg-commitment-audit`. The user-facing
 command for this product is `ai-revisability-audit`.

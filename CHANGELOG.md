@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — ESG extraction and evidence aggregation repair
+## 0.6.3 — 2026-11-28
 
 - Switched layout-sensitive PDF pages to geometric word-region reconstruction.
 - Assigned target/progress table roles by column position rather than row
@@ -13,6 +13,10 @@
 - Added goal fingerprints, scope-aware duplicate handling and merged metadata
   preservation.
 - Added regression tests and a two-report external quality gate.
+- Rebuilt both independent plugin packages and the English product manuals.
+- Deployed API Worker `b60a8185-cbfd-4eeb-862c-b0e3a2dcc348`, remote MCP Worker
+  `53da401a-4e1b-4faa-b1c1-ae9934164e69` and container
+  `0.6.3-release-2026-11-28`.
 
 ## 1.0.1 — public distribution correction
 

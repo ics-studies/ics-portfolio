@@ -8,9 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BRAND_ROOT = ROOT / "brand/github/repositories"
-OUTPUT_ROOT = ROOT / "build/github-repositories-2026-11-28-final"
-WHEEL_ROOT = ROOT / "dist-independent-2026-11-28-final/wheels"
-PLUGIN_ROOT = ROOT / "dist-independent-2026-11-28-final/plugins"
+OUTPUT_ROOT = ROOT / "build/github-repositories-2026-11-28-v063"
+WHEEL_ROOT = ROOT / "dist-independent-2026-11-28-v063/wheels"
+PLUGIN_ROOT = ROOT / "dist-independent-2026-11-28-v063/plugins"
 
 
 @dataclass(frozen=True)
@@ -31,9 +31,9 @@ SPECS = (
             "examples/revisability_policy_v1.md",
             "examples/revisability_policy_v2.md",
         ),
-        artifacts=(PLUGIN_ROOT / "ai-alignment-revisability-audit-0.6.2-plugin.zip",),
+        artifacts=(PLUGIN_ROOT / "ai-alignment-revisability-audit-0.6.3-plugin.zip",),
         support_docs=(
-            ("docs/PLUGIN_RELEASE_NOTES_V062.md", "docs/release-notes.md"),
+            ("docs/PLUGIN_RELEASE_NOTES_V063.md", "docs/release-notes.md"),
             ("docs/COMMERCIAL_REFUND_POLICY_2026-11-27.md", "docs/refund-policy.md"),
         ),
     ),
@@ -45,10 +45,10 @@ SPECS = (
             "examples/vague_statement.txt",
             "examples/conflicting_commitments.txt",
         ),
-        artifacts=(PLUGIN_ROOT / "esg-commitment-audit-0.6.2-plugin.zip",),
+        artifacts=(PLUGIN_ROOT / "esg-commitment-audit-0.6.3-plugin.zip",),
         support_docs=(
             ("docs/PRODUCT_GUIDE.md", "docs/customer-guide.md"),
-            ("docs/PLUGIN_RELEASE_NOTES_V062.md", "docs/release-notes.md"),
+            ("docs/PLUGIN_RELEASE_NOTES_V063.md", "docs/release-notes.md"),
             ("docs/COMMERCIAL_REFUND_POLICY_2026-11-27.md", "docs/refund-policy.md"),
         ),
     ),

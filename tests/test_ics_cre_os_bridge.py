@@ -58,7 +58,7 @@ def test_portable_records_support_change_review() -> None:
     now = datetime.now(UTC)
     previous = PortableAuditRecord(
         product_id="ai-revisability",
-        product_version="0.6.2",
+        product_version="0.6.3",
         methodology_version="v1",
         mode="document",
         profile="general",
@@ -76,7 +76,7 @@ def test_portable_records_support_change_review() -> None:
     )
     current = PortableAuditRecord(
         product_id="ai-revisability",
-        product_version="0.6.2",
+        product_version="0.6.3",
         methodology_version="v1",
         mode="document",
         profile="general",

@@ -35,7 +35,7 @@ jobs:
             exit 1
           fi
           base_url="https://esg-commitment-audit-api.franka328162810.workers.dev"
-          user_agent="esg-commitment-audit-monitor/0.6.2"
+          user_agent="esg-commitment-audit-monitor/0.6.3"
           health_file="$RUNNER_TEMP/health.json"
           workspace_file="$RUNNER_TEMP/workspace.html"
           ai_revisability_file="$RUNNER_TEMP/ai-revisability.html"
@@ -55,7 +55,7 @@ jobs:
 
           test "$health_status" = "200"
           jq --exit-status \
-            '.status == "ok" and .service == "esg-commitment-audit" and .version == "0.6.2"' \
+            '.status == "ok" and .service == "esg-commitment-audit" and .version == "0.6.3"' \
             "$health_file"
 
           activation_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
@@ -188,7 +188,7 @@ jobs:
               '- Incident owner: Xue Zhi Xin (ICS-TEC)' \
               '- Support route: members@ics-studies.org' \
               '- First response target: within four hours for confirmed availability or data-exposure incidents; otherwise one business day.' \
-              '- Rollback authority: Xue Zhi Xin (ICS-TEC), using the commands in docs/P8_STAGING_ROLLBACK_REVIEW_2026-11-27.md.' \
+              '- Rollback authority: Xue Zhi Xin (ICS-TEC), using the commands in docs/P8_ROLLBACK_ADDENDUM_2026-11-28.md.' \
               '' \
               'Do not paste API keys, license keys, customer documents or personal data into this issue.'
           )"
