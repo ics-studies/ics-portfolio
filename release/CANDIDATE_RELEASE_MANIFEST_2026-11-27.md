@@ -1,6 +1,6 @@
 # ICS Portfolio Candidate Release Manifest
 
-Candidate: `ics-portfolio-1.0.0-rc.1`
+Candidate: `ics-portfolio-1.0.0-rc.2`
 Release batch date: 2026-11-27
 Status: **DRAFT BLOCKED**
 
@@ -24,8 +24,8 @@ controlled review materials remain internal.
 | AI Alignment Revisability Audit | 0.6.2 | `a9ec08ec3470a4d63e95b27db0ed0d38f4456583ed46c7e09d4fe81094901677` |
 | ESG Commitment Audit | 0.6.2 | `647af053757d914da35b7f32aaba54c75d7ed16e66b6f9dab8b22783c20ff50c` |
 | CRE-OS | 1.0.0 | `12c85802db3ecb88a85a9d6bfd3687d4ddfba93e26f42704304c9e067645473f` |
-| DS-EOS | 0.2.0 | `d8089fbf8e8dd171301caafa813e7d2ff7fc3a277337d381649930f1a3f68901` |
-| FCP-Stack | 0.1.0 | `e77643135bd8717f61b3d419d31d7aa24932b8de4b40cb0d2d81f6831aa7cbb9` |
+| DS-EOS | 0.2.0 | `191cae21599ce519496c6e3fb079257fda271d8edcfd949f5a37c79984267bbb` |
+| FCP-Stack | 0.1.0 | `738ebf8f094bd79b6f5b51ea8abd9898ca80c20088d99ff2c02da122a2eb17fc` |
 
 The machine-readable manifest contains English manual hashes, repository tree
 digests, shared application Wheel hash, container digest, supported clients and
@@ -33,8 +33,8 @@ deployment modes.
 
 ## Source plan
 
-Planned branch: `codex/portfolio-1.0.0-rc.1`
-Planned tag: `portfolio-v1.0.0-rc.1`
+Planned branch: `codex/portfolio-1.0.0-rc.2`
+Planned tag: `portfolio-v1.0.0-rc.2`
 
 The source worktree is not yet frozen into a clean commit.
 
@@ -49,7 +49,7 @@ The GitHub organization is `ics-studies`. The required owner account,
 
 ## Blockers
 
-- complete P6, P8, P9 and P10 before external publication.
+- complete P6, P9 and P10 before external publication.
 
 The machine-readable record is
 `release/candidate-release-manifest-2026-11-27.json`.

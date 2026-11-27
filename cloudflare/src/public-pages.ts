@@ -104,7 +104,7 @@ export const landingPage = page(
         <p>US$29/month · 100 audited documents · first 20 customer organizations.</p>
       </div>
     </div>
-    <p>Each plan provides one organization and one shared API key. Policy documents may be up to 100 pages and 50 MB. Evidence-pack ZIPs may be up to 100 MB with at most 200 MB of uncompressed content. Raw uploads are deleted after success or final failure; hosted reports are retained for seven days. Both public offers include a 30-day no-questions-asked full refund.</p>
+    <p>Each plan provides one organization and one shared API key. Policy documents may be up to 100 pages and 50 MB. Evidence-pack ZIPs may be up to 100 MB with at most 200 MB of uncompressed content. Raw uploads are deleted after success or final failure; hosted reports are retained for seven days. The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started. A third non-failed job ends eligibility. Cancel future renewal at any time; access continues through the paid period.</p>
     <h2>How to start</h2>
     <ol>
       <li>Choose the AI or ESG product on Gumroad and keep the license key from the receipt.</li>
@@ -122,9 +122,9 @@ export const landingPage = page(
       <a href="/workspace">Workbench</a>
       <a href="/privacy">Privacy</a>
       <a href="/terms">Terms</a>
-      <a href="mailto:franka328162810@gmail.com">Support</a>
+      <a href="mailto:members@ics-studies.org">Support</a>
     </nav>
-    <p class="muted">Operator: Xue Zhi Xin (ICS-TEC). Last updated: 2026-11-24.</p>
+    <p class="muted">Operator: Xue Zhi Xin (ICS-TEC). Last updated: 2026-11-27.</p>
   </article>`,
   "en",
 );
@@ -191,7 +191,7 @@ export const recursiveFreedomPage = page(
     </div>
 
     <h2>Commercial status</h2>
-    <p>AI Alignment Revisability Audit is a separate US$99/month founding subscription for the first 20 customer organizations. It includes 100 policy or evidence-pack jobs per month, one organization, one shared API key, and a 30-day no-questions-asked full refund. Policy documents may be up to 100 pages and 50 MB; evidence-pack ZIPs may be up to 100 MB with at most 200 MB of uncompressed content.</p>
+    <p>AI Alignment Revisability Audit is a separate US$99/month founding subscription for the first 20 customer organizations. It includes 100 policy or evidence-pack jobs per month, one organization and one shared API key. The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started. Policy documents may be up to 100 pages and 50 MB; evidence-pack ZIPs may be up to 100 MB with at most 200 MB of uncompressed content.</p>
     <p>Planned layers are separate products rather than duplicate names:</p>
     <ul>
       <li><strong>AI Alignment Revisability Audit:</strong> the current document and evidence-pack review described on this page.</li>
@@ -205,7 +205,7 @@ export const recursiveFreedomPage = page(
       <a href="/">Home</a>
       <a href="/workspace">Workbench</a>
       <a href="https://github.com/franka328162810-cell/esg-commitment-audit/blob/main/docs/METHODOLOGY.md" rel="noopener">Methodology</a>
-      <a href="mailto:franka328162810@gmail.com">Support</a>
+      <a href="mailto:members@ics-studies.org">Support</a>
     </nav>
   </article>`,
   "en",
@@ -337,7 +337,7 @@ export const aiRevisabilityPage = page(
     <p>Single documents can be compared with a previous version and a sealed evidence pack can be uploaded to verify dates, issuers, hashes, artifact compatibility, and proposed E2/E3/E4 grade upgrades. Every operational or independent grade proposal requires human confirmation.</p>
 
     <h2>Commercial plan</h2>
-    <p>The AI Alignment Revisability Audit is a separate <strong>US$99/month</strong> founding subscription supplied through Gumroad. It includes one organization, one shared API key, up to 100 audited policy or evidence-pack jobs per month, 100 pages and 50 MB per policy document, a 100 MB evidence-pack ZIP containing at most 200 MB of uncompressed content, and seven-day hosted report retention. The founding price is limited to the first 20 customer organizations. A full refund is available within 30 days of the initial purchase.</p>
+    <p>The AI Alignment Revisability Audit is a separate <strong>US$99/month</strong> founding subscription supplied through Gumroad. It includes one organization, one shared API key, up to 100 audited policy or evidence-pack jobs per month, 100 pages and 50 MB per policy document, a 100 MB evidence-pack ZIP containing at most 200 MB of uncompressed content, and seven-day hosted report retention. The founding price is limited to the first 20 customer organizations. The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started.</p>
     <p>The local CLI, benchmark and evidence-pack implementation remain open source under the repository licences.</p>
 
     <h2>Validation</h2>
@@ -348,7 +348,7 @@ export const aiRevisabilityPage = page(
       <a href="/workspace">Workbench</a>
       <a href="/privacy">Privacy</a>
       <a href="/terms">Terms</a>
-      <a href="mailto:franka328162810@gmail.com">Support</a>
+      <a href="mailto:members@ics-studies.org">Support</a>
     </nav>
   </article>`,
   "en",
@@ -499,7 +499,7 @@ export const workspacePage = page(
       <a href="/">Home</a>
       <a href="/privacy">Privacy</a>
       <a href="/terms">Terms</a>
-      <a href="mailto:franka328162810@gmail.com">Support</a>
+      <a href="mailto:members@ics-studies.org">Support</a>
     </nav>
   </article>
   <script>
@@ -1179,11 +1179,11 @@ export const privacyPage = page(
   `<article>
     <p class="eyebrow">ICS-TEC / PRIVACY</p>
     <h1>Privacy Policy</h1>
-    <p><strong>Effective date:</strong> 26 November 2026</p>
+    <p><strong>Effective date:</strong> 27 November 2026</p>
     <p class="notice"><strong>Plain-language summary.</strong> We process the account information needed to provide the service and the documents you deliberately submit for analysis. We do not sell customer data or use customer documents to train general AI models. Source uploads are deleted after success or final failure; reports normally expire after seven days.</p>
 
     <h2>1. Controller and contact</h2>
-    <p>The service is operated by <strong>Xue Zhi Xin (ICS-TEC)</strong>, an independent operator based in the People's Republic of China. Privacy requests and complaints may be sent to <a href="mailto:franka328162810@gmail.com">franka328162810@gmail.com</a>.</p>
+    <p>The service is operated by <strong>Xue Zhi Xin (ICS-TEC)</strong>, an independent operator based in the People's Republic of China. Privacy requests and complaints may be sent to <a href="mailto:members@ics-studies.org">members@ics-studies.org</a>.</p>
 
     <h2>2. Scope and roles</h2>
     <p>This policy covers account, activation, support, security and usage data processed by ICS-TEC. For documents and personal information that a business customer submits to the audit service, the customer is normally the data controller and ICS-TEC acts as its processor or service provider. Those customers should contact ICS-TEC if they require a data-processing agreement.</p>
@@ -1225,7 +1225,7 @@ export const privacyPage = page(
 
     <h2>9. Your rights</h2>
     <p>Subject to applicable law, you may request access, correction, deletion, restriction, portability, objection to certain processing, withdrawal of consent, or information about recipients and transfers. California, UK, EEA, Chinese and other jurisdictions provide different rights and exceptions.</p>
-    <p>Send requests to <a href="mailto:franka328162810@gmail.com">franka328162810@gmail.com</a>. We may request reasonable verification. You may also complain to your local data-protection or consumer authority. If a business customer controls the submitted data, direct the request to that customer where appropriate and we will assist it.</p>
+    <p>Send requests to <a href="mailto:members@ics-studies.org">members@ics-studies.org</a>. We may request reasonable verification. You may also complain to your local data-protection or consumer authority. If a business customer controls the submitted data, direct the request to that customer where appropriate and we will assist it.</p>
 
     <h2>10. Automated analysis</h2>
     <p>The service classifies documents and produces evidence-linked findings. It does not make legal, employment, credit, insurance, immigration, educational, political or other high-impact decisions about an individual. A qualified person must review source documents and outputs before relying on them.</p>
@@ -1245,11 +1245,11 @@ export const termsPage = page(
   `<article>
     <p class="eyebrow">ICS-TEC / TERMS</p>
     <h1>Terms of Service</h1>
-    <p><strong>Effective date:</strong> 26 November 2026</p>
+    <p><strong>Effective date:</strong> 27 November 2026</p>
     <p class="notice"><strong>Key limitation.</strong> These tools review documented structure and submitted evidence. They do not certify AI safety, legal compliance, audit assurance, investment merit, the truth of a commitment or whether an organisation is engaged in greenwashing.</p>
 
     <h2>1. Who provides the service</h2>
-    <p>The service is provided by <strong>Xue Zhi Xin (ICS-TEC)</strong>, an independent operator based in the People's Republic of China. Contact: <a href="mailto:franka328162810@gmail.com">franka328162810@gmail.com</a>.</p>
+    <p>The service is provided by <strong>Xue Zhi Xin (ICS-TEC)</strong>, an independent operator based in the People's Republic of China. Contact: <a href="mailto:members@ics-studies.org">members@ics-studies.org</a>.</p>
 
     <h2>2. Acceptance and eligibility</h2>
     <p>By purchasing, activating or using the service, you agree to these terms. You must be at least 18 and, when acting for an organisation, authorised to bind that organisation. If you do not agree, do not use the service.</p>
@@ -1274,9 +1274,11 @@ export const termsPage = page(
     <h2>8. Third-party services</h2>
     <p>Checkout, payment, taxes, receipts and subscription administration are provided through Gumroad and its providers under their own terms. Cloudflare and other infrastructure providers support hosting and security. ICS-TEC is not responsible for a third party's independent acts, but will take reasonable steps within its control to address verified billing or service problems.</p>
 
-    <h2>9. Prices, renewals, cancellation and refunds</h2>
+    <h2 id="refunds">9. Prices, renewals, cancellation and refunds</h2>
     <p>Current public founding prices are US$99 per month for AI Alignment Revisability Audit and US$29 per month for ESG Commitment Audit, each limited to the first 20 customer organisations while capacity remains. Each plan includes up to 100 jobs per month and the limits stated on the product page. Taxes are displayed or collected according to the checkout process.</p>
-    <p>Subscriptions renew monthly until cancelled. Cancel future renewal through the Gumroad purchase or library page. Ending a paid membership deactivates hosted access after the billing status is checked. Each public offer includes a full refund when requested within 30 days of the initial purchase. Nothing in these terms removes a refund, cancellation, conformity or other right that applicable consumer law does not allow us to exclude.</p>
+    <p>Subscriptions renew monthly until cancelled. Cancel future renewal through the Gumroad purchase or library page. Cancellation stops the next renewal; access continues through the end of the paid billing period unless the account is separately suspended for misuse, security or legal reasons.</p>
+    <p>The first paid subscription includes a 14-day fair-use refund guarantee. A full refund is available when the request is made within 14 days of the initial purchase, no more than two non-failed audit jobs have been accepted for processing, and no evidence-pack review has started. Acceptance of a third non-failed audit job, or acceptance of an evidence-pack review, ends refund eligibility. Jobs that fail because of an ICS system error do not count toward the limit and restore the used quota. Uploaded customer content and completed reports are not a basis for withholding a refund that is otherwise eligible under this policy.</p>
+    <p>Evidence-pack reviews, bespoke professional services and separately signed work may have different written acceptance and cancellation terms. Nothing in these terms removes a refund, cancellation, conformity, withdrawal or other right that applicable consumer law does not allow us to exclude.</p>
 
     <h2>10. Availability, changes and termination</h2>
     <p>The service is provided on an as-available basis, without a service-level guarantee unless a separate written agreement states otherwise. We may maintain, update, limit or discontinue features for security, law, capacity or product reasons. We may suspend or terminate access for serious misuse, non-payment, security risk or legal requirement. Where appropriate, we will give reasonable notice and preserve rights that cannot lawfully be removed.</p>
@@ -1298,7 +1300,7 @@ export const termsPage = page(
     <p>If a provision is unenforceable, it will be limited to the minimum extent necessary and the remaining terms will continue. A failure to enforce a term is not a waiver. You may not assign your rights without our consent. We may assign these terms with a business or service operation while preserving accrued rights. These terms and the linked privacy policy form the agreement about the hosted service, alongside any mandatory Gumroad terms and any separately signed agreement.</p>
 
     <h2>16. Contact</h2>
-    <p>Questions, notices and complaints: <a href="mailto:franka328162810@gmail.com">franka328162810@gmail.com</a>.</p>
+    <p>Questions, notices and complaints: <a href="mailto:members@ics-studies.org">members@ics-studies.org</a>.</p>
     <p class="muted">These terms are written for a small international software service. They are periodically reviewed, but they are not a substitute for advice from a qualified lawyer in the operator's or customer's jurisdiction.</p>
     <nav><a href="/">Home</a><a href="/privacy">Privacy Policy</a></nav>
   </article>`,
@@ -1346,7 +1348,7 @@ export function activationPageFor(product: "esg" | "ai"): string {
     </form>
     <div id="result" aria-live="polite" style="margin-top:24px"></div>
     <noscript><p class="notice">JavaScript is required for secure activation.</p></noscript>
-    <p class="muted">The offer includes a 30-day no-questions-asked full refund. Read the <a href="${offer.productPath}">product scope</a> before purchase.</p>
+    <p class="muted">The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started. Read the <a href="${offer.productPath}">product scope</a> and <a href="/terms#refunds">refund terms</a> before purchase.</p>
     <nav><a href="${offer.productPath}">Return to product</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav>
   </article>
   <script>

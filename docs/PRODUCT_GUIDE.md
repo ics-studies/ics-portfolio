@@ -34,14 +34,17 @@ The current production rules are strongest for English and Chinese reports.
 
 The subscription renews monthly through Gumroad. Cancellation and billing are
 managed in Gumroad. Gumroad also displays the applicable taxes at checkout.
-The public offer includes a 30-day no-questions-asked full refund.
+The first paid subscription includes a 14-day fair-use refund guarantee if no
+more than two non-failed audit jobs have been accepted and no evidence-pack
+review has started. A third non-failed job ends eligibility.
 
 The separate AI Alignment Revisability Audit is **US$99 per month** and is also
 limited to the first 20 customer organizations. It includes one organization,
 one `ai_live_` API key, and up to 100 policy or evidence-pack jobs per month.
 Policy documents may contain up to 100 pages and 50 MB. An evidence-pack ZIP may
 contain up to 100 MB compressed and 200 MB uncompressed content. The same
-30-day no-questions-asked full-refund policy applies.
+14-day first-purchase fair-use refund policy applies, with no more than two
+non-failed audit jobs and no evidence-pack processing.
 
 ## Supported files
 
@@ -80,9 +83,10 @@ and enter the resulting `ai_live_...` key in the same workbench.
 
 The server verifies the Gumroad purchase before issuing access. A license can be
 activated once. The billing scheduler runs every 15 minutes and rotates through
-the oldest-checked Gumroad memberships. Access is deactivated when the paid
-membership ends or the sale is refunded, disputed, charged back, cancelled, or
-fails to renew.
+the oldest-checked Gumroad memberships. Cancelling future renewal does not
+shorten the current paid period. Access is deactivated when the paid membership
+ends, or when the sale is refunded, disputed, charged back or finally fails to
+renew.
 
 ## Confirm the account
 
@@ -189,12 +193,16 @@ and [terms](https://esg-commitment-audit-api.franka328162810.workers.dev/terms).
 
 ## Refunds and cancellation
 
-The product displays a 30-day no-questions-asked full refund. Contact
-**franka328162810@gmail.com** or use Gumroad support within 30 days of purchase
-to request the refund.
+Eligible first purchases may receive a full refund within 14 days when no more
+than two non-failed audit jobs have been accepted and no evidence-pack review has
+started. Once a third non-failed job is accepted or evidence-pack processing
+starts, the fair-use guarantee no longer applies. Customer-content delivery does
+not reduce an otherwise eligible refund.
 
-Cancel future renewals from the Gumroad purchase or library page. Ending a
-membership removes hosted API access after the Gumroad status check.
+Use the Gumroad purchase or library page to cancel future renewal or contact
+**members@ics-studies.org** for refund assistance. Cancellation stops the next
+renewal and access continues through the end of the paid period unless the
+account is separately suspended for misuse, security or legal reasons.
 
 ## Troubleshooting
 
@@ -207,7 +215,7 @@ membership removes hosted API access after the Gumroad status check.
 | `415` | Unsupported file type | Use PDF, DOCX, TXT, or Markdown |
 | `429` | Monthly quota exhausted | Wait for the next usage period or upgrade |
 
-For support, email **franka328162810@gmail.com**. Describe the job ID and HTTP
+For support, email **members@ics-studies.org**. Describe the job ID and HTTP
 status, but never send an API key or sensitive source document.
 
 ## Limits of use

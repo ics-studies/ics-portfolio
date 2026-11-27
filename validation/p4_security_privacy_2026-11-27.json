@@ -3,15 +3,19 @@
   "status": "PASS",
   "reviewed_at": "2026-11-27",
   "reviewer": "Codex",
-  "candidate_snapshot": "codex-security-snapshot/v1:sha256:41d1bc0bd93b57e8d9630036b28275aabab963fc0bf4a70bf4638b600a795038",
+  "candidate_snapshot": "codex-security-snapshot/v1:sha256:eae15e8f16e2066253090028d6c17edd09882d7de516eab5c14e3db9832240ba",
   "security_scans": {
     "baseline_scan_id": "a359607c-2891-40c4-ad62-e711fd9b4830",
     "baseline_reportable_findings": 4,
     "verification_scan_id": "1a8bceb8-ed1b-4c95-90e6-c5d1af28e0df",
     "verification_reportable_findings": 0,
-    "final_verification_scan_id": "05a7ef8c-f5ea-423d-9315-e350e15e9df3",
+    "original_snapshot_verification_scan_id": "05a7ef8c-f5ea-423d-9315-e350e15e9df3",
+    "commercial_policy_scan_id": "92f1c402-e4ca-4434-950d-6f61cc2bcb6d",
+    "commercial_policy_reportable_findings": 0,
+    "final_verification_scan_id": "a7105ca4-4a29-4e57-98f6-89f11ac36c98",
     "final_verification_reportable_findings": 0,
-    "verified_scope_files": 397
+    "verified_scope_files": 408,
+    "final_verified_surfaces": 8
   },
   "remediated_findings": [
     "resource-exhaustion.docx-decompression",
@@ -21,7 +25,7 @@
   ],
   "checks": {
     "python_tests": {
-      "passed": 288,
+      "passed": 297,
       "failed": 0,
       "warning": "Starlette test-client deprecation warning"
     },
@@ -31,7 +35,7 @@
     },
     "ruff": {
       "lint": "PASS",
-      "format_files": 133,
+      "format_files": 235,
       "format": "PASS"
     },
     "cloudflare_typescript": "PASS",
@@ -52,10 +56,11 @@
     },
     "container": {
       "base_image_digest": "sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50",
-      "built_image_id": "sha256:ba0b107a3cd3eb2cb5b345458deffe3cbd94a44d4cdc7c52bb884364f74aafc2",
+      "built_image_id": "sha256:02689c3aed639a8ce92e8e56fdec0714824df0fe782c0ae0a34a64c8e496e217",
       "application_version": "0.6.2",
-      "wheel_sha256": "2bee6849482ff370a2980b3a005f4be2b627cb8cae680bff462f5b86e4b9ee55",
-      "runtime_import": "PASS"
+      "wheel_sha256": "ca382978e05bf20fd1b5e9478502787520e5d9e06e295472d92248b725d49836",
+      "runtime_import": "PASS",
+      "pushed_or_deployed": false
     },
     "internal_authentication_smoke": {
       "missing_configuration_status": 503,
@@ -68,6 +73,22 @@
       "status": 400,
       "detail": "DOCX archive contains an unsafe compression ratio.",
       "result": "PASS"
+    },
+    "commitment_runtime_smoke": {
+      "health": 200,
+      "correct_token": 200,
+      "wrong_token": 401,
+      "missing_configuration": 503
+    },
+    "manual_gates": {
+      "quality_passed": 105,
+      "pdf_layout_passed": 128
+    },
+    "local_d1_migration": {
+      "migrations_applied": 6,
+      "billing_started_at_present": true,
+      "refund_job_index_present": true,
+      "remote_database_changed": false
     },
     "privacy_and_retention_review": "PASS",
     "licence_inventory_review": "PASS"

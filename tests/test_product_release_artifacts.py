@@ -41,6 +41,9 @@ def test_public_legal_pages_are_english_and_not_drafts() -> None:
     assert "Terms draft" not in source
     assert "隐私政策草案" not in source
     assert "服务条款草案" not in source
-    assert "30 days of the initial purchase" in source
+    assert "14-day fair-use refund guarantee" in source
+    assert "no more than two non-failed audit jobs" in source
+    assert "Cancellation stops the next renewal" in source
+    assert "30 days of the initial purchase" not in source
     assert "People's Republic of China" in source
     assert "data-processing agreement" in source

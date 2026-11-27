@@ -11,12 +11,21 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import (
+    Depends,
+    FastAPI,
+    File,
+    Form,
+    Header,
+    HTTPException,
+    Request,
+    UploadFile,
+)
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pypdf import PdfReader
@@ -36,6 +45,8 @@ PLAN_LIMITS = {
 MAX_ALLOWED_UPLOAD_BYTES = 50 * 1024 * 1024
 DEFAULT_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_PDF_PAGES = 300
+REFUND_WINDOW_DAYS = 14
+REFUND_MAX_JOBS = 2
 
 
 def _utc_now() -> str:
@@ -57,6 +68,7 @@ class ServiceSettings:
     report_retention_days: int = 7
     billing_webhook_secret: str | None = None
     stripe_webhook_secret: str | None = None
+    admin_token: str | None = None
     inline_worker: bool = False
 
     @classmethod
@@ -72,6 +84,7 @@ class ServiceSettings:
             ),
             billing_webhook_secret=os.environ.get("ESG_BILLING_WEBHOOK_SECRET"),
             stripe_webhook_secret=os.environ.get("ESG_STRIPE_WEBHOOK_SECRET"),
+            admin_token=os.environ.get("ESG_ADMIN_TOKEN"),
             inline_worker=os.environ.get("ESG_INLINE_WORKER", "").lower()
             in {"1", "true", "yes"},
         )
@@ -107,7 +120,9 @@ class CommercialStore:
                     documents_used INTEGER NOT NULL DEFAULT 0,
                     usage_period TEXT NOT NULL,
                     active INTEGER NOT NULL DEFAULT 1,
-                    created_at TEXT NOT NULL
+                    created_at TEXT NOT NULL,
+                    billing_started_at TEXT,
+                    billing_status TEXT
                 );
                 CREATE TABLE IF NOT EXISTS api_keys (
                     id TEXT PRIMARY KEY,
@@ -138,6 +153,18 @@ class CommercialStore:
                     ON audit_jobs(organization_id, created_at);
                 """
             )
+            columns = {
+                row["name"]
+                for row in connection.execute("PRAGMA table_info(organizations)")
+            }
+            if "billing_started_at" not in columns:
+                connection.execute(
+                    "ALTER TABLE organizations ADD COLUMN billing_started_at TEXT"
+                )
+            if "billing_status" not in columns:
+                connection.execute(
+                    "ALTER TABLE organizations ADD COLUMN billing_status TEXT"
+                )
 
     def create_organization(
         self,
@@ -151,15 +178,24 @@ class CommercialStore:
         limit = monthly_document_limit or PLAN_LIMITS[plan]
         if not 1 <= limit <= 1_000_000:
             raise ValueError("Monthly document limit must be between 1 and 1,000,000")
+        created_at = _utc_now()
         with self._connect() as connection:
             connection.execute(
                 """
                 INSERT INTO organizations
                     (id, name, plan, monthly_document_limit, documents_used,
-                     usage_period, active, created_at)
-                VALUES (?, ?, ?, ?, 0, ?, 1, ?)
+                     usage_period, active, created_at, billing_started_at)
+                VALUES (?, ?, ?, ?, 0, ?, 1, ?, ?)
                 """,
-                (organization_id, name, plan, limit, _period_key(), _utc_now()),
+                (
+                    organization_id,
+                    name,
+                    plan,
+                    limit,
+                    _period_key(),
+                    created_at,
+                    created_at if plan != "trial" else None,
+                ),
             )
         return organization_id
 
@@ -232,20 +268,117 @@ class CommercialStore:
         plan: str,
         *,
         active: bool = True,
+        billing_status: str = "active",
     ) -> None:
         if plan not in PLAN_LIMITS:
             raise ValueError(f"Unknown plan '{plan}'")
         with self._connect() as connection:
+            started_at = _utc_now()
             cursor = connection.execute(
                 """
                 UPDATE organizations
-                SET plan = ?, monthly_document_limit = ?, active = ?
+                SET plan = ?, monthly_document_limit = ?, active = ?,
+                    billing_status = ?,
+                    billing_started_at = CASE
+                      WHEN billing_started_at IS NULL AND ? != 'trial' THEN ?
+                      ELSE billing_started_at
+                    END
                 WHERE id = ?
                 """,
-                (plan, PLAN_LIMITS[plan], int(active), organization_id),
+                (
+                    plan,
+                    PLAN_LIMITS[plan],
+                    int(active),
+                    billing_status,
+                    plan,
+                    started_at,
+                    organization_id,
+                ),
             )
             if cursor.rowcount != 1:
                 raise ValueError("Organization not found")
+
+    def deactivate_organization(
+        self,
+        organization_id: str,
+        *,
+        billing_status: str = "manually_deactivated",
+    ) -> bool:
+        with self._connect() as connection:
+            cursor = connection.execute(
+                "UPDATE organizations SET active = 0, billing_status = ? WHERE id = ?",
+                (billing_status, organization_id),
+            )
+        return cursor.rowcount == 1
+
+    def refund_eligibility(self, organization_id: str) -> dict[str, Any]:
+        with self._connect() as connection:
+            organization = connection.execute(
+                "SELECT * FROM organizations WHERE id = ?",
+                (organization_id,),
+            ).fetchone()
+            if organization is None:
+                raise KeyError("Organization not found")
+            counts = connection.execute(
+                """
+                SELECT
+                  COALESCE(SUM(CASE WHEN status <> 'failed' THEN 1 ELSE 0 END), 0)
+                    AS consumed_jobs,
+                  COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0)
+                    AS completed_jobs
+                FROM audit_jobs
+                WHERE organization_id = ?
+                  AND (? IS NULL OR created_at >= ?)
+                """,
+                (
+                    organization_id,
+                    organization["billing_started_at"],
+                    organization["billing_started_at"],
+                ),
+            ).fetchone()
+        started_at = organization["billing_started_at"]
+        window_ends_at = None
+        within_window = False
+        if started_at:
+            try:
+                window_ends_at = (
+                    datetime.fromisoformat(started_at)
+                    + timedelta(days=REFUND_WINDOW_DAYS)
+                ).isoformat()
+                within_window = datetime.now(UTC) <= datetime.fromisoformat(
+                    window_ends_at
+                )
+            except ValueError:
+                window_ends_at = None
+        reasons: list[str] = []
+        if organization["plan"] == "trial":
+            reasons.append("not_a_paid_plan")
+        if not started_at:
+            reasons.append("billing_start_date_missing")
+        elif not within_window:
+            reasons.append("refund_window_expired")
+        if int(counts["consumed_jobs"]) > REFUND_MAX_JOBS:
+            reasons.append("refund_job_limit_exceeded")
+        eligible = not reasons
+        return {
+            "organization_id": organization["id"],
+            "organization_name": organization["name"],
+            "plan": organization["plan"],
+            "billing_started_at": started_at,
+            "refund_window_days": REFUND_WINDOW_DAYS,
+            "refund_window_ends_at": window_ends_at,
+            "within_refund_window": within_window,
+            "max_refundable_jobs": REFUND_MAX_JOBS,
+            "completed_jobs": int(counts["completed_jobs"]),
+            "consumed_jobs": int(counts["consumed_jobs"]),
+            "evidence_pack_jobs": 0,
+            "eligible": eligible,
+            "recommendation": (
+                "approve_refund" if eligible else "manual_review_or_decline"
+            ),
+            "reasons": reasons,
+            "policy": "fair-use-first-purchase-14-days-v1",
+        }
 
     def authenticate(self, token: str) -> dict[str, Any] | None:
         with self._connect() as connection:
@@ -620,6 +753,21 @@ def create_commercial_app(settings: ServiceSettings | None = None) -> FastAPI:
             raise HTTPException(status_code=401, detail="Invalid or revoked API key")
         return account
 
+    def require_admin(
+        x_esg_admin_token: str = Header(""),
+    ) -> None:
+        expected = service_settings.admin_token
+        if not expected:
+            raise HTTPException(
+                status_code=503,
+                detail="Admin authentication is not configured",
+            )
+        if not x_esg_admin_token or not hmac.compare_digest(
+            x_esg_admin_token,
+            expected,
+        ):
+            raise HTTPException(status_code=401, detail="Admin authorization required")
+
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
         response = await call_next(request)
@@ -632,6 +780,48 @@ def create_commercial_app(settings: ServiceSettings | None = None) -> FastAPI:
     @app.get("/v1/health")
     def health() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
+
+    @app.get("/v1/admin/organizations/{organization_id}/refund-eligibility")
+    def admin_refund_eligibility(
+        organization_id: str,
+        _admin: None = Depends(require_admin),
+    ) -> dict[str, Any]:
+        try:
+            return store.refund_eligibility(organization_id)
+        except KeyError as exc:
+            raise HTTPException(
+                status_code=404, detail="Organization not found"
+            ) from exc
+
+    @app.post("/v1/admin/organizations/{organization_id}/deactivate")
+    async def admin_deactivate_organization(
+        organization_id: str,
+        request: Request,
+        _admin: None = Depends(require_admin),
+    ) -> dict[str, Any]:
+        requested_reason = ""
+        if request.headers.get("content-length") not in {None, "0"}:
+            try:
+                payload = await request.json()
+            except json.JSONDecodeError as exc:
+                raise HTTPException(status_code=400, detail="Invalid JSON") from exc
+            if isinstance(payload, dict) and isinstance(payload.get("reason"), str):
+                requested_reason = payload["reason"].strip()
+        billing_status = (
+            "refund_approved"
+            if requested_reason == "refund"
+            else "manually_deactivated"
+        )
+        if not store.deactivate_organization(
+            organization_id,
+            billing_status=billing_status,
+        ):
+            raise HTTPException(status_code=404, detail="Organization not found")
+        return {
+            "organization_id": organization_id,
+            "active": False,
+            "billing_status": billing_status,
+        }
 
     @app.get("/v1/account")
     def account(
@@ -651,6 +841,7 @@ def create_commercial_app(settings: ServiceSettings | None = None) -> FastAPI:
                 "documents_used",
                 "remaining_documents",
                 "usage_period",
+                "billing_started_at",
             )
         }
 
@@ -789,13 +980,24 @@ def create_commercial_app(settings: ServiceSettings | None = None) -> FastAPI:
             "subscription.activated",
             "subscription.updated",
             "subscription.cancelled",
+            "subscription.ended",
         }:
             raise HTTPException(status_code=400, detail="Unsupported billing event")
+        if event == "subscription.cancelled":
+            active = True
+            billing_status = "cancellation_scheduled"
+        elif event == "subscription.ended":
+            active = False
+            billing_status = "ended"
+        else:
+            active = True
+            billing_status = "active"
         try:
             store.set_plan(
                 organization_id,
                 plan,
-                active=event != "subscription.cancelled",
+                active=active,
+                billing_status=billing_status,
             )
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -836,15 +1038,38 @@ def create_commercial_app(settings: ServiceSettings | None = None) -> FastAPI:
             "customer.subscription.created",
             "customer.subscription.updated",
         }
-        inactive_events = {"customer.subscription.deleted"}
-        if event_type in active_events:
-            active = True
-        elif event_type in inactive_events:
+        if event_type == "customer.subscription.deleted":
             active = False
+            billing_status = "ended"
+        elif event_type in active_events:
+            subscription_status = str(stripe_object.get("status") or "active")
+            cancel_at_period_end = stripe_object.get("cancel_at_period_end") is True
+            if (
+                event_type == "customer.subscription.updated"
+                and subscription_status
+                in {
+                    "canceled",
+                    "unpaid",
+                    "incomplete_expired",
+                }
+            ):
+                active = False
+                billing_status = subscription_status
+            elif event_type == "customer.subscription.updated" and cancel_at_period_end:
+                active = True
+                billing_status = "cancellation_scheduled"
+            else:
+                active = True
+                billing_status = "active"
         else:
             return {"status": "ignored"}
         try:
-            store.set_plan(str(organization_id), str(plan), active=active)
+            store.set_plan(
+                str(organization_id),
+                str(plan),
+                active=active,
+                billing_status=billing_status,
+            )
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         return {"status": "accepted"}

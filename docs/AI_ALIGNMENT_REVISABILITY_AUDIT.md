@@ -55,8 +55,10 @@ The product is a separate **US$99/month** Gumroad subscription for the first 20
 customer organizations. Each organization receives one `ai_live_` API key and
 up to 100 policy or evidence-pack jobs per month. Policy documents are limited
 to 100 pages and 50 MB. Evidence-pack ZIPs are limited to 100 MB compressed and
-200 MB uncompressed. Reports remain available for seven days, and the public
-offer includes a 30-day no-questions-asked full refund.
+200 MB uncompressed. Reports remain available for seven days. The first paid
+subscription includes a 14-day fair-use refund guarantee if no more than two
+non-failed audit jobs have been accepted and no evidence-pack review has
+started. Acceptance of a third non-failed job ends eligibility.
 
 The Gumroad purchase page and receipt contain a generated license key. Enter
 that key once at `/ai-revisability-audit/activate`; the API key is displayed only

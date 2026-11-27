@@ -1,0 +1,54 @@
+{
+  "gate": "ics_commercial_refund_policy",
+  "status": "LOCAL_PASS_EXTERNAL_UPDATE_BLOCKED",
+  "reviewed_at": "2026-11-27",
+  "reviewer": "Codex",
+  "policy_version": "1.0.0",
+  "effective_date": "2026-11-27",
+  "scope": [
+    "ai-alignment-revisability-audit",
+    "esg-commitment-audit"
+  ],
+  "rules": {
+    "refund_window_days": 14,
+    "maximum_non_failed_jobs": 2,
+    "third_non_failed_job_ends_eligibility": true,
+    "evidence_pack_processing_ends_eligibility": true,
+    "system_failures_restore_quota": true,
+    "cancellation_stops_future_renewal_only": true,
+    "paid_period_access_continues": true,
+    "mandatory_consumer_rights_preserved": true,
+    "support_email": "members@ics-studies.org"
+  },
+  "implementation": {
+    "migration": "cloudflare/migrations/0006_refund_policy.sql",
+    "cloudflare_worker": "cloudflare/src/index.ts",
+    "local_service": "src/esg_commitment_audit/commercial.py",
+    "public_terms": "cloudflare/src/public-pages.ts",
+    "regression_tests": "tests/test_commercial.py",
+    "manual_sources": [
+      ".esg-commitment-audit-service/confidential/2027-program/brand-system-v1/manual-sources-v2/english/01_AI_ALIGNMENT_REVISABILITY_AUDIT_EN.md",
+      ".esg-commitment-audit-service/confidential/2027-program/brand-system-v1/manual-sources-v2/english/02_ESG_COMMITMENT_AUDIT_EN.md",
+      ".esg-commitment-audit-service/confidential/2027-program/brand-system-v1/manual-sources-v2/chinese/01_AI_ALIGNMENT_REVISABILITY_AUDIT_ZH.md",
+      ".esg-commitment-audit-service/confidential/2027-program/brand-system-v1/manual-sources-v2/chinese/02_ESG_COMMITMENT_AUDIT_ZH.md"
+    ]
+  },
+  "retention_pdf": {
+    "path": "output/pdf/ICS_Audit_Refund_and_Cancellation_Policy_CN_EN_2026-11-27.pdf",
+    "sha256": "1a152f386d8b8047ae18fbc1faf6df7ca79889f7c19a22e78df9e55384e23f30",
+    "pages": 5,
+    "page_size": "A4",
+    "visual_review": "PASS",
+    "english_and_chinese_text_present": true
+  },
+  "regression": {
+    "focused_commercial_and_release_tests_passed": 18,
+    "full_python_tests_passed": 297,
+    "full_python_tests_failed": 0,
+    "cloudflare_typescript": "PASS"
+  },
+  "external_provider_state": {
+    "gumroad_copy_updated": false,
+    "reason": "External release freeze remains active; provider text must be updated only after the candidate gates and explicit external publication authorization."
+  }
+}

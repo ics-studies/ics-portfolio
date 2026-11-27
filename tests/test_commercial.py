@@ -24,6 +24,7 @@ def _client(
             report_retention_days=7,
             billing_webhook_secret=secret,
             stripe_webhook_secret=stripe_secret,
+            admin_token="test-admin-token",
             inline_worker=True,
         )
     )
@@ -144,6 +145,40 @@ def test_billing_webhook_verifies_signature_and_updates_plan(
         assert rejected.status_code == 401
 
 
+def test_cancellation_keeps_access_until_paid_period_ends(tmp_path: Path) -> None:
+    secret = "test-webhook-secret"
+    client, store = _client(tmp_path, secret=secret)
+    organization_id = store.create_organization("Cancellation", "starter")
+    payload = json.dumps(
+        {
+            "organization_id": organization_id,
+            "event": "subscription.cancelled",
+            "plan": "starter",
+        }
+    ).encode()
+    timestamp = str(int(time.time()))
+    signature = hmac.new(
+        secret.encode(),
+        f"{timestamp}.".encode() + payload,
+        hashlib.sha256,
+    ).hexdigest()
+
+    with client:
+        response = client.post(
+            "/v1/billing/webhook",
+            content=payload,
+            headers={
+                "Content-Type": "application/json",
+                "X-ESG-Signature": f"sha256={signature}",
+                "X-ESG-Timestamp": timestamp,
+            },
+        )
+        assert response.status_code == 200
+        account = store.account(organization_id)
+        assert account["active"] == 1
+        assert account["billing_status"] == "cancellation_scheduled"
+
+
 def test_revoked_api_key_cannot_authenticate(tmp_path: Path) -> None:
     _client_instance, store = _client(tmp_path)
     organization_id = store.create_organization("Revocation", "starter")
@@ -189,3 +224,183 @@ def test_stripe_webhook_signature_and_subscription_update(tmp_path: Path) -> Non
         )
         assert updated.status_code == 200
         assert store.account(organization_id)["plan"] == "starter"
+
+
+def test_stripe_scheduled_cancellation_keeps_access(tmp_path: Path) -> None:
+    secret = "stripe-test-secret"
+    client, store = _client(tmp_path, stripe_secret=secret)
+    organization_id = store.create_organization("Stripe cancellation", "trial")
+    payload = json.dumps(
+        {
+            "type": "customer.subscription.updated",
+            "data": {
+                "object": {
+                    "status": "active",
+                    "cancel_at_period_end": True,
+                    "metadata": {
+                        "organization_id": organization_id,
+                        "plan": "starter",
+                    },
+                }
+            },
+        }
+    ).encode()
+    timestamp = str(int(time.time()))
+    signature = hmac.new(
+        secret.encode(),
+        f"{timestamp}.".encode() + payload,
+        hashlib.sha256,
+    ).hexdigest()
+
+    with client:
+        response = client.post(
+            "/v1/billing/stripe-webhook",
+            content=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Stripe-Signature": f"t={timestamp},v1={signature}",
+            },
+        )
+        assert response.status_code == 200
+        account = store.account(organization_id)
+        assert account["active"] == 1
+        assert account["billing_status"] == "cancellation_scheduled"
+
+
+def test_stripe_deleted_subscription_ends_access(tmp_path: Path) -> None:
+    secret = "stripe-test-secret"
+    client, store = _client(tmp_path, stripe_secret=secret)
+    organization_id = store.create_organization("Stripe ended", "starter")
+    payload = json.dumps(
+        {
+            "type": "customer.subscription.deleted",
+            "data": {
+                "object": {
+                    "status": "canceled",
+                    "metadata": {
+                        "organization_id": organization_id,
+                        "plan": "starter",
+                    },
+                }
+            },
+        }
+    ).encode()
+    timestamp = str(int(time.time()))
+    signature = hmac.new(
+        secret.encode(),
+        f"{timestamp}.".encode() + payload,
+        hashlib.sha256,
+    ).hexdigest()
+
+    with client:
+        response = client.post(
+            "/v1/billing/stripe-webhook",
+            content=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Stripe-Signature": f"t={timestamp},v1={signature}",
+            },
+        )
+        assert response.status_code == 200
+        account = store.account(organization_id)
+        assert account["active"] == 0
+        assert account["billing_status"] == "ended"
+
+
+def test_refund_eligibility_ends_with_third_non_failed_job(tmp_path: Path) -> None:
+    client, store = _client(tmp_path)
+    organization_id = store.create_organization("Refund policy", "starter", 5)
+    api_key = store.create_api_key(organization_id, "test")
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "X-ESG-Admin-Token": "test-admin-token",
+    }
+
+    with client:
+        for index in range(2):
+            response = client.post(
+                "/v1/audits",
+                headers={"Authorization": f"Bearer {api_key}"},
+                files={
+                    "file": (
+                        f"report-{index}.txt",
+                        b"We commit to net zero by 2040.",
+                        "text/plain",
+                    )
+                },
+            )
+            assert response.status_code == 202
+
+        eligible = client.get(
+            f"/v1/admin/organizations/{organization_id}/refund-eligibility",
+            headers=headers,
+        )
+        assert eligible.status_code == 200
+        assert eligible.json()["eligible"] is True
+        assert eligible.json()["completed_jobs"] == 2
+
+        third = client.post(
+            "/v1/audits",
+            headers={"Authorization": f"Bearer {api_key}"},
+            files={"file": ("report-3.txt", b"We commit to net zero by 2040.")},
+        )
+        assert third.status_code == 202
+
+        ineligible = client.get(
+            f"/v1/admin/organizations/{organization_id}/refund-eligibility",
+            headers=headers,
+        )
+        assert ineligible.json()["eligible"] is False
+        assert "refund_job_limit_exceeded" in ineligible.json()["reasons"]
+
+
+def test_admin_deactivation_blocks_api_access(tmp_path: Path) -> None:
+    client, store = _client(tmp_path)
+    organization_id = store.create_organization("Deactivate", "starter")
+    api_key = store.create_api_key(organization_id, "test")
+    admin_headers = {"X-ESG-Admin-Token": "test-admin-token"}
+
+    with client:
+        deactivated = client.post(
+            f"/v1/admin/organizations/{organization_id}/deactivate",
+            headers=admin_headers,
+        )
+        assert deactivated.status_code == 200
+        assert deactivated.json()["active"] is False
+        account = client.get(
+            "/v1/account",
+            headers={"Authorization": f"Bearer {api_key}"},
+        )
+        assert account.status_code == 401
+
+
+def test_admin_refund_deactivation_marks_billing_status(tmp_path: Path) -> None:
+    client, store = _client(tmp_path)
+    organization_id = store.create_organization("Refunded", "starter")
+    admin_headers = {"X-ESG-Admin-Token": "test-admin-token"}
+
+    with client:
+        deactivated = client.post(
+            f"/v1/admin/organizations/{organization_id}/deactivate",
+            headers=admin_headers,
+            json={"reason": "refund"},
+        )
+        assert deactivated.status_code == 200
+        assert deactivated.json()["billing_status"] == "refund_approved"
+        assert store.account(organization_id)["active"] == 0
+
+
+def test_refund_eligibility_requires_admin_token(tmp_path: Path) -> None:
+    client, store = _client(tmp_path)
+    organization_id = store.create_organization("Admin auth", "starter")
+
+    with client:
+        missing = client.get(
+            f"/v1/admin/organizations/{organization_id}/refund-eligibility"
+        )
+        wrong = client.get(
+            f"/v1/admin/organizations/{organization_id}/refund-eligibility",
+            headers={"X-ESG-Admin-Token": "wrong"},
+        )
+        assert missing.status_code == 401
+        assert wrong.status_code == 401

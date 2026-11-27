@@ -4,19 +4,22 @@ Date: 2026-11-27
 Status: PASS for the reviewed candidate snapshot
 Owner: Codex
 Candidate snapshot:
-`codex-security-snapshot/v1:sha256:41d1bc0bd93b57e8d9630036b28275aabab963fc0bf4a70bf4638b600a795038`
+`codex-security-snapshot/v1:sha256:eae15e8f16e2066253090028d6c17edd09882d7de516eab5c14e3db9832240ba`
 
 ## Outcome
 
-The first Standard security scan identified four Medium findings. All four
-were remediated and a second Standard scan of the repaired snapshot reported
-zero findings.
+The original Standard security scan identified four Medium findings. All four
+were remediated. A pre-policy verification scan reported zero findings. The
+final pre-commit scan of the commercial refund and cancellation changes again
+reported zero findings across eight reviewed security surfaces.
 
 | Scan | ID | Reportable findings |
 | --- | --- | ---: |
 | Baseline | `a359607c-2891-40c4-ad62-e711fd9b4830` | 4 |
 | First verification | `1a8bceb8-ed1b-4c95-90e6-c5d1af28e0df` | 0 |
-| Final pre-commit verification | `05a7ef8c-f5ea-423d-9315-e350e15e9df3` | 0 |
+| Original snapshot verification | `05a7ef8c-f5ea-423d-9315-e350e15e9df3` | 0 |
+| Commercial-policy baseline | `92f1c402-e4ca-4434-950d-6f61cc2bcb6d` | 0 |
+| Final pre-commit verification | `a7105ca4-4a29-4e57-98f6-89f11ac36c98` | 0 |
 
 ## Remediated findings
 
@@ -59,27 +62,36 @@ python:3.13-slim@sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd
 ```
 
 pip is pinned to 26.3, and the application wheel retains its valid canonical
-filename. The reviewed amd64 image is:
+filename. The reviewed local amd64 image for the commercial-policy candidate is:
 
 ```text
-sha256:ba0b107a3cd3eb2cb5b345458deffe3cbd94a44d4cdc7c52bb884364f74aafc2
+sha256:02689c3aed639a8ce92e8e56fdec0714824df0fe782c0ae0a34a64c8e496e217
 ```
 
-The image contains application version 0.6.2 and pip 26.3.
+The image contains application version 0.6.2 and pip 26.3. It was not pushed or
+deployed under the external release freeze.
 
 ## Verification
 
-- Python: 288 passed, 0 failed; one Starlette test-client deprecation warning.
+- Python: 297 passed, 0 failed; one Starlette test-client deprecation warning.
 - Plugins: 14 passed, 0 failed.
 - Ruff lint: passed.
-- Ruff format: 133 files passed.
+- Ruff format: 235 files passed.
 - Cloudflare type generation and TypeScript check: passed.
 - npm audit: 134 dependencies, 0 known vulnerabilities.
-- pip-audit: 29 locked container packages and the local environment, 0 known
-  vulnerabilities; local pip upgraded to 26.3.
+- pip-audit: the locked container dependency set and the local environment
+  reported 0 known vulnerabilities; local pip is 26.3.
 - Secret and release-archive checks: no tracked credentials or suspicious
   archive entries detected.
-- Container import, authentication and DOCX resource smoke tests: passed.
+- Container health, fail-closed authentication and commitment-audit smoke
+  tests: passed.
+- Manual quality and PDF layout gates: passed.
+- Local D1 migration: all six migrations applied; `billing_started_at` and the
+  refund job index were present.
+
+During adjacent review, Cloudflare trial provisioning was found to populate the
+first-paid timestamp. The code now records `billing_started_at` only for a
+non-trial plan; the final scan covers the corrected source.
 
 The machine-readable record is
 `validation/p4_security_privacy_2026-11-27.json`.

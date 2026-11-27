@@ -85,6 +85,8 @@ POST   /v1/billing/checkout
 POST   /v1/billing/stripe-webhook
 POST   /v1/billing/webhook
 POST   /v1/admin/organizations
+GET    /v1/admin/organizations/{organization_id}/refund-eligibility
+POST   /v1/admin/organizations/{organization_id}/deactivate
 POST   /v1/admin/audits/{job_id}/stop
 ```
 
@@ -127,12 +129,18 @@ production-age deletion event has yet been observed.
 | `pro` | 150 |
 | `enterprise` | 10,000 |
 
-Pricing, tax presentation, refunds, and customer support are handled by
-Gumroad for the current paid pilot. ESG Commitment Audit is `$29/month`; AI
-Alignment Revisability Audit is `$99/month`. Each is capped at the first 20
-customer organizations. A policy document may contain at most 100 pages and 50
-MB. An AI evidence-pack ZIP may be at most 100 MB compressed and 200 MB
-uncompressed.
+Pricing, tax presentation and checkout are handled through Gumroad for the
+current paid pilot. Refund assistance and customer support use
+`members@ics-studies.org`. ESG Commitment Audit is `$29/month`; AI Alignment
+Revisability Audit is `$99/month`. Each is capped at the first 20 customer
+organizations. A policy document may contain at most 100 pages and 50 MB. An AI
+evidence-pack ZIP may be at most 100 MB compressed and 200 MB uncompressed.
+
+The first paid subscription includes a 14-day fair-use refund guarantee when no
+more than two non-failed audit jobs have been accepted and no evidence-pack
+review has started. Acceptance of a third non-failed job ends refund
+eligibility. The service exposes owner-only refund-eligibility and immediate
+deactivation endpoints for operator use.
 
 ## Required secrets
 
@@ -168,7 +176,7 @@ Gumroad license key. The customer enters an ESG key at `/activate` or
 an AI key at `/ai-revisability-audit/activate`; the Worker calls Gumroad's
 license verification API with
 `increment_uses_count=false`, rejects refunds, disputes, chargebacks, ended
-memberships, cancellations, and failed renewals, and then creates:
+memberships and finally failed renewals, and then creates:
 
 - one `founding-team` or `ai-founding-team` organization;
 - one 100-document monthly quota;
@@ -178,6 +186,8 @@ memberships, cancellations, and failed renewals, and then creates:
 A license hash and encrypted license value are stored in D1 to prevent reuse
 and support ongoing status checks. The billing scheduler runs every 15 minutes
 and rotates through the oldest-checked Gumroad memberships, at least 20 per run.
+If renewal is cancelled, the organization remains active until Gumroad reports
+that the paid subscription has ended.
 Daily maintenance retains reports for seven days and removes terminal job
 metadata after 180 days.
 
@@ -216,6 +226,21 @@ Activation still requires the account owner to complete:
 Checkout metadata must carry `organization_id` and `plan`. The Worker also
 copies those values into subscription metadata so cancellation events retain
 the tenant association.
+
+## Provider-neutral billing events
+
+`POST /v1/billing/webhook` accepts a signed JSON body containing
+`organization_id`, `plan`, and `event`.
+
+| Event | Entitlement action |
+|---|---|
+| `subscription.activated` | Activate the plan |
+| `subscription.updated` | Keep the plan active and refresh status |
+| `subscription.cancelled` | Stop future renewal; keep access through the paid period |
+| `subscription.ended` | Deactivate after the paid period |
+
+The generic provider must emit `subscription.ended` when access actually
+expires. It must not reuse `subscription.cancelled` for immediate termination.
 
 ## Deployment
 

@@ -3,7 +3,7 @@
   "status": "PASS",
   "reviewed_at": "2026-11-27",
   "reviewer": "Codex",
-  "candidate_id": "ics-portfolio-1.0.0-rc.1",
+  "candidate_id": "ics-portfolio-1.0.0-rc.2",
   "author": {
     "name": "Xue Zhi Xin (ICS-TEC)",
     "authorization_recorded_at": "2026-11-27",
@@ -33,7 +33,7 @@
     "old_account_logged_out": "franka328162810-cell"
   },
   "release_manifest": "release/candidate-release-manifest-2026-11-27.json",
-  "candidate_version": "1.0.0-rc.1",
+  "candidate_version": "1.0.0-rc.2",
   "product_scope": [
     "ai-alignment-revisability-audit@0.6.2",
     "esg-commitment-audit@0.6.2",
@@ -45,7 +45,6 @@
     "candidate_release_allowed": false,
     "remaining_required_gates": [
       "P6",
-      "P8",
       "P9",
       "P10"
     ]

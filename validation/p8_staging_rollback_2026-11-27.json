@@ -1,0 +1,155 @@
+{
+  "gate": "P8",
+  "status": "PASS",
+  "reviewed_at": "2026-11-27",
+  "reviewer": "Codex",
+  "candidate_id": "ics-portfolio-1.0.0-rc.2",
+  "release_owner": "Xue Zhi Xin (ICS-TEC)",
+  "execution_operator": "Codex under recorded user authorization",
+  "cloudflare": {
+    "account_id": "aa7d0faa102dcea2d358907bbf96b7ec",
+    "account_name": "franka328162810@gmail.com",
+    "zone": {
+      "id": "88d807d5f30afc7b276f9710a245c08c",
+      "name": "ics-studies.org",
+      "status": "active"
+    },
+    "public_dns": {
+      "a_records": [
+        "104.21.31.81",
+        "172.67.175.104"
+      ],
+      "aaaa_records": [
+        "2606:4700:3035::6815:1f51",
+        "2606:4700:3036::ac43:af68"
+      ],
+      "verification": "Cloudflare-proxied public resolution confirmed"
+    },
+    "unrelated_custom_domain": {
+      "hostname": "ai.ics-studies.org",
+      "worker": "ics-ai-assistant",
+      "release_action": "unchanged"
+    }
+  },
+  "production_baseline": {
+    "api_worker": "esg-commitment-audit-api",
+    "api_current_version": "d801e10f-9af3-4b6e-9379-8346640feeb7",
+    "api_deployment_created_at": "2026-11-24T07:49:22.619Z",
+    "mcp_worker": "esg-commitment-audit-mcp",
+    "mcp_current_version": "545796de-b41f-4e11-b78e-211ea80f3d4f",
+    "mcp_deployment_created_at": "2026-11-24T08:00:54.301Z",
+    "d1": "esg-commitment-audit-db",
+    "d1_id": "dd13954a-aebc-4434-ae0f-45c6ea31fa30",
+    "r2": "esg-commitment-audit-reports",
+    "queue": "esg-commitment-audit-jobs",
+    "dead_letter_queue": "esg-commitment-audit-jobs-dlq"
+  },
+  "dry_run": {
+    "api": {
+      "status": "PASS",
+      "upload_bytes": 138.03,
+      "gzip_kib": 34.62,
+      "container_image": "registry.cloudflare.com/aa7d0faa102dcea2d358907bbf96b7ec/esg-commitment-audit-api-auditcontainer:0.6.0-r2"
+    },
+    "mcp": {
+      "status": "PASS",
+      "upload_bytes": 16.05,
+      "gzip_kib": 4.40
+    }
+  },
+  "candidate_container": {
+    "local_tag": "ics-audit-candidate:commercial-policy-2026-11-27",
+    "image_id": "sha256:02689c3aed639a8ce92e8e56fdec0714824df0fe782c0ae0a34a64c8e496e217",
+    "wheel_sha256": "ca382978e05bf20fd1b5e9478502787520e5d9e06e295472d92248b725d49836",
+    "health_status": 200,
+    "wrong_internal_token_status": 401,
+    "missing_internal_token_configuration_status": 503,
+    "commitment_audit_status": 200,
+    "pushed_or_deployed": false
+  },
+  "local_migration": {
+    "command": "npx wrangler d1 migrations apply esg-commitment-audit-db --local --config wrangler.jsonc",
+    "migrations_applied": 6,
+    "billing_started_at_present": true,
+    "refund_job_index_present": true,
+    "remote_database_changed": false
+  },
+  "staging_equivalent_smoke": {
+    "method": "Wrangler local Miniflare with containers disabled because local container execution is unsupported on Windows; the same candidate container image was separately built and runtime-tested with Docker.",
+    "results": {
+      "root": 200,
+      "privacy": 200,
+      "terms": 200,
+      "ai_product_page": 200,
+      "workspace": 200,
+      "health": 200,
+      "offers": 200,
+      "account_unauthenticated": 401,
+      "admin_unauthenticated": 401,
+      "audit_unauthenticated": 401
+    },
+    "security_headers": "CSP and no-store/nosniff/referrer protections present"
+  },
+  "backup_restore": {
+    "d1_backup": {
+      "status": "PASS",
+      "private_path": "private-backups/cloudflare/d1/esg-commitment-audit-db-2026-11-27.sql",
+      "bytes": 2900,
+      "sha256": "d15366bd9793c817340257f51eb3f3fec9c0cc2ebc1f2f85a52fd1c4361e2867",
+      "rows": {
+        "organizations": 0,
+        "api_keys": 0,
+        "audit_jobs": 0,
+        "billing_events": 0,
+        "founding_seats": 0,
+        "d1_migrations": 5
+      },
+      "local_restore_rows_match": true
+    },
+    "r2_local_restore_drill": {
+      "status": "PASS",
+      "operation": "isolated local put/get/hash/delete",
+      "input_sha256": "2848784e3deefa04e260242498005847a0fe49473f148c9cb5b5d07e58429385",
+      "output_sha256": "2848784e3deefa04e260242498005847a0fe49473f148c9cb5b5d07e58429385",
+      "match": true,
+      "production_object_mutation": false
+    }
+  },
+  "health_baseline": [
+    {
+      "url": "https://ics-studies.org/en/",
+      "status": 200,
+      "milliseconds": 2969
+    },
+    {
+      "url": "https://esg-commitment-audit-api.franka328162810.workers.dev/v1/health",
+      "status": 200,
+      "milliseconds": 1358
+    },
+    {
+      "url": "https://esg-commitment-audit-mcp.franka328162810.workers.dev/",
+      "status": 200,
+      "milliseconds": 1410
+    }
+  ],
+  "rollback": {
+    "api_command": "npx wrangler rollback d801e10f-9af3-4b6e-9379-8346640feeb7 --name esg-commitment-audit-api --message \"Rollback ICS Portfolio candidate\" --yes",
+    "mcp_command": "npx wrangler rollback 545796de-b41f-4e11-b78e-211ea80f3d4f --config wrangler.mcp.jsonc --message \"Rollback ICS Portfolio MCP candidate\" --yes",
+    "d1_restore_command": "npx wrangler d1 execute esg-commitment-audit-db --remote --file private-backups/cloudflare/d1/esg-commitment-audit-db-2026-11-27.sql --yes",
+    "dns_action": "No DNS, route or custom-domain change is part of this candidate release; rollback does not require DNS mutation.",
+    "repository_redirect": "Not applicable until the approved GitHub repository migration is executed.",
+    "owner": "Xue Zhi Xin (ICS-TEC)"
+  },
+  "services_unchanged": [
+    "No Worker code was deployed or routed.",
+    "No D1 data was mutated.",
+    "No R2 production object was created or deleted.",
+    "No Queue configuration was changed.",
+    "No DNS or custom-domain record was changed."
+  ],
+  "limitations": [
+    "The P8 remote preview-version upload was not performed because the external release freeze requires explicit approval for a new public preview URL.",
+    "The local staging equivalent is supplemented by a real Docker container build and runtime tests.",
+    "P9 external trials and P10 post-release monitoring remain outstanding."
+  ]
+}

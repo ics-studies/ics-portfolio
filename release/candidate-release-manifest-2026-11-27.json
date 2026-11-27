@@ -1,7 +1,7 @@
 {
   "manifest_version": "1.0",
-  "candidate_id": "ics-portfolio-1.0.0-rc.1",
-  "candidate_version": "1.0.0-rc.1",
+  "candidate_id": "ics-portfolio-1.0.0-rc.2",
+  "candidate_version": "1.0.0-rc.2",
   "release_batch_date": "2026-11-27",
   "status": "DRAFT_BLOCKED",
   "release_order": [
@@ -20,7 +20,7 @@
       "artifact": "dist-independent-2026-11-27/plugins/ai-alignment-revisability-audit-0.6.2-plugin.zip",
       "sha256": "a9ec08ec3470a4d63e95b27db0ed0d38f4456583ed46c7e09d4fe81094901677",
       "english_manual": "output/manuals-v2/english/01_AI_ALIGNMENT_REVISABILITY_AUDIT_EN_v2.pdf",
-      "english_manual_sha256": "8b99dddf4bc049b02c0b8530784b2119dcb199faae3f33dabd8acabbdb21d8be",
+      "english_manual_sha256": "cab760333982689767f1883997435290ef887d4966a2f397a1a165ac22447481",
       "repository_tree_sha256": "ba2630b4d721e0bb9762992ff1c7e2750d07921815999de2ac1e491466f7d5a6"
     },
     {
@@ -31,7 +31,7 @@
       "artifact": "dist-independent-2026-11-27/plugins/esg-commitment-audit-0.6.2-plugin.zip",
       "sha256": "647af053757d914da35b7f32aaba54c75d7ed16e66b6f9dab8b22783c20ff50c",
       "english_manual": "output/manuals-v2/english/02_ESG_COMMITMENT_AUDIT_EN_v2.pdf",
-      "english_manual_sha256": "9f10df8151b20fd44151ce4879f74f38045dfd6f6d4dec9c0b62c11d83e1c2be",
+      "english_manual_sha256": "e67813fea8851e53ad2810274bf3514f64fb222e8aeb8223a7e3af3475d3015c",
       "repository_tree_sha256": "e3cf23463f113c02efc62ba86c5b5c008f08fb5e7199accff0a89c5f6f30eaf5"
     },
     {
@@ -51,7 +51,7 @@
       "version": "0.2.0",
       "kind": "Python wheel and five-module reference application",
       "artifact": "dist-independent-2026-11-27/wheels/ics_ds_eos-0.2.0-py3-none-any.whl",
-      "sha256": "d8089fbf8e8dd171301caafa813e7d2ff7fc3a277337d381649930f1a3f68901",
+      "sha256": "191cae21599ce519496c6e3fb079257fda271d8edcfd949f5a37c79984267bbb",
       "english_manual": "output/manuals-v2/english/04_DS_EOS_EN_v2.pdf",
       "english_manual_sha256": "5e5db15d21531fff421ad85f0c8a4f86d4f0e80b856e2f31415c497e792942ca",
       "repository_tree_sha256": "7548e66b751ed3943502722e82559f65d36d7695203efd98d08390bcc7dc58da"
@@ -62,7 +62,7 @@
       "version": "0.1.0",
       "kind": "Python wheel and open protocol reference",
       "artifact": "dist-independent-2026-11-27/wheels/ics_fcp_stack-0.1.0-py3-none-any.whl",
-      "sha256": "e77643135bd8717f61b3d419d31d7aa24932b8de4b40cb0d2d81f6831aa7cbb9",
+      "sha256": "738ebf8f094bd79b6f5b51ea8abd9898ca80c20088d99ff2c02da122a2eb17fc",
       "english_manual": "output/manuals-v2/english/05_FCP_STACK_EN_v2.pdf",
       "english_manual_sha256": "9cc6e68f8e5807d0e31713483948918984e4878715f2025e7b7d283a67f380ce",
       "repository_tree_sha256": "89a68fa60d270c3e39694108519cf670ff31c59ba46d42bd7a324db422971d71"
@@ -71,10 +71,12 @@
   "shared_artifacts": {
     "audit_application_wheel": {
       "path": "cloudflare/container-dist/esg_commitment_audit-0.6.2-py3-none-any.whl",
-      "sha256": "2bee6849482ff370a2980b3a005f4be2b627cb8cae680bff462f5b86e4b9ee55"
+      "sha256": "ca382978e05bf20fd1b5e9478502787520e5d9e06e295472d92248b725d49836"
     },
     "container_image": {
-      "image_id": "sha256:ba0b107a3cd3eb2cb5b345458deffe3cbd94a44d4cdc7c52bb884364f74aafc2",
+      "image_id": "sha256:02689c3aed639a8ce92e8e56fdec0714824df0fe782c0ae0a34a64c8e496e217",
+      "local_tag": "ics-audit-candidate:commercial-policy-2026-11-27",
+      "local_only": true,
       "base_image": "python:3.13-slim@sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50",
       "pip_version": "26.3",
       "application_version": "0.6.2"
@@ -106,9 +108,9 @@
     "composition_approved": true,
     "approved_by": "Xue Zhi Xin (ICS-TEC)",
     "approved_at": "2026-11-27",
-    "external_execution_authorized": true,
+    "external_execution_authorized": false,
     "authorization_date": "2026-11-27",
-    "authorization_boundary": "Proceed through the P0-P10 workflow and perform external release actions only after every remaining gate passes."
+    "authorization_boundary": "Local candidate evaluation only. External publication remains frozen until every remaining gate passes and the user records a new explicit release authorization."
   },
   "owner": {
     "github_organization": "ics-studies",
@@ -117,10 +119,14 @@
   },
   "source": {
     "base_revision": "7c24efc61e04789713a804160d5124256debab0d",
-    "current_branch": "codex/portfolio-1.0.0-rc.1",
-    "planned_release_branch": "codex/portfolio-1.0.0-rc.1",
-    "planned_tag": "portfolio-v1.0.0-rc.1",
-    "clean_release_tag": "portfolio-v1.0.0-rc.1"
+    "current_branch": "codex/portfolio-1.0.0-rc.2",
+    "planned_release_branch": "codex/portfolio-1.0.0-rc.2",
+    "planned_tag": "portfolio-v1.0.0-rc.2",
+    "clean_release_tag": "portfolio-v1.0.0-rc.2"
   },
-  "blocking_issues": []
+  "blocking_issues": [
+    "P6 provider configuration and no-charge purchase/refund verification remain blocked by the external release freeze.",
+    "P9 real external user trials and required professional review remain incomplete.",
+    "P10 production monitoring, alerting, incident ownership and post-release controls remain incomplete."
+  ]
 }

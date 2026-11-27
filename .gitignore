@@ -17,6 +17,7 @@ tools/
 .claude-plugin-*/
 .claude-dist-test/
 .codex-mcp-*/
+.playwright-cli/
 .plugin-*-test-home/
 .wrangler-config/
 venv/

@@ -56,7 +56,7 @@ safeguards and therefore return 30 checks.
 - Up to 100 MB compressed evidence pack, with a 200 MB uncompressed limit
 - Seven-day hosted report retention
 - First 20 customer organizations
-- 30-day no-questions-asked full refund
+- 14-day first-purchase fair-use refund; up to two non-failed audit jobs before a third begins
 
 [Gumroad offer](https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit) ·
 [Activate the AI license](https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-audit/activate) ·
@@ -105,7 +105,7 @@ evidence remains explicitly missing instead of being filled in by assumption.
 - Up to 100 pages and 50 MB per document
 - Seven-day hosted report retention
 - First 20 customer organizations
-- 30-day no-questions-asked full refund
+- 14-day first-purchase fair-use refund; up to two non-failed audit jobs before a third begins
 
 [Gumroad offer](https://icsstudies.gumroad.com/l/esg-commitment-audit) ·
 [Activate the ESG license](https://esg-commitment-audit-api.franka328162810.workers.dev/activate) ·

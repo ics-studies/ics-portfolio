@@ -5,7 +5,7 @@
   "reviewer": "Codex",
   "checks": {
     "python_tests": {
-      "passed": 288,
+      "passed": 297,
       "failed": 0,
       "warning": "One Starlette test-client deprecation warning"
     },
@@ -15,7 +15,7 @@
     },
     "ruff_lint": "PASS",
     "ruff_format": {
-      "files": 133,
+      "files": 235,
       "status": "PASS"
     },
     "cloudflare_typescript": "PASS",
@@ -42,6 +42,30 @@
     "manual_pdf_layout": {
       "passed": 128,
       "failed": 0
+    },
+    "node_plugin_tests": {
+      "passed": 14,
+      "failed": 0
+    },
+    "cloudflare_local_d1_migrations": {
+      "passed": 6,
+      "failed": 0,
+      "billing_started_at_present": true,
+      "refund_job_index_present": true
+    },
+    "wrangler_dry_run": {
+      "api": "PASS",
+      "api_upload_kib": 138.03,
+      "api_gzip_kib": 34.62,
+      "mcp": "PASS",
+      "mcp_upload_kib": 16.05,
+      "mcp_gzip_kib": 4.4
+    },
+    "container_runtime": {
+      "health": "PASS",
+      "wrong_internal_token_status": 401,
+      "missing_internal_token_configuration_status": 503,
+      "correct_internal_token_audit_status": 200
     },
     "p4_security_review": "PASS"
   },

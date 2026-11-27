@@ -16,6 +16,8 @@ const MAX_JSON_BODY_BYTES = 64 * 1024;
 const SERVICE_VERSION = "0.6.2";
 const BILLING_SYNC_CRON = "*/15 * * * *";
 const RETENTION_CRON = "17 3 * * *";
+const REFUND_WINDOW_DAYS = 14;
+const REFUND_MAX_JOBS = 2;
 const NON_RETRYABLE_CONTAINER_STATUSES = new Set([400, 413, 415, 422]);
 const AUDIT_MODES = [
   "commitment",
@@ -56,6 +58,7 @@ interface Organization {
   billing_product_id?: string | null;
   billing_status?: string | null;
   billing_last_checked_at?: string | null;
+  billing_started_at?: string | null;
   gumroad_license_hash?: string | null;
   gumroad_license_ciphertext?: string | null;
   gumroad_license_iv?: string | null;
@@ -279,6 +282,7 @@ interface GumroadLicenseResult {
   state: "active" | "inactive" | "unknown";
   status: string;
   saleId?: string;
+  cancellationScheduled?: boolean;
 }
 
 function gumroadTimestampEnded(value: unknown): boolean {
@@ -350,13 +354,14 @@ async function verifyGumroadLicense(
   if (gumroadTimestampEnded(purchase.subscription_ended_at)) {
     return { state: "inactive", status: "ended" };
   }
-  if (gumroadTimestampEnded(purchase.subscription_cancelled_at)) {
-    return { state: "inactive", status: "cancelled" };
-  }
+  const cancellationScheduled =
+    typeof purchase.subscription_cancelled_at === "string" &&
+    purchase.subscription_cancelled_at.length > 0;
   return {
     state: "active",
-    status: "active",
+    status: cancellationScheduled ? "cancellation_scheduled" : "active",
     saleId: typeof purchase.sale_id === "string" ? purchase.sale_id : undefined,
+    cancellationScheduled,
   };
 }
 
@@ -407,7 +412,8 @@ async function syncGumroadBilling(env: Env): Promise<void> {
       }
       await env.DB.prepare(
         `UPDATE organizations
-            SET billing_status = ?, billing_last_checked_at = ?, active = ?
+            SET billing_status = ?, billing_last_checked_at = ?, active = ?,
+                billing_started_at = COALESCE(billing_started_at, created_at)
           WHERE id = ?`,
       )
         .bind(
@@ -448,6 +454,61 @@ async function requireAdmin(request: Request, env: Env): Promise<boolean> {
     Boolean(supplied) &&
     (await timingSafeEqual(supplied, env.ESG_ADMIN_TOKEN))
   );
+}
+
+function refundWindowEndsAt(startedAt: string): string | null {
+  const parsed = Date.parse(startedAt);
+  if (!Number.isFinite(parsed)) return null;
+  return new Date(parsed + REFUND_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();
+}
+
+function refundEligibilityPayload(
+  organization: Organization,
+  counts: {
+    consumed_jobs: number;
+    completed_jobs: number;
+    evidence_pack_jobs: number;
+  },
+): Record<string, unknown> {
+  const startedAt = organization.billing_started_at ?? null;
+  const windowEndsAt = startedAt ? refundWindowEndsAt(startedAt) : null;
+  const withinWindow =
+    windowEndsAt !== null && Date.now() <= Date.parse(windowEndsAt);
+  const reasons: string[] = [];
+  if (organization.billing_provider !== "gumroad") {
+    reasons.push("not_a_gumroad_subscription");
+  }
+  if (!startedAt || !Number.isFinite(Date.parse(startedAt))) {
+    reasons.push("billing_start_date_missing");
+  } else if (!withinWindow) {
+    reasons.push("refund_window_expired");
+  }
+  if (counts.consumed_jobs > REFUND_MAX_JOBS) {
+    reasons.push("refund_job_limit_exceeded");
+  }
+  if (counts.evidence_pack_jobs > 0) {
+    reasons.push("evidence_pack_processing_started");
+  }
+  const eligible = reasons.length === 0;
+  return {
+    organization_id: organization.id,
+    organization_name: organization.name,
+    plan: organization.plan,
+    billing_provider: organization.billing_provider ?? null,
+    billing_status: organization.billing_status ?? null,
+    billing_started_at: startedAt,
+    refund_window_days: REFUND_WINDOW_DAYS,
+    refund_window_ends_at: windowEndsAt,
+    within_refund_window: withinWindow,
+    max_refundable_jobs: REFUND_MAX_JOBS,
+    completed_jobs: counts.completed_jobs,
+    consumed_jobs: counts.consumed_jobs,
+    evidence_pack_jobs: counts.evidence_pack_jobs,
+    eligible,
+    recommendation: eligible ? "approve_refund" : "manual_review_or_decline",
+    reasons,
+    policy: "fair-use-first-purchase-14-days-v1",
+  };
 }
 
 async function reserveJob(
@@ -836,8 +897,14 @@ export default {
       return json({
         currency: "USD",
         interval: "month",
-        refund_days: 30,
-        support_email: "franka328162810@gmail.com",
+        refund_days: REFUND_WINDOW_DAYS,
+        refund_max_consumed_jobs: REFUND_MAX_JOBS,
+        refund_policy:
+          "Full refund on the first purchase within 14 days if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started.",
+        refund_policy_url: `${publicUrl}/terms#refunds`,
+        free_evaluation:
+          "Local CLI and local web workflows are available for evaluation before purchase.",
+        support_email: "members@ics-studies.org",
         offers: [
           {
             product: "ai",
@@ -904,8 +971,8 @@ export default {
         env.DB.prepare(
           `INSERT INTO organizations
             (id, name, plan, monthly_document_limit, documents_used,
-             usage_period, active, created_at)
-           VALUES (?, ?, ?, ?, 0, ?, 1, ?)`,
+             usage_period, active, created_at, billing_started_at)
+           VALUES (?, ?, ?, ?, 0, ?, 1, ?, ?)`,
         ).bind(
           organizationId,
           name,
@@ -913,6 +980,7 @@ export default {
           PLAN_LIMITS[plan],
           currentPeriod(),
           createdAt,
+          plan === "trial" ? null : createdAt,
         ),
         env.DB.prepare(
           `INSERT INTO api_keys
@@ -942,6 +1010,96 @@ export default {
       ) as DurableObjectStub<AuditContainer>;
       const stopped = await container.stopContainer();
       return json({ stopped });
+    }
+
+    const adminRefundMatch =
+      /^\/v1\/admin\/organizations\/([^/]+)\/refund-eligibility$/.exec(path);
+    if (adminRefundMatch && request.method === "GET") {
+      if (!(await requireAdmin(request, env))) {
+        return json({ error: "Admin authorization required" }, 401);
+      }
+      const organizationId = adminRefundMatch[1];
+      const organization = await env.DB.prepare(
+        `SELECT id, name, plan, active, created_at, billing_provider,
+                billing_status, billing_started_at
+           FROM organizations
+          WHERE id = ?`,
+      )
+        .bind(organizationId)
+        .first<Organization>();
+      if (!organization) {
+        return json({ error: "Organization not found" }, 404);
+      }
+      const startedAt = organization.billing_started_at ?? null;
+      const counts = await env.DB.prepare(
+        `SELECT
+           COALESCE(SUM(CASE WHEN status <> 'failed' THEN 1 ELSE 0 END), 0)
+             AS consumed_jobs,
+           COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0)
+             AS completed_jobs,
+           COALESCE(SUM(
+             CASE
+               WHEN audit_mode = 'evidence-pack' AND status <> 'failed' THEN 1
+               ELSE 0
+             END
+           ), 0) AS evidence_pack_jobs
+         FROM audit_jobs
+         WHERE organization_id = ?
+           AND (? IS NULL OR created_at >= ?)`,
+      )
+        .bind(organizationId, startedAt, startedAt)
+        .first<{
+          consumed_jobs: number;
+          completed_jobs: number;
+          evidence_pack_jobs: number;
+        }>();
+      return json(
+        refundEligibilityPayload(organization, {
+          consumed_jobs: Number(counts?.consumed_jobs ?? 0),
+          completed_jobs: Number(counts?.completed_jobs ?? 0),
+          evidence_pack_jobs: Number(counts?.evidence_pack_jobs ?? 0),
+        }),
+      );
+    }
+
+    const adminDeactivateMatch =
+      /^\/v1\/admin\/organizations\/([^/]+)\/deactivate$/.exec(path);
+    if (adminDeactivateMatch && request.method === "POST") {
+      if (!(await requireAdmin(request, env))) {
+        return json({ error: "Admin authorization required" }, 401);
+      }
+      const contentLength = Number(request.headers.get("content-length") ?? "0");
+      if (contentLength > MAX_JSON_BODY_BYTES) {
+        return json({ error: "Admin payload is too large" }, 413);
+      }
+      let payload: Record<string, unknown> = {};
+      if (contentLength > 0) {
+        try {
+          payload = (await request.json()) as Record<string, unknown>;
+        } catch {
+          return json({ error: "Invalid JSON" }, 400);
+        }
+      }
+      const requestedReason =
+        typeof payload.reason === "string" ? payload.reason.trim() : "";
+      const reason =
+        requestedReason === "refund" ? "refund_approved" : "manually_deactivated";
+      const organizationId = adminDeactivateMatch[1];
+      const updated = await env.DB.prepare(
+        `UPDATE organizations
+            SET active = 0, billing_status = ?
+          WHERE id = ?`,
+      )
+        .bind(reason, organizationId)
+        .run();
+      if (Number(updated.meta.changes ?? 0) === 0) {
+        return json({ error: "Organization not found" }, 404);
+      }
+      return json({
+        organization_id: organizationId,
+        active: false,
+        billing_status: reason,
+      });
     }
 
     if (path === "/v1/billing/gumroad/redeem" && request.method === "POST") {
@@ -1057,9 +1215,10 @@ export default {
                usage_period, active, created_at, billing_provider,
                billing_external_id, billing_product_id, billing_status,
                billing_last_checked_at, gumroad_license_hash,
-               gumroad_license_ciphertext, gumroad_license_iv)
+               gumroad_license_ciphertext, gumroad_license_iv,
+               billing_started_at)
              VALUES (?, ?, ?, ?, 0, ?, 1, ?, 'gumroad',
-                     ?, ?, 'active', ?, ?, ?, ?)`,
+                     ?, ?, 'active', ?, ?, ?, ?, ?)`,
           ).bind(
             organizationId,
             organizationName,
@@ -1073,6 +1232,7 @@ export default {
             licenseHash,
             encryptedLicense.ciphertext,
             encryptedLicense.iv,
+            createdAt,
           ),
           env.DB.prepare(
             `INSERT INTO api_keys
@@ -1160,8 +1320,10 @@ export default {
         "customer.subscription.created",
         "customer.subscription.updated",
       ]);
-      const inactiveEvents = new Set(["customer.subscription.deleted"]);
-      if (!activeEvents.has(eventType) && !inactiveEvents.has(eventType)) {
+      if (
+        !activeEvents.has(eventType) &&
+        eventType !== "customer.subscription.deleted"
+      ) {
         return json({ status: "ignored" });
       }
       if (!eventId || !organizationId || !plan) {
@@ -1176,13 +1338,44 @@ export default {
       if (Number(inserted.meta.changes ?? 0) === 0) {
         return json({ status: "duplicate" });
       }
-      const active = activeEvents.has(eventType);
+      let active = true;
+      let billingStatus = "active";
+      if (eventType === "customer.subscription.deleted") {
+        active = false;
+        billingStatus = "ended";
+      } else if (eventType === "customer.subscription.updated") {
+        const subscriptionStatus = String(object.status ?? "active");
+        const cancelAtPeriodEnd = object.cancel_at_period_end === true;
+        if (
+          new Set(["canceled", "unpaid", "incomplete_expired"]).has(
+            subscriptionStatus,
+          )
+        ) {
+          active = false;
+          billingStatus = subscriptionStatus;
+        } else if (cancelAtPeriodEnd) {
+          billingStatus = "cancellation_scheduled";
+        }
+      }
       const updated = await env.DB.prepare(
         `UPDATE organizations
-            SET plan = ?, monthly_document_limit = ?, active = ?
+            SET plan = ?, monthly_document_limit = ?, active = ?,
+                billing_status = ?,
+                billing_started_at = CASE
+                  WHEN billing_started_at IS NULL AND ? != 'trial' THEN ?
+                  ELSE billing_started_at
+                END
           WHERE id = ?`,
       )
-        .bind(plan, PLAN_LIMITS[plan], active ? 1 : 0, organizationId)
+        .bind(
+          plan,
+          PLAN_LIMITS[plan],
+          active ? 1 : 0,
+          billingStatus,
+          plan,
+          nowIso(),
+          organizationId,
+        )
         .run();
       if (Number(updated.meta.changes ?? 0) === 0) {
         await env.DB.prepare("DELETE FROM billing_events WHERE id = ?")
@@ -1215,13 +1408,42 @@ export default {
       if (!organizationId || !plan || !event) {
         return json({ error: "Billing metadata is incomplete" }, 400);
       }
-      const active = event !== "subscription.cancelled";
+      let active: boolean;
+      let billingStatus: string;
+      if (event === "subscription.cancelled") {
+        active = true;
+        billingStatus = "cancellation_scheduled";
+      } else if (event === "subscription.ended") {
+        active = false;
+        billingStatus = "ended";
+      } else if (
+        event === "subscription.activated" ||
+        event === "subscription.updated"
+      ) {
+        active = true;
+        billingStatus = "active";
+      } else {
+        return json({ error: "Unsupported billing event" }, 400);
+      }
       await env.DB.prepare(
         `UPDATE organizations
-            SET plan = ?, monthly_document_limit = ?, active = ?
+            SET plan = ?, monthly_document_limit = ?, active = ?,
+                billing_status = ?,
+                billing_started_at = CASE
+                  WHEN billing_started_at IS NULL AND ? != 'trial' THEN ?
+                  ELSE billing_started_at
+                END
           WHERE id = ?`,
       )
-        .bind(plan, PLAN_LIMITS[plan], active ? 1 : 0, organizationId)
+        .bind(
+          plan,
+          PLAN_LIMITS[plan],
+          active ? 1 : 0,
+          billingStatus,
+          plan,
+          nowIso(),
+          organizationId,
+        )
         .run();
       return json({ status: "accepted" });
     }
@@ -1238,6 +1460,7 @@ export default {
         active: Boolean(organization.active),
         billing_provider: organization.billing_provider ?? null,
         billing_status: organization.billing_status ?? null,
+        billing_started_at: organization.billing_started_at ?? null,
         monthly_document_limit: organization.monthly_document_limit,
         documents_used: organization.documents_used,
         remaining_documents: Math.max(

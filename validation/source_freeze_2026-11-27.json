@@ -3,9 +3,9 @@
   "status": "PASS",
   "reviewed_at": "2026-11-27",
   "reviewer": "Codex",
-  "candidate_id": "ics-portfolio-1.0.0-rc.1",
-  "branch": "codex/portfolio-1.0.0-rc.1",
-  "release_tag": "portfolio-v1.0.0-rc.1",
+  "candidate_id": "ics-portfolio-1.0.0-rc.2",
+  "branch": "codex/portfolio-1.0.0-rc.2",
+  "release_tag": "portfolio-v1.0.0-rc.2",
   "base_revision": "7c24efc61e04789713a804160d5124256debab0d",
   "source_scope": "release/SOURCE_FREEZE_SCOPE_2026-11-27.json",
   "checks": {

@@ -1,5 +1,8 @@
 # Legal Text Review
 
+> Historical review. The current refund and cancellation terms are superseded by
+> `docs/COMMERCIAL_REFUND_POLICY_2026-11-27.md`.
+
 Date: 2026-11-26
 Scope: public privacy policy, terms of service and purchase-facing language for
 the two hosted audit products
