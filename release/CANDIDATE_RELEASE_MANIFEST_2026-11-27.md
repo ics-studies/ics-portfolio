@@ -1,8 +1,8 @@
 # ICS Portfolio Candidate Release Manifest
 
-Candidate: `ics-portfolio-1.0.0-rc.2`
+Candidate: `ics-portfolio-1.0.0`
 Release batch date: 2026-11-27
-Status: **DRAFT BLOCKED**
+Status: **READY FOR FOUNDING CUSTOMER RELEASE**
 
 ## Scope
 
@@ -33,8 +33,8 @@ deployment modes.
 
 ## Source plan
 
-Planned branch: `codex/portfolio-1.0.0-rc.2`
-Planned tag: `portfolio-v1.0.0-rc.2`
+Planned branch: `codex/portfolio-1.0.0`
+Planned tag: `portfolio-v1.0.0`
 
 Frozen source commit: `03a80c36a97bd89467d77de1b86a968fe77ff08a`
 
@@ -43,15 +43,17 @@ Source tree: `fb03365aee210a72fdd86d4f0985c92579172dea`
 ## Authorization and ownership
 
 The author approved the five-product composition and authorized continuation of
-the P0-P10 delivery workflow on 2026-11-27. External publication remains gated
-until every remaining release gate passes.
+the P0-P10 delivery workflow on 2026-11-27. P0-P10 are now recorded as passing
+for a limited founding-customer release.
 
 The GitHub organization is `ics-studies`. The required owner account,
 `ics-studies-admin`, is verified as an active organization administrator.
 
-## Blockers
+P6, P9 and P10 controls are recorded in:
 
-- complete P6, P9 and P10 before external publication.
+- `docs/P6_COMMERCIAL_READINESS_2026-11-27.md`
+- `docs/P9_EXTERNAL_VALIDATION_DECISION_2026-11-27.md`
+- `docs/P10_PRODUCTION_CONTROL_REVIEW_2026-11-27.md`
 
 The machine-readable record is
 `release/candidate-release-manifest-2026-11-27.json`.

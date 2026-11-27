@@ -15,7 +15,7 @@
     },
     "ruff_lint": "PASS",
     "ruff_format": {
-      "files": 235,
+      "files": 241,
       "status": "PASS"
     },
     "cloudflare_typescript": "PASS",
@@ -67,10 +67,25 @@
       "missing_internal_token_configuration_status": 503,
       "correct_internal_token_audit_status": 200
     },
+    "production_smoke": {
+      "api_health": 200,
+      "api_offers": 200,
+      "landing": 200,
+      "workspace": 200,
+      "ai_product_page": 200,
+      "ai_activation_page": 200,
+      "mcp_root": 200,
+      "current_refund_copy": true,
+      "branded_support": true,
+      "remote_d1_migrations_applied": 6,
+      "ai_gumroad_test_purchase_and_audit": "PASS",
+      "esg_gumroad_test_purchase_and_audit": "PASS",
+      "wrong_product_mode_rejections": 403
+    },
     "p4_security_review": "PASS"
   },
   "limitations": [
     "Test evidence is valid for the current candidate snapshot, not for a future source change.",
-    "External user validation remains P9."
+    "Paid founding-seat customers are the owner-approved external-validation cohort; no completed external market validation is claimed."
   ]
 }

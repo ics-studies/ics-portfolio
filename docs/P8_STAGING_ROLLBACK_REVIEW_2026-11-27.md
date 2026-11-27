@@ -4,7 +4,7 @@ Date: 2026-11-27
 
 Status: PASS for the reviewed candidate
 
-Candidate: `ics-portfolio-1.0.0-rc.2`
+Candidate: `ics-portfolio-1.0.0`
 
 ## Domain and Cloudflare ownership
 
@@ -24,9 +24,9 @@ not be changed by this candidate.
 | Component | Current identity |
 |---|---|
 | API Worker | `esg-commitment-audit-api` |
-| API version | `d801e10f-9af3-4b6e-9379-8346640feeb7` |
+| API version | `63692ecb-a446-41cf-8dd6-1cf54095e6fd` |
 | MCP Worker | `esg-commitment-audit-mcp` |
-| MCP version | `545796de-b41f-4e11-b78e-211ea80f3d4f` |
+| MCP version | `a1427bb5-b28d-4158-a978-8dfd5f8acfa2` |
 | D1 | `esg-commitment-audit-db` |
 | R2 | `esg-commitment-audit-reports` |
 | Queue | `esg-commitment-audit-jobs` |
@@ -42,18 +42,19 @@ application wheel and Docker image were rebuilt locally:
 
 | Component | Candidate identity |
 |---|---|
-| Local image tag | `ics-audit-candidate:commercial-policy-2026-11-27` |
-| Image ID | `sha256:02689c3aed639a8ce92e8e56fdec0714824df0fe782c0ae0a34a64c8e496e217` |
-| Wheel SHA-256 | `ca382978e05bf20fd1b5e9478502787520e5d9e06e295472d92248b725d49836` |
+| Registry image tag | `0.6.2-release-2026-11-27` |
+| Image ID | `sha256:79d70c6cba12a8a3e722e8323cd819448bf15f23383d0c2df6cd08f7fc580c3e` |
+| Wheel SHA-256 | `e17f32533e73f9bd7ffff172deb4a563799665dbf3ac55e29ca93e403efa6e68` |
 
 The local container returned health 200, rejected a wrong internal token with
 401, failed closed with 503 when no token was configured, and completed a
-commitment audit with 200. The image was not pushed or deployed because the
-external release freeze remains active.
+commitment audit with 200. The image was pushed and deployed under the owner's
+approved external release.
 
 All six D1 migrations were applied to an isolated local database. The
 `billing_started_at` column and `idx_audit_jobs_org_mode_status` index were
-present after migration; no production D1 command was run.
+present after migration. The same migration was later applied to production
+after a fresh backup.
 
 Windows does not support Wrangler local containers. The Worker therefore ran
 locally with container emulation disabled, while the actual container image was

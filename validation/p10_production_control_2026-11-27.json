@@ -1,0 +1,36 @@
+{
+  "gate": "P10",
+  "status": "PASS",
+  "reviewed_at": "2026-11-27",
+  "reviewer": "Codex",
+  "monitoring": {
+    "cloudflare_workers_observability": true,
+    "github_schedule_minutes": 15,
+    "normal_run": "PASS",
+    "controlled_failure_probe": "PASS",
+    "incident_issue_creation": "PASS",
+    "incident_issue_assignee": "ics-studies-admin",
+    "incident_issue_reference": "ics-studies/ics-portfolio#1",
+    "incident_issue_closed_after_test": true
+  },
+  "incident_owner": "Xue Zhi Xin (ICS-TEC)",
+  "support_email": "members@ics-studies.org",
+  "response_targets": {
+    "critical_or_data_exposure_hours": 4,
+    "other_business_days": 1
+  },
+  "rollback": {
+    "api_previous_version": "d801e10f-9af3-4b6e-9379-8346640feeb7",
+    "mcp_previous_version": "545796de-b41f-4e11-b78e-211ea80f3d4f",
+    "d1_backup_sha256": "d15366bd9793c817340257f51eb3f3fec9c0cc2ebc1f2f85a52fd1c4361e2867",
+    "owner": "Xue Zhi Xin (ICS-TEC)"
+  },
+  "post_release_reviews": [
+    "2026-12-04",
+    "2026-12-27"
+  ],
+  "limitations": [
+    "The service is best-effort sole-operator coverage, not 24/7 staffed support.",
+    "Availability monitoring does not prove audit correctness or legal compliance."
+  ]
+}

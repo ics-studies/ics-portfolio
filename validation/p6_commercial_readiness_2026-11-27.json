@@ -1,0 +1,72 @@
+{
+  "gate": "P6",
+  "status": "PASS",
+  "reviewed_at": "2026-11-27",
+  "reviewer": "Codex",
+  "release_scope": "limited founding-customer release",
+  "offers": [
+    {
+      "product": "ai-alignment-revisability-audit",
+      "gumroad_id": "hhlzfb",
+      "price_usd_month": 99,
+      "public_remaining_seats": 20,
+      "gumroad_maximum_supporters": 21
+    },
+    {
+      "product": "esg-commitment-audit",
+      "gumroad_id": "lrsnw",
+      "price_usd_month": 29,
+      "public_remaining_seats": 20,
+      "gumroad_maximum_supporters": 21
+    }
+  ],
+  "gumroad_copy": {
+    "current_refund_terms": true,
+    "branded_support": true,
+    "cancellation_through_paid_period": true,
+    "old_30_day_ai_terms_removed": true,
+    "old_7_day_esg_terms_removed": true
+  },
+  "no_charge_purchase_tests": {
+    "ai": {
+      "purchase": "PASS",
+      "activation_plan": "ai-founding-team",
+      "account_status": 200,
+      "audit_create_status": 202,
+      "audit_final_status": "completed",
+      "report_status": 200,
+      "delete_status": 204,
+      "wrong_product_mode_status": 403
+    },
+    "esg": {
+      "purchase": "PASS",
+      "activation_plan": "founding-team",
+      "account_status": 200,
+      "audit_create_status": 202,
+      "audit_final_status": "completed",
+      "commitment_count": 1,
+      "report_status": 200,
+      "delete_status": 204,
+      "wrong_product_mode_status": 403
+    }
+  },
+  "refund_and_cancellation_tests": {
+    "provider_refund_button_test": "not_applicable_to_creator_test_purchase",
+    "local_regression_suite": "PASS",
+    "cancelled_subscription_retains_access": true,
+    "explicit_end_deactivates_access": true,
+    "third_non_failed_job_removes_refund_eligibility": true,
+    "refund_approval_can_immediately_deactivate": true
+  },
+  "cleanup": {
+    "ai_test_organization_removed": true,
+    "esg_test_organization_removed": true,
+    "test_api_keys_removed": true,
+    "test_audit_jobs_removed": true,
+    "test_founding_seat_removed": true
+  },
+  "limitations": [
+    "Creator test purchases do not create customer-sales records and therefore cannot exercise the provider's refund UI.",
+    "No real card was charged and no live monetary refund was issued."
+  ]
+}

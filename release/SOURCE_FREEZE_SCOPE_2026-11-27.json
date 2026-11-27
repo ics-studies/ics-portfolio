@@ -1,10 +1,10 @@
 {
   "status": "FROZEN_LOCAL",
-  "candidate_id": "ics-portfolio-1.0.0-rc.2",
+  "candidate_id": "ics-portfolio-1.0.0",
   "base_revision": "7c24efc61e04789713a804160d5124256debab0d",
-  "current_branch": "codex/portfolio-1.0.0-rc.2",
-  "planned_release_branch": "codex/portfolio-1.0.0-rc.2",
-  "planned_tag": "portfolio-v1.0.0-rc.2",
+  "current_branch": "codex/portfolio-1.0.0",
+  "planned_release_branch": "codex/portfolio-1.0.0",
+  "planned_tag": "portfolio-v1.0.0",
   "release_commit": "03a80c36a97bd89467d77de1b86a968fe77ff08a",
   "include_paths": [
     ".codex-plugin",

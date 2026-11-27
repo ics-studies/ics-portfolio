@@ -65,11 +65,11 @@ pip is pinned to 26.3, and the application wheel retains its valid canonical
 filename. The reviewed local amd64 image for the commercial-policy candidate is:
 
 ```text
-sha256:02689c3aed639a8ce92e8e56fdec0714824df0fe782c0ae0a34a64c8e496e217
+sha256:79d70c6cba12a8a3e722e8323cd819448bf15f23383d0c2df6cd08f7fc580c3e
 ```
 
-The image contains application version 0.6.2 and pip 26.3. It was not pushed or
-deployed under the external release freeze.
+The image contains application version 0.6.2 and pip 26.3. It is the reviewed
+production image tag `0.6.2-release-2026-11-27`.
 
 ## Verification
 

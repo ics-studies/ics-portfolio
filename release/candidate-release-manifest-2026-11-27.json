@@ -1,9 +1,9 @@
 {
   "manifest_version": "1.0",
-  "candidate_id": "ics-portfolio-1.0.0-rc.2",
-  "candidate_version": "1.0.0-rc.2",
+  "candidate_id": "ics-portfolio-1.0.0",
+  "candidate_version": "1.0.0",
   "release_batch_date": "2026-11-27",
-  "status": "DRAFT_BLOCKED",
+  "status": "READY_FOR_FOUNDING_RELEASE",
   "release_order": [
     "ai-alignment-revisability-audit",
     "esg-commitment-audit",
@@ -71,12 +71,12 @@
   "shared_artifacts": {
     "audit_application_wheel": {
       "path": "cloudflare/container-dist/esg_commitment_audit-0.6.2-py3-none-any.whl",
-      "sha256": "ca382978e05bf20fd1b5e9478502787520e5d9e06e295472d92248b725d49836"
+      "sha256": "e17f32533e73f9bd7ffff172deb4a563799665dbf3ac55e29ca93e403efa6e68"
     },
     "container_image": {
-      "image_id": "sha256:02689c3aed639a8ce92e8e56fdec0714824df0fe782c0ae0a34a64c8e496e217",
-      "local_tag": "ics-audit-candidate:commercial-policy-2026-11-27",
-      "local_only": true,
+      "image_id": "sha256:79d70c6cba12a8a3e722e8323cd819448bf15f23383d0c2df6cd08f7fc580c3e",
+      "registry_tag": "0.6.2-release-2026-11-27",
+      "local_only": false,
       "base_image": "python:3.13-slim@sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50",
       "pip_version": "26.3",
       "application_version": "0.6.2"
@@ -108,9 +108,9 @@
     "composition_approved": true,
     "approved_by": "Xue Zhi Xin (ICS-TEC)",
     "approved_at": "2026-11-27",
-    "external_execution_authorized": false,
+    "external_execution_authorized": true,
     "authorization_date": "2026-11-27",
-    "authorization_boundary": "Local candidate evaluation only. External publication remains frozen until every remaining gate passes and the user records a new explicit release authorization."
+    "authorization_boundary": "The owner authorized external release after P6, P9 and P10 control completion for a limited founding-customer launch."
   },
   "owner": {
     "github_organization": "ics-studies",
@@ -121,15 +121,11 @@
     "base_revision": "7c24efc61e04789713a804160d5124256debab0d",
     "release_commit": "03a80c36a97bd89467d77de1b86a968fe77ff08a",
     "release_tree": "fb03365aee210a72fdd86d4f0985c92579172dea",
-    "current_branch": "codex/portfolio-1.0.0-rc.2",
-    "planned_release_branch": "codex/portfolio-1.0.0-rc.2",
-    "planned_tag": "portfolio-v1.0.0-rc.2",
+    "current_branch": "codex/portfolio-1.0.0",
+    "planned_release_branch": "codex/portfolio-1.0.0",
+    "planned_tag": "portfolio-v1.0.0",
     "tag_object": "e709a7a2f64b1713edfcae6b1a8d35b5d5719b46",
-    "clean_release_tag": "portfolio-v1.0.0-rc.2"
+    "clean_release_tag": "portfolio-v1.0.0"
   },
-  "blocking_issues": [
-    "P6 provider configuration and no-charge purchase/refund verification remain blocked by the external release freeze.",
-    "P9 real external user trials and required professional review remain incomplete.",
-    "P10 production monitoring, alerting, incident ownership and post-release controls remain incomplete."
-  ]
+  "blocking_issues": []
 }

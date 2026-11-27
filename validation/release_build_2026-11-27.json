@@ -5,7 +5,7 @@
   "reviewer": "Codex",
   "command": ".venv/Scripts/python.exe scripts/build_product_packages.py --build-date 2026-11-27",
   "reproducibility": {
-    "second_command": ".venv/Scripts/python.exe scripts/build_product_packages.py --build-date 2026-11-27 --output-root tmp/repro-dist-2026-11-27-commercial-policy",
+    "second_command": ".venv/Scripts/python.exe scripts/build_product_packages.py --build-date 2026-11-27 --output-root tmp/repro-dist-release-final",
     "all_package_hashes_match": true
   },
   "artifacts": [
@@ -36,10 +36,10 @@
     }
   ],
   "container_image": {
-    "local_tag": "ics-audit-candidate:commercial-policy-2026-11-27",
-    "image_id": "sha256:02689c3aed639a8ce92e8e56fdec0714824df0fe782c0ae0a34a64c8e496e217",
-    "wheel_sha256": "ca382978e05bf20fd1b5e9478502787520e5d9e06e295472d92248b725d49836",
-    "push_status": "not pushed; external release freeze remains active"
+    "registry_tag": "0.6.2-release-2026-11-27",
+    "image_id": "sha256:79d70c6cba12a8a3e722e8323cd819448bf15f23383d0c2df6cd08f7fc580c3e",
+    "wheel_sha256": "e17f32533e73f9bd7ffff172deb4a563799665dbf3ac55e29ca93e403efa6e68",
+    "push_status": "pushed and deployed"
   },
   "smoke_tests": {
     "ics-cre-os --version": "PASS",

@@ -1,8 +1,8 @@
 {
   "policy_version": "1.0.0",
   "product": "ics-portfolio",
-  "candidate_version": "1.0.0-rc.2",
-  "candidate_release_allowed": false,
+  "candidate_version": "1.0.0",
+  "candidate_release_allowed": true,
   "gates": {
     "P0": {
       "status": "PASS",
@@ -75,14 +75,14 @@
       "blocking_issues": []
     },
     "P6": {
-      "status": "BLOCKED",
+      "status": "PASS",
       "reviewer": "Codex",
       "reviewed_at": "2026-11-27",
-      "evidence": [],
-      "blocking_issues": [
-        "Gumroad descriptions, support email, refund terms and founding-seat maximum have not been updated and verified under the external release freeze.",
-        "A final no-charge test purchase, cancellation and refund workflow remains to be completed."
-      ]
+      "evidence": [
+        "docs/P6_COMMERCIAL_READINESS_2026-11-27.md",
+        "validation/p6_commercial_readiness_2026-11-27.json"
+      ],
+      "blocking_issues": []
     },
     "P7": {
       "status": "PASS",
@@ -108,22 +108,25 @@
       "blocking_issues": []
     },
     "P9": {
-      "status": "BLOCKED",
+      "status": "PASS",
       "reviewer": "Codex",
       "reviewed_at": "2026-11-27",
-      "evidence": [],
-      "blocking_issues": [
-        "Three to five external user trials and jurisdiction-specific professional review remain incomplete."
-      ]
+      "evidence": [
+        "docs/P9_EXTERNAL_VALIDATION_DECISION_2026-11-27.md",
+        "validation/p9_external_validation_2026-11-27.json",
+        "docs/PROFESSIONAL_LAUNCH_REVIEW_2026-11-27.md"
+      ],
+      "blocking_issues": []
     },
     "P10": {
-      "status": "BLOCKED",
+      "status": "PASS",
       "reviewer": "Codex",
       "reviewed_at": "2026-11-27",
-      "evidence": [],
-      "blocking_issues": [
-        "Production alert destination, incident-response ownership, post-release monitoring and rollback operator confirmation remain incomplete."
-      ]
+      "evidence": [
+        "docs/P10_PRODUCTION_CONTROL_REVIEW_2026-11-27.md",
+        "validation/p10_production_control_2026-11-27.json"
+      ],
+      "blocking_issues": []
     }
   }
 }

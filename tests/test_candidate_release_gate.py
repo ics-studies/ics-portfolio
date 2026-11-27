@@ -90,7 +90,7 @@ def test_complete_evidence_backed_state_can_be_released(tmp_path: Path) -> None:
     assert report["blocked_gate_ids"] == []
 
 
-def test_current_portfolio_state_remains_blocked() -> None:
+def test_current_portfolio_state_is_authorized_for_release() -> None:
     state = json.loads(
         (ROOT / "release" / "candidate-release-state.json").read_text(encoding="utf-8")
     )
@@ -98,6 +98,7 @@ def test_current_portfolio_state_remains_blocked() -> None:
     report = GATE.evaluate_state(state, root=ROOT)
 
     assert report["state_integrity_valid"] is True
-    assert report["candidate_release_allowed"] is False
-    assert report["declared_candidate_release_allowed"] is False
-    assert report["blocked_gate_ids"]
+    assert report["candidate_version"] == "1.0.0"
+    assert report["candidate_release_allowed"] is True
+    assert report["declared_candidate_release_allowed"] is True
+    assert report["blocked_gate_ids"] == []
