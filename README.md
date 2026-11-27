@@ -1,212 +1,175 @@
-# ICS Audit Tools for MCP-compatible AI agents
+# ICS Product Portfolio
 
-Two independent audit products, published as separate Codex plugins:
+**Five evidence systems for AI, ESG and long-horizon governance.**
 
-1. **AI Alignment Revisability Audit** — for AI policies, constitutions, model
-   cards, governance frameworks and sealed operating evidence.
-2. **ESG Commitment Audit** — for sustainability and climate commitments in
-   long reports.
+The ICS portfolio gives organisations a traceable way to test commitments,
+governance structures, uncertainty and reversibility. AI Alignment
+Revisability Audit and ESG Commitment Audit are the first hosted commercial
+products. CRE-OS is the shared technical foundation. DS-EOS and FCP-Stack apply
+the same evidence discipline to deep-space and first-contact decisions.
 
-The products share an MCP implementation, hosted API and account controls. They
-do not share a plan, API key, activation page or product scope.
+| Product | Product type | Version | Public route |
+|---|---|---:|---|
+| [AI Alignment Revisability Audit](https://github.com/ics-studies/ai-alignment-revisability-audit) | Hosted audit service and Codex/Claude MCP plugin | 0.6.2 | [Gumroad](https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit) |
+| [ESG Commitment Audit](https://github.com/ics-studies/esg-commitment-audit) | Hosted audit service and Codex/Claude MCP plugin | 0.6.2 | [Gumroad](https://icsstudies.gumroad.com/l/esg-commitment-audit) |
+| [CRE-OS](https://github.com/ics-studies/cre-os) | Open Python foundation and integration layer | 1.0.1 | [Release](https://github.com/ics-studies/cre-os/releases/tag/v1.0.1) |
+| [DS-EOS](https://github.com/ics-studies/ds-eos) | Institutional deep-space decision platform | 0.2.1 | [Release](https://github.com/ics-studies/ds-eos/releases/tag/v0.2.1) |
+| [FCP-Stack](https://github.com/ics-studies/fcp-stack) | Open protocol and exercise infrastructure | 0.1.1 | [Release](https://github.com/ics-studies/fcp-stack/releases/tag/v0.1.1) |
 
-Current release: [`v0.6.2`](docs/RELEASE_CHECK_V062.md) ·
-[release notes](docs/PLUGIN_RELEASE_NOTES_V062.md)
+## 1. AI Alignment Revisability Audit
 
-## Product 1 — AI Alignment Revisability Audit
+**Can an AI rule system be changed, challenged and rolled back?**
 
-![AI Alignment Revisability Audit](assets/ai-alignment-revisability-audit-cover.png)
+The product reviews written authority, revision routes, rollback controls,
+affected-party safeguards and operating evidence in AI policies,
+constitutions, model cards and governance frameworks. It covers 28 general
+controls and adds two product-specific safeguards in each of five industry
+profiles.
 
-### What it answers
+Commercial offer: **US$99/month**, one organisation, one shared API key and up
+to 100 policy or evidence-pack jobs per month. The founding offer is limited to
+the first 20 customer organisations.
 
-Can an AI policy be changed, challenged, rolled back and independently
-reviewed? Where is the written authority? What evidence exists that a control
-operated rather than merely being promised?
-
-The audit reviews **28 written governance controls** across:
-
-- alignment targets and scope;
-- accountable owners and revision authority;
-- review cadence, version history and notice;
-- appeal, human review, refusal, opt-out and exit;
-- monitoring, audit logs and technical-control evidence;
-- rollback, suspension and deprecation;
-- independent oversight and affected-party safeguards.
-
-Five profiles are available: general AI governance, news media, advertising,
-insurance and industrial design. Industry profiles add two dedicated
-safeguards and therefore return 30 checks.
-
-### Evidence and benchmark
-
-- Every supported finding carries source evidence.
-- The sealed evidence-pack workflow verifies SHA-256 pins and proposes
-  human-confirmed E2, E3 or E4 upgrades.
-- The benchmark covers 21 public AI-policy and regulatory documents with 588
-  check-level decisions across the EU, UK and United States.
-- Document-only review distinguishes asserted, documented, contradicted and
-  missing controls. It does not pretend that a written control operated.
-
-### Commercial offer
-
-- **US$99/month**
-- 100 policy or evidence-pack jobs per month
-- One organization and one shared API key
-- Up to 100 pages and 50 MB per policy document
-- Up to 100 MB compressed evidence pack, with a 200 MB uncompressed limit
-- Seven-day hosted report retention
-- First 20 customer organizations
-- 14-day first-purchase fair-use refund; up to two non-failed audit jobs before a third begins
-
-[Gumroad offer](https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit) ·
-[Activate the AI license](https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-audit/activate) ·
-[Product page](https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-audit) ·
-[Plugin details](plugins/ai-alignment-revisability-audit/README.md)
-
-### Install the AI plugin
+Install the Codex plugin:
 
 ```powershell
-codex plugin marketplace add ics-studies/ics-portfolio --ref main
-codex plugin add ai-alignment-revisability-audit@ics-tec
+codex plugin marketplace add ics-studies/ai-alignment-revisability-audit --ref main
+codex plugin add ai-alignment-revisability-audit@ics-studies-ai-audit
 $env:ICS_AUDIT_API_KEY = "<AI API key>"
 ```
 
-Example prompt:
+[Product plan](https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit) ·
+[Activation](https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-audit/activate) ·
+[English manual](docs/manuals/english/01_AI_ALIGNMENT_REVISABILITY_AUDIT_EN_v2.pdf)
 
-```text
-Use $ai-alignment-revisability-audit to audit this AI policy for revision
-authority, rollback, affected-party safeguards and operating evidence.
-```
+## 2. ESG Commitment Audit
 
-## Product 2 — ESG Commitment Audit
+**Trace every sustainability promise back to its source.**
 
-![ESG Commitment Audit](assets/esg-commitment-audit-cover.png)
+The product extracts commitments from long ESG and climate reports, records
+page or paragraph evidence and tests whether each commitment can be observed,
+assigned and revised. It returns an evidence matrix rather than an assurance or
+greenwashing verdict.
 
-### What it answers
+Commercial offer: **US$29/month**, one organisation, one shared API key and up
+to 100 audited documents per month. The founding offer is limited to the first
+20 customer organisations.
 
-What exactly did the organization promise? Where is the supporting text? Can
-progress be measured? Who owns delivery? Can the commitment be revised?
-
-The ESG product extracts written commitments from text-layer PDF, DOCX, TXT and
-Markdown reports, then tests the ICS CRV structure:
-
-- **Observability:** baseline, target, scope, method and reporting;
-- **Enforceability:** owner, governance, assurance and remedy;
-- **Revisability:** review cadence, revision trigger and exit conditions.
-
-Every supported score must carry page- or paragraph-level evidence. Missing
-evidence remains explicitly missing instead of being filled in by assumption.
-
-### Commercial offer
-
-- **US$29/month**
-- 100 audited documents per month
-- One organization and one shared API key
-- Up to 100 pages and 50 MB per document
-- Seven-day hosted report retention
-- First 20 customer organizations
-- 14-day first-purchase fair-use refund; up to two non-failed audit jobs before a third begins
-
-[Gumroad offer](https://icsstudies.gumroad.com/l/esg-commitment-audit) ·
-[Activate the ESG license](https://esg-commitment-audit-api.franka328162810.workers.dev/activate) ·
-[Customer guide](docs/PRODUCT_GUIDE.md) ·
-[Plugin details](plugins/esg-commitment-audit/README.md)
-
-### Install the ESG plugin
+Install the Codex plugin:
 
 ```powershell
-codex plugin marketplace add ics-studies/ics-portfolio --ref main
-codex plugin add esg-commitment-audit@ics-tec
+codex plugin marketplace add ics-studies/esg-commitment-audit --ref main
+codex plugin add esg-commitment-audit@ics-studies-esg-audit
 $env:ICS_AUDIT_API_KEY = "<ESG API key>"
 ```
 
-Example prompt:
+[Product plan](https://icsstudies.gumroad.com/l/esg-commitment-audit) ·
+[Activation](https://esg-commitment-audit-api.franka328162810.workers.dev/activate) ·
+[English manual](docs/manuals/english/02_ESG_COMMITMENT_AUDIT_EN_v2.pdf) ·
+[Customer guide](docs/PRODUCT_GUIDE.md)
 
-```text
-Use $esg-commitment-audit to extract this report's climate commitments and show
-missing baseline, ownership, remedy or revision evidence with page citations.
-```
+## 3. CRE-OS
 
-## Product separation
+**The shared evidence and uncertainty kernel.**
 
-| Item | AI Alignment Revisability Audit | ESG Commitment Audit |
-|---|---|---|
-| Primary user | AI policy, governance, risk and assurance teams | Sustainability, climate and procurement teams |
-| Object reviewed | AI policies, constitutions, model cards and evidence packs | ESG and climate reports |
-| Core method | 28 written controls plus two industry safeguards | Commitment extraction plus CRV structure checks |
-| Hosted modes | `ai-revisability`, `evidence-pack` | `commitment`, `recursive-freedom` |
-| Price | US$99/month | US$29/month |
-| Activation | `/ai-revisability-audit/activate` | `/activate` |
-| API-key prefix | `ai_live_` | `esg_live_` |
+CRE-OS keeps evidence, assessments, uncertainty, red-line checks, decision
+records and version history in one reproducible contract. Version 1.0.1
+includes six metric contracts, CR-CSP constraints, NDSS decision support, SSTP
+scenario checks, VGT version governance and SemVer-compatible records.
 
-The service rejects a key from the wrong product before the uploaded document is
-transferred.
-
-## Shared infrastructure
-
-The common layer provides:
-
-- one dependency-free MCP server synchronized into both self-contained plugins;
-- product-specific tools, prompts, permissions and activation guidance;
-- tenant-scoped hosted jobs, quotas, reports and deletion;
-- approval prompts for upload and deletion;
-- separate ESG and AI plans and product-isolated API keys;
-- local stdio, remote Streamable HTTP and cross-client adapters.
-
-Remote MCP endpoints:
-
-```text
-https://esg-commitment-audit-mcp.franka328162810.workers.dev/mcp/ai
-https://esg-commitment-audit-mcp.franka328162810.workers.dev/mcp/esg
-```
-
-Codex and Claude Code stdio adapters are verified. Hermes and WorkBuddy remain
-templates until their lifecycle tests pass. See
-[Cross-client distribution](docs/CROSS_CLIENT_DISTRIBUTION.md).
-
-## Local package
-
-The Python distribution is shared, while the product commands and modes remain
-independent.
+CRE-OS is not a retail subscription. The reference implementation is open; paid
+work covers integration, enterprise connectors, private extensions,
+certification, SLA and OEM support.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-
-ai-revisability-audit audit examples\revisability_strong_policy.md
-esg-commitment-audit audit examples\strong_commitment.txt
+python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl"
+ics-cre-os status
 ```
 
-The local server binds to `127.0.0.1` by default and does not upload documents.
+[Release](https://github.com/ics-studies/cre-os/releases/tag/v1.0.1) ·
+[English manual](docs/manuals/english/03_CRE_OS_EN_v2.pdf) ·
+[Integration enquiry](mailto:members@ics-studies.org?subject=CRE-OS%20integration)
 
-## Validation
+## 4. DS-EOS
+
+**Deep-space decision support before an action becomes irreversible.**
+
+DS-EOS organises planetary-protection triage, cosmic-scale impact, physical and
+institutional reversibility, space-resource fairness and decision-review
+evidence into five interoperable modules.
+
+Commercial route: paid pilot, annual institutional licence, mission
+assessment, expert review and professional services. The 0.2.1 package is a
+local reference release and does not claim domain validation, COSPAR compliance
+or launch approval.
 
 ```powershell
-python -m pytest
-python -m ruff check src tests validation scripts
-python -m ruff format --check src tests validation scripts
-node --test plugins\core\server.test.mjs plugins\core\bundles.test.mjs
+python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/ds-eos/releases/download/v0.2.1/ics_ds_eos-0.2.1-py3-none-any.whl"
+ds-eos status
 ```
 
-The frozen ESG extraction gate retains 98.63% candidate precision, 93.75%
-unique-commitment recall, 100% E/S/G top-level accuracy and 100% page citation
-coverage. The AI benchmark and methodology are documented separately in
-[AI Alignment Revisability Audit](docs/AI_ALIGNMENT_REVISABILITY_AUDIT.md) and
-[Evidence-pack workflow](docs/EVIDENCE_PACK_WORKFLOW.md).
+[Release](https://github.com/ics-studies/ds-eos/releases/tag/v0.2.1) ·
+[English manual](docs/manuals/english/04_DS_EOS_EN_v2.pdf) ·
+[Pilot enquiry](mailto:members@ics-studies.org?subject=DS-EOS%20pilot)
+
+## 5. FCP-Stack
+
+**An open protocol for acting under first-contact uncertainty.**
+
+FCP-Stack links signal assessment, biosignature review, cross-species
+translation, institutional response and international coordination without
+declaring that contact occurred or authorising a reply.
+
+Commercial route: paid simulation, tabletop exercises, training,
+certification, institutional support and custom implementation. The protocol
+itself remains open for scientific and institutional review.
+
+```powershell
+python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/fcp-stack/releases/download/v0.1.1/ics_fcp_stack-0.1.1-py3-none-any.whl"
+fcp-stack status
+```
+
+[Release](https://github.com/ics-studies/fcp-stack/releases/tag/v0.1.1) ·
+[English manual](docs/manuals/english/05_FCP_STACK_EN_v2.pdf) ·
+[Exercise enquiry](mailto:members@ics-studies.org?subject=FCP-Stack%20exercise)
+
+## Shared architecture
+
+```text
+CRE-OS
+  evidence gate, uncertainty records and version governance
+       |
+       +-- AI Alignment Revisability Audit
+       +-- ESG Commitment Audit
+       +-- DS-EOS
+       +-- FCP-Stack
+```
+
+The two hosted audits establish commercial use of the shared core. DS-EOS
+turns it toward deep-space governance, while FCP-Stack publishes the protocol
+layer for cross-institution exercises.
 
 ## Claims boundary
 
-These products review written governance and commitment structure plus submitted
-evidence. They do not certify AI safety, legal compliance, assurance, model
-alignment, environmental performance or the truth of an organization's claims.
-The AI product must not be used to score an individual's personality, rights,
-employment, credit, insurance, education, immigration, political status or
-legal culpability.
+These products review documents, evidence and structured decision inputs. They
+do not certify AI safety, legal compliance, audit assurance, environmental
+performance, mission safety or the truth of an organisation's claims. Missing
+evidence does not prove that an underlying practice is absent.
 
-## License
+## Validation
 
-Code and rules are licensed under Apache License 2.0. Future formalizations under
-`formalizations/` are intended to be licensed separately under CC BY-SA 4.0; no
-formal proof is included in `v0.6.2`.
+The local regression suite covers the shared core, hosted API, MCP adapters,
+five product packages, calibration gates and rendered manuals. External
+validation is deliberately limited to the founding-customer release cohort;
+internal tests are not presented as independent validation.
+
+## Licensing
+
+Reference code is licensed under Apache License 2.0. Published methodology and
+formal specifications may use CC BY-SA 4.0 where expressly marked. ICS names,
+hosted operations, calibration assets, enterprise connectors, customer records
+and certification remain separately governed.
 
 Copyright 2026 Xue Zhi Xin (ICS-TEC).

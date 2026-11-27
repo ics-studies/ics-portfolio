@@ -13,6 +13,8 @@ from ics_cre_os.models import EvidenceGrade, EvidenceRecord, SourceRef
 from ics_cre_os.serialization import to_jsonable
 from ics_cre_os.version import SemVer
 
+from . import __version__
+
 
 class PPLevel(IntEnum):
     PP_0 = 0
@@ -226,7 +228,7 @@ class PPAssessment:
     required_evidence: tuple[str, ...]
     subject_sha256: str
     generated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
-    product_version: str = "0.1.0"
+    product_version: str = __version__
     methodology_version: str = "2.0.0"
 
     def __post_init__(self) -> None:
@@ -338,7 +340,7 @@ class PPGrader:
         self,
         *,
         irreversibility_threshold: float = 0.85,
-        version: str = "0.1.0",
+        version: str = __version__,
     ) -> None:
         _bounded(irreversibility_threshold, "irreversibility_threshold")
         SemVer.parse(version)

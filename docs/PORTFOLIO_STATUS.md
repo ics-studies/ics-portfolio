@@ -6,9 +6,9 @@ Date: 2026-11-26
 
 | Product | Local structural status | Validation |
 |---|---|---|
-| CRE-OS | Rewritten v1.0.0 local core contract | 17/17 platform checks; 10/10 internal acceptance |
-| DS-EOS | Five-module local reference integrated | 6/6 module checks |
-| FCP-Stack | Five-module local protocol reference | 7/7 protocol checks |
+| CRE-OS | v1.0.1 core contract and approved founding release | 17/17 platform checks; 10/10 internal acceptance |
+| DS-EOS | v0.2.1 five-module local reference | 6/6 module checks |
+| FCP-Stack | v0.1.1 five-module local protocol reference | 7/7 protocol checks |
 
 The complete local regression suite passed on 2026-11-26: 272 tests, the three
 acceptance gates, Ruff checks, Worker type checking and five independent package
@@ -54,17 +54,14 @@ security, or permission to publish.
 
 ## External release
 
-GitHub, Cloudflare and Gumroad remain frozen under `AGENTS.md`.
-
-Local delivery preparation is complete for CRE-OS, DS-EOS and FCP-Stack Wheel
-files plus independent AI and ESG plugin ZIPs. The English privacy and terms
-source has been reviewed and rewritten, but production deployment and final
-jurisdiction-specific professional review remain external gates.
+The owner-approved founding-customer release is active. GitHub repositories and
+releases are public, the hosted audit API and MCP Worker are in production, and
+the two Gumroad founding offers are live. The long-horizon products remain local
+reference packages with written institutional-service commercial routes.
 
 ## Next gate
 
-The portfolio-wide repository layout and release plan is drafted and approved
-for later execution. The next substantive work is independent construct or
-domain validation, real-user validation, external alert testing and final
-jurisdiction-specific legal/tax review. Domain verification and repository
-protection remain blocked by the external release freeze.
+The next substantive work is external validation with founding customers,
+independent construct or domain review, product-specific pilots and continuing
+incident, legal and tax review. No claim of independent scientific validation is
+made for the long-horizon products.

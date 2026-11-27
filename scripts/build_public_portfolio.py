@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "build/github-portfolio-public-2026-11-27"
+OUTPUT = ROOT / "build/github-portfolio-public-2026-11-28-final"
 
 ROOT_FILES = (
     ".gitignore",
@@ -136,7 +136,7 @@ def main() -> int:
         raise RuntimeError(f"Forbidden public files: {sorted(forbidden)}")
 
     manifest = {
-        "date": "2026-11-27",
+        "date": "2026-11-28",
         "status": "sanitized_public_subset",
         "public_language": "English",
         "included_products": [

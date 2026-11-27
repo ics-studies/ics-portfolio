@@ -1,5 +1,7 @@
 """FCP-Stack open First Contact protocol reference implementation."""
 
+__version__ = "0.1.1"
+
 from .protocol import (
     BiosignatureAssessment,
     BiosignatureEvidence,
@@ -35,5 +37,3 @@ __all__ = [
     "TranslationPacket",
     "TranslationStatus",
 ]
-
-__version__ = "0.1.0"

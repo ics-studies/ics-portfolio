@@ -22,7 +22,7 @@ consistent with science, or legally compliant.
 - Chinese and English rule coverage is broader than other languages.
 - The rule engine is intentionally conservative and may miss paraphrases.
 - The internal benchmark is not an independent validation dataset.
-- Recursive Freedom Audit for AI is a checklist of written controls. It does
+- AI Alignment Revisability Audit is a checklist of written controls. It does
   not establish that a control exists in practice, works as described, or meets
   any legal or safety standard.
 - AI Alignment Revisability Audit is a rule-based document-review product. Its

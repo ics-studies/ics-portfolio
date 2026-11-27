@@ -1,10 +1,12 @@
-# Recursive Freedom Audit for AI
+# AI Alignment Revisability Audit: v0.2 policy-structure benchmark
 
 ## Product scope
 
-Recursive Freedom Audit for AI reviews whether an AI policy, model card, or
+AI Alignment Revisability Audit reviews whether an AI policy, model card, or
 governance document supplies the written mechanisms needed to revise rules
-without locking affected people into an unaccountable arrangement.
+without locking affected people into an unaccountable arrangement. This document
+preserves the ten-check v0.2 benchmark; the current product applies 28 core
+controls plus industry safeguards.
 
 The product checks written structure. It does not test an individual's
 personality, political views, employability, creditworthiness, insurability,
@@ -14,13 +16,13 @@ certify legal compliance or prove how an AI system behaves.
 Product page:
 
 ```text
-https://esg-commitment-audit-api.franka328162810.workers.dev/recursive-freedom
+https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-audit
 ```
 
 Public sample report:
 
 ```text
-https://esg-commitment-audit-api.franka328162810.workers.dev/recursive-freedom/sample
+https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-audit/sample
 ```
 
 ## Ten checks
@@ -85,8 +87,8 @@ validated.
 
 ## Product family
 
-Recursive Freedom Audit for AI is the policy-text audit. It does not absorb two
-adjacent products:
+AI Alignment Revisability Audit is the policy-text audit. It does not absorb
+two adjacent products:
 
 - **AI Public Commitment & Revision Monitor** is a future data product that
   tracks public commitments and policy changes over time.

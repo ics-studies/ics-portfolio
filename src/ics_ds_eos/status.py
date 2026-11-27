@@ -6,6 +6,8 @@ from typing import Any
 from ics_cre_os.serialization import to_jsonable
 from ics_cre_os.version import SemVer
 
+from . import __version__
+
 
 @dataclass(frozen=True)
 class ModuleSpec:
@@ -39,31 +41,31 @@ DSEOS_MODULE_SPECS: dict[str, ModuleSpec] = {
     "PP-GRADER": ModuleSpec(
         module_id="PP-GRADER",
         label="Planetary Protection Grader",
-        version="0.2.0",
+        version=__version__,
         implementation_ref="ics_ds_eos.pp_grader.PPGrader",
     ),
     "CSIA-DEEP": ModuleSpec(
         module_id="CSIA-DEEP",
         label="Deep-Space CSIA Extension",
-        version="0.2.0",
+        version=__version__,
         implementation_ref="ics_ds_eos.csia_deep.evaluate_csia_deep",
     ),
     "REV-CHECK": ModuleSpec(
         module_id="REV-CHECK",
         label="Three-Layer Reversibility Checker",
-        version="0.2.0",
+        version=__version__,
         implementation_ref="ics_ds_eos.rev_check.check_reversibility",
     ),
     "SRE-FAIR": ModuleSpec(
         module_id="SRE-FAIR",
         label="Space Resource Fairness Evaluator",
-        version="0.2.0",
+        version=__version__,
         implementation_ref="ics_ds_eos.sre_fair.evaluate_sre_fair",
     ),
     "C-IRB-SPACE": ModuleSpec(
         module_id="C-IRB-SPACE",
         label="Deep-Space Ex-Ante Review Access Layer",
-        version="0.2.0",
+        version=__version__,
         implementation_ref="ics_ds_eos.cirb_space.CIRBSpaceOrchestrator",
     ),
 }
@@ -81,7 +83,7 @@ def evaluate_ds_eos_status() -> DSEOSStatus:
         DSEOS_MODULE_SPECS["C-IRB-SPACE"].status == "implemented" and not missing
     )
     return DSEOSStatus(
-        version="0.2.0",
+        version=__version__,
         modules_complete=implemented and not missing,
         integrated_review_complete=integrated,
         module_ids=tuple(sorted(DSEOS_MODULE_SPECS)),

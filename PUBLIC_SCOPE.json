@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-27",
+  "date": "2026-11-28",
   "status": "sanitized_public_subset",
   "public_language": "English",
   "included_products": [
@@ -16,5 +16,5 @@
     "internal legal, commercial and release-review notes",
     "customer data, credentials and unpublished manuscripts"
   ],
-  "file_count": 208
+  "file_count": 209
 }

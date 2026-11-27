@@ -11,6 +11,8 @@ from ics_cre_os.audit import ControlFinding, PortableAuditRecord
 from ics_cre_os.models import EvidenceGrade
 from ics_cre_os.serialization import to_jsonable
 
+from . import __version__
+
 
 def _bounded(value: float, name: str) -> float:
     number = float(value)
@@ -285,7 +287,7 @@ class ProtocolReview:
         )
         return PortableAuditRecord(
             product_id="fcp-stack",
-            product_version="0.1.0",
+            product_version=__version__,
             methodology_version=self.methodology_version,
             mode="first_contact_protocol",
             profile="open_protocol_reference",

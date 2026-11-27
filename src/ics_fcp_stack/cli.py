@@ -8,6 +8,7 @@ from typing import Any
 
 from ics_cre_os.serialization import to_json
 
+from . import __version__
 from .protocol import (
     BiosignatureEvidence,
     CoordinationContext,
@@ -95,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 to_json(
                     {
-                        "version": "0.1.0",
+                        "version": __version__,
                         "status": "local_protocol_reference",
                         "modules": [
                             "signal-assessment",

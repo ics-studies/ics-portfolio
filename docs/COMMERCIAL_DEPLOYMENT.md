@@ -57,9 +57,10 @@ seat were then removed.
 
 The English legal pages have completed an internal documentary review recorded
 in `docs/LEGAL_TEXT_REVIEW_2026-11-26.md`; independent counsel has not reviewed
-them and the revised source has not been deployed under the current external
-release freeze. GitHub Actions probes public availability every 15 minutes, but
-a separate external alert destination has not been verified end to end.
+them. The reviewed source was deployed on 2026-11-27 as part of the
+founding-customer release. GitHub Actions probes public availability every 15
+minutes, and the alert route was exercised with a controlled production-health
+incident before release.
 
 ## Public endpoints
 
@@ -70,6 +71,10 @@ GET    /ai-revisability-audit/activate
 GET    /workspace
 GET    /ai-revisability-audit
 GET    /ai-revisability-audit/sample
+GET    /esg-commitment-audit
+GET    /cre-os
+GET    /ds-eos
+GET    /fcp-stack
 GET    /recursive-freedom
 GET    /recursive-freedom/sample
 GET    /privacy

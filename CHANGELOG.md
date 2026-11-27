@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.1 — public distribution correction
+
+- Replaced the mixed two-product catalog with a five-product portfolio that
+  states each product type, release version and commercial route.
+- Corrected Codex installation to the two independent markets
+  `ics-studies-ai-audit` and `ics-studies-esg-audit`.
+- Added direct release downloads for CRE-OS `1.0.1`, DS-EOS `0.2.1` and
+  FCP-Stack `0.1.1`, including their shared-core dependency.
+- Aligned the CRE-OS runtime status with the approved founding-customer release
+  gate; scientific completion remains explicitly false.
+- Added public product pages for the five-product portfolio on the hosted Worker
+  and removed the retired Recursive Freedom product page.
+- Corrected GitHub organization links so public pages do not point to
+  repositories that do not yet exist.
+
 ## Unreleased — local release-preparation gate
 
 - Added provisional twenty-case source-adjudicated benchmarks for UCS, RFD,

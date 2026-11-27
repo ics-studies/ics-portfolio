@@ -49,14 +49,15 @@ activation pages and product language remain isolated.
 AI first:
 
 ```powershell
-codex plugin marketplace add ics-studies/ics-portfolio --ref main
-codex plugin add ai-alignment-revisability-audit@ics-tec
+codex plugin marketplace add ics-studies/ai-alignment-revisability-audit --ref main
+codex plugin add ai-alignment-revisability-audit@ics-studies-ai-audit
 ```
 
 ESG separately:
 
 ```powershell
-codex plugin add esg-commitment-audit@ics-tec
+codex plugin marketplace add ics-studies/esg-commitment-audit --ref main
+codex plugin add esg-commitment-audit@ics-studies-esg-audit
 ```
 
 ## Claims boundary
