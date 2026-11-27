@@ -9,7 +9,7 @@ Status: PASS
 | Component | Current identity |
 |---|---|
 | API Worker | `esg-commitment-audit-api` |
-| API Worker version | `46a5bae8-12c3-4b18-908e-d8d97abbabc9` |
+| API Worker version | `a40964be-d142-4732-b898-2ee669c05d89` |
 | MCP Worker | `esg-commitment-audit-mcp` |
 | Container application | unchanged |
 | D1 database | unchanged |
@@ -38,8 +38,10 @@ local route screenshots are stored under
 
 ## Monitoring
 
-Existing Cloudflare observability, the fifteen-minute GitHub production-health
-workflow and the support route `members@ics-studies.org` remain active.
+Cloudflare observability remains enabled. The fifteen-minute GitHub
+production-health workflow checks health, both activation routes, the
+workbench, all five product pages, the five landing-page product links and both
+legacy redirects. The support route `members@ics-studies.org` remains active.
 
 ## Rollback
 

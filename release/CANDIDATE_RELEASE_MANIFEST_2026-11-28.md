@@ -49,7 +49,7 @@ controlled review material remain internal.
 - Source branch: `codex/portfolio-1.0.1`
 - Source commit: `b146fab4d221e89635268146f05b32dedb731dbe`
 - Planned tag: `portfolio-v1.0.1`
-- Production Worker version: `46a5bae8-12c3-4b18-908e-d8d97abbabc9`
+- Production Worker version: `a40964be-d142-4732-b898-2ee669c05d89`
 
 The complete machine-readable manifest is
 `release/candidate-release-manifest-2026-11-28.json`.

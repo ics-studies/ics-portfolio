@@ -4,7 +4,7 @@
   "reviewed_at": "2026-11-28",
   "reviewer": "Codex",
   "candidate_id": "ics-portfolio-1.0.1",
-  "production_version": "46a5bae8-12c3-4b18-908e-d8d97abbabc9",
+  "production_version": "a40964be-d142-4732-b898-2ee669c05d89",
   "smoke_tests": {
     "portfolio": 200,
     "ai_audit": 200,
@@ -25,7 +25,7 @@
   },
   "monitoring": {
     "cloudflare_observability": "enabled",
-    "github_production_health": "every 15 minutes",
+    "github_production_health": "every 15 minutes; health, activation, workbench, five product pages, five landing links and two legacy redirects",
     "support_route": "members@ics-studies.org"
   },
   "rollback_evidence": "docs/P8_ROLLBACK_ADDENDUM_2026-11-28.md",
