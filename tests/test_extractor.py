@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 
 from esg_commitment_audit.api import audit_text
+from esg_commitment_audit.audit import audit_document
 from esg_commitment_audit.extractor import extract_commitments
 from esg_commitment_audit.ingest import ingest_bytes
 from esg_commitment_audit.models import DocumentBlock, IngestedDocument
@@ -184,3 +185,444 @@ def test_same_percentage_without_target_years_is_not_deduplicated() -> None:
         blocks=blocks,
     )
     assert len(extract_commitments(document)) == 2
+
+
+def test_progress_sentence_with_explicit_target_keeps_target_value() -> None:
+    report = audit_text(
+        "Reduced global datacenter WUE by 25% from our 2022 baseline, "
+        "progressing toward our 40% reduction target by 2030."
+    )
+    assert report.summary.commitment_count == 1
+    commitment = report.commitments[0]
+    assert commitment.facts.baseline_year == 2022
+    assert commitment.facts.target_year == 2030
+    assert commitment.facts.target_percentages == [40.0]
+
+
+def test_supplier_saf_target_is_extracted() -> None:
+    report = audit_text(
+        "We updated our Supplier Code of Conduct to request that suppliers "
+        "purchase SAF for Microsoft-related travel where possible by 2030."
+    )
+    assert report.summary.commitment_count == 1
+    commitment = report.commitments[0]
+    assert commitment.category == "E"
+    assert commitment.facts.target_year == 2030
+
+
+def test_target_definition_or_achievement_footnote_is_not_a_commitment() -> None:
+    report = audit_text(
+        "This category represents more than 90% of the renewable energy "
+        "applied to achieve our 2025 target."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_authoritative_target_cell_without_target_word_is_accepted() -> None:
+    blocks = [
+        DocumentBlock(
+            block_id="b00001",
+            text="Operate on carbon-free energy 24/7 by 2030.",
+            paragraph_index=1,
+            page_number=10,
+            source_type="table",
+            table_role="target",
+        )
+    ]
+    document = IngestedDocument(
+        filename="target-table.pdf",
+        extension=".pdf",
+        sha256="target-table",
+        character_count=len(blocks[0].text),
+        blocks=blocks,
+    )
+    commitments = extract_commitments(document)
+    assert len(commitments) == 1
+    assert commitments[0].facts.target_year == 2030
+
+
+def test_energy_management_target_cells_are_accepted() -> None:
+    blocks = [
+        DocumentBlock(
+            block_id="b00001",
+            text=(
+                "Maintain or improve average annual fleet-wide PUE across "
+                "Google data centers year over year."
+            ),
+            paragraph_index=1,
+            page_number=9,
+            source_type="table",
+            table_role="target",
+        ),
+        DocumentBlock(
+            block_id="b00002",
+            text=(
+                "Maintain ISO 50001 energy management system certification "
+                "for Google-owned data centers."
+            ),
+            paragraph_index=2,
+            page_number=9,
+            source_type="table",
+            table_role="target",
+        ),
+    ]
+    document = IngestedDocument(
+        filename="energy-management.pdf",
+        extension=".pdf",
+        sha256="energy-management",
+        character_count=sum(len(block.text) for block in blocks),
+        blocks=blocks,
+    )
+    assert len(extract_commitments(document)) == 2
+
+
+def test_water_replenishment_percentage_above_100_is_preserved() -> None:
+    blocks = [
+        DocumentBlock(
+            block_id="b00001",
+            text=(
+                "Replenish 120% of the water we consume across our offices "
+                "and data centers."
+            ),
+            paragraph_index=1,
+            page_number=9,
+            source_type="table",
+            table_role="target",
+        )
+    ]
+    document = IngestedDocument(
+        filename="water-target.pdf",
+        extension=".pdf",
+        sha256="water-target",
+        character_count=len(blocks[0].text),
+        blocks=blocks,
+    )
+    commitments = extract_commitments(document)
+    assert len(commitments) == 1
+    assert commitments[0].facts.target_percentages == [120.0]
+
+
+def test_zero_waste_goals_with_different_scopes_remain_distinct() -> None:
+    blocks = [
+        DocumentBlock(
+            block_id="b00001",
+            text=(
+                "Achieve Zero Waste to Landfill for our global data center operations."
+            ),
+            paragraph_index=1,
+            page_number=9,
+            source_type="table",
+            table_role="target",
+        ),
+        DocumentBlock(
+            block_id="b00002",
+            text=(
+                "Achieve UL 2799 Zero Waste to Landfill certification at all "
+                "final assembly manufacturing sites by 2022."
+            ),
+            paragraph_index=2,
+            page_number=11,
+            source_type="table",
+            table_role="target",
+        ),
+    ]
+    document = IngestedDocument(
+        filename="zero-waste-scopes.pdf",
+        extension=".pdf",
+        sha256="zero-waste-scopes",
+        character_count=sum(len(block.text) for block in blocks),
+        blocks=blocks,
+    )
+    assert len(extract_commitments(document)) == 2
+
+
+def test_historical_range_statistic_is_not_a_commitment() -> None:
+    report = audit_text(
+        "From 2010 to 2021, we signed more than 60 agreements totaling more "
+        "than 7 GW of renewable energy."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_cumulative_footnote_is_not_a_commitment() -> None:
+    report = audit_text(
+        "Based on our cumulative renewable electricity purchased in "
+        "megawatt-hours (MWh) from 2012 to 2021."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_target_year_is_inferred_from_the_same_commitment_block() -> None:
+    blocks = [
+        DocumentBlock(
+            block_id="b00001",
+            text=(
+                "Our commitment to become water positive by 2030 includes "
+                "reducing water use. Reduced global datacenter water usage "
+                "effectiveness by 25% from the 2022 baseline, progressing "
+                "toward our 40% reduction target."
+            ),
+            paragraph_index=1,
+            page_number=62,
+        )
+    ]
+    document = IngestedDocument(
+        filename="same-block.pdf",
+        extension=".pdf",
+        sha256="same-block",
+        character_count=len(blocks[0].text),
+        blocks=blocks,
+    )
+    commitments = extract_commitments(document)
+    water_goal = next(
+        item for item in commitments if item.facts.target_percentages == [40.0]
+    )
+    assert water_goal.facts.baseline_year == 2022
+    assert water_goal.facts.target_year == 2030
+
+
+def test_chart_target_year_ignores_report_publication_year() -> None:
+    blocks = [
+        DocumentBlock(
+            block_id="b00001",
+            text=(
+                "Reducing campus waste supports our 90% operational waste "
+                "diversion target."
+            ),
+            paragraph_index=1,
+            page_number=37,
+        ),
+        DocumentBlock(
+            block_id="b00002",
+            text="2026",
+            paragraph_index=2,
+            page_number=37,
+        ),
+        DocumentBlock(
+            block_id="b00003",
+            text="2030",
+            paragraph_index=3,
+            page_number=37,
+        ),
+        DocumentBlock(
+            block_id="b00004",
+            text="TARGET",
+            paragraph_index=4,
+            page_number=37,
+        ),
+    ]
+    document = IngestedDocument(
+        filename="chart.pdf",
+        extension=".pdf",
+        sha256="chart-year",
+        character_count=sum(len(block.text) for block in blocks),
+        blocks=blocks,
+    )
+    commitment = extract_commitments(document)[0]
+    assert commitment.facts.target_year == 2030
+
+
+def test_progress_header_year_is_not_inferred_as_target_year() -> None:
+    blocks = [
+        DocumentBlock(
+            block_id="b00001",
+            text="Achieve zero waste to landfill for our data center operations.",
+            paragraph_index=1,
+            page_number=9,
+            source_type="table",
+            table_role="target",
+        ),
+        DocumentBlock(
+            block_id="b00002",
+            text="2021 progress",
+            paragraph_index=2,
+            page_number=9,
+        ),
+        DocumentBlock(
+            block_id="b00003",
+            text="TARGET",
+            paragraph_index=3,
+            page_number=9,
+        ),
+    ]
+    document = IngestedDocument(
+        filename="progress-year.pdf",
+        extension=".pdf",
+        sha256="progress-year",
+        character_count=sum(len(block.text) for block in blocks),
+        blocks=blocks,
+    )
+    commitment = extract_commitments(document)[0]
+    assert commitment.facts.target_year is None
+
+
+def test_corrupted_multi_column_table_fragment_is_rejected() -> None:
+    report = audit_text(
+        "B Capital GoodsWe are working to lower those barriers through clearer "
+        "standards, better tools, C Fuel- and Energy-Related Activities "
+        "(Market-Based)stronger partnerships, and access to Conduct to request "
+        "that suppliers purchase SAF for 5.30% D Upstream Transportation and "
+        "Distributiondecarbonization solutions."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_goal_phrases_are_deduplicated_across_paraphrases() -> None:
+    blocks = [
+        DocumentBlock(
+            block_id="b00001",
+            text=(
+                "Become carbon negative by 2030 by reducing emissions across "
+                "our operations and value chain."
+            ),
+            paragraph_index=1,
+            page_number=8,
+        ),
+        DocumentBlock(
+            block_id="b00002",
+            text=(
+                "Reducing supplier emissions will advance our 2030 carbon "
+                "negative commitment through procurement and partnerships."
+            ),
+            paragraph_index=2,
+            page_number=55,
+        ),
+        DocumentBlock(
+            block_id="b00003",
+            text=(
+                "Become water positive by 2030 by replenishing more water than "
+                "we withdraw."
+            ),
+            paragraph_index=3,
+            page_number=8,
+        ),
+        DocumentBlock(
+            block_id="b00004",
+            text=(
+                "Our commitment to become water positive by 2030 recognizes the "
+                "essential role water plays in communities."
+            ),
+            paragraph_index=4,
+            page_number=62,
+        ),
+    ]
+    document = IngestedDocument(
+        filename="duplicates.pdf",
+        extension=".pdf",
+        sha256="duplicate-goals",
+        character_count=sum(len(block.text) for block in blocks),
+        blocks=blocks,
+    )
+    commitments = extract_commitments(document)
+    assert len(commitments) == 2
+    assert {item.facts.target_year for item in commitments} == {2030}
+
+
+def test_duplicate_merging_keeps_more_complete_target_metadata() -> None:
+    blocks = [
+        DocumentBlock(
+            block_id="b00001",
+            text=(
+                "Microsoft is working in support of our 90% operational waste "
+                "diversion target."
+            ),
+            paragraph_index=1,
+            page_number=26,
+        ),
+        DocumentBlock(
+            block_id="b00002",
+            text=(
+                "Microsoft is working to achieve a 90% operational waste "
+                "diversion target by 2030."
+            ),
+            paragraph_index=2,
+            page_number=37,
+        ),
+    ]
+    document = IngestedDocument(
+        filename="duplicate-metadata.pdf",
+        extension=".pdf",
+        sha256="duplicate-metadata",
+        character_count=sum(len(block.text) for block in blocks),
+        blocks=blocks,
+    )
+    commitments = extract_commitments(document)
+    assert len(commitments) == 1
+    assert commitments[0].facts.target_year == 2030
+
+
+def test_net_zero_paraphrases_merge_and_keep_baseline() -> None:
+    blocks = [
+        DocumentBlock(
+            block_id="b00001",
+            text=(
+                "Achieve net-zero emissions across our operations and value "
+                "chain by 2030."
+            ),
+            paragraph_index=1,
+            page_number=4,
+        ),
+        DocumentBlock(
+            block_id="b00002",
+            text=(
+                "As part of our goal to achieve net-zero emissions by 2030, "
+                "we will reduce emissions versus our 2019 baseline."
+            ),
+            paragraph_index=2,
+            page_number=5,
+        ),
+    ]
+    document = IngestedDocument(
+        filename="net-zero.pdf",
+        extension=".pdf",
+        sha256="net-zero",
+        character_count=sum(len(block.text) for block in blocks),
+        blocks=blocks,
+    )
+    commitments = extract_commitments(document)
+    assert len(commitments) == 1
+    assert commitments[0].facts.target_year == 2030
+    assert commitments[0].facts.baseline_year == 2019
+
+
+def test_commitment_does_not_borrow_cross_page_boilerplate_evidence() -> None:
+    blocks = [
+        DocumentBlock(
+            block_id="b00001",
+            text="We commit to reduce operational emissions by 50% by 2030.",
+            paragraph_index=1,
+            page_number=1,
+        ),
+        DocumentBlock(
+            block_id="b00002",
+            text=(
+                "Forward-looking statements are subject to US securities law. "
+                "We undertake no obligation to update or revise publicly any "
+                "forward-looking statements. The board provides general oversight."
+            ),
+            paragraph_index=2,
+            page_number=2,
+        ),
+    ]
+    document = IngestedDocument(
+        filename="context.pdf",
+        extension=".pdf",
+        sha256="context-scope",
+        character_count=sum(len(block.text) for block in blocks),
+        blocks=blocks,
+    )
+    report = audit_document(document)
+    commitment = report.commitments[0]
+    checks = {
+        check.key: check
+        for dimension in commitment.dimensions
+        for check in dimension.checks
+    }
+    assert checks["binding"].status.value == "missing"
+    assert checks["review"].status.value == "missing"
+    assert checks["trigger"].status.value == "missing"
+    assert all(
+        evidence.page_number == 1
+        for check in checks.values()
+        for evidence in check.evidence
+    )

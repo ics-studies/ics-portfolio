@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — ESG extraction and evidence aggregation repair
+
+- Switched layout-sensitive PDF pages to geometric word-region reconstruction.
+- Assigned target/progress table roles by column position rather than row
+  proximity.
+- Propagated rotated-text warnings into machine-readable document output.
+- Limited commitment-level CRV evidence to the commitment page and matching
+  context, removing report-wide disclaimer and methodology false positives.
+- Added historical-range, progress-year, achievement, footnote and
+  definition filters.
+- Added goal fingerprints, scope-aware duplicate handling and merged metadata
+  preservation.
+- Added regression tests and a two-report external quality gate.
+
 ## 1.0.1 — public distribution correction
 
 - Replaced the mixed two-product catalog with a five-product portfolio that

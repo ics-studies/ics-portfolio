@@ -8,8 +8,11 @@ import pytest
 from docx import Document
 
 from esg_commitment_audit.ingest import (
+    _assign_layout_table_roles,
     _layout_text_regions,
+    _rotation_warnings,
     _table_role_map,
+    _TextRegion,
     ingest_bytes,
     ingest_path,
 )
@@ -299,3 +302,38 @@ def test_layout_text_regions_propagate_target_and_progress_roles() -> None:
         "2024年已达到52%" in region.text and region.table_role == "progress"
         for region in regions
     )
+
+
+def test_rotation_warning_is_exposed_for_machine_report() -> None:
+    page = type(
+        "Page",
+        (),
+        {
+            "chars": [
+                {"text": "A", "upright": True},
+                {"text": "B", "upright": False},
+            ]
+        },
+    )()
+
+    warnings = _rotation_warnings(7, page)
+
+    assert warnings == [
+        "Page 7: rotated text discovered in 1 characters; extraction may be incomplete."
+    ]
+
+
+def test_table_headers_assign_roles_by_column_not_row_proximity() -> None:
+    regions = [
+        _TextRegion(34, 0, 58, 8, "Target"),
+        _TextRegion(265, 0, 298, 8, "Deadline"),
+        _TextRegion(319, 0, 371, 8, "2021 progress"),
+        _TextRegion(553, 0, 576, 8, "Status"),
+        _TextRegion(34, 20, 225, 40, "Reduce emissions by 50% by 2030."),
+        _TextRegion(320, 20, 532, 40, "In 2021 emissions increased."),
+    ]
+
+    _assign_layout_table_roles(regions)
+
+    assert regions[4].table_role == "target"
+    assert regions[5].table_role == "progress"

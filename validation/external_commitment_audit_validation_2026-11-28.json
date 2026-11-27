@@ -1,0 +1,62 @@
+{
+  "gate": "external_commitment_audit_quality",
+  "date": "2026-11-28",
+  "methodology": "CRV-ESG-structure-v0.2",
+  "thresholds": {
+    "minimum_unique_candidate_precision": 0.9,
+    "minimum_targeted_recall": 0.85,
+    "maximum_duplicate_rate": 0.05,
+    "maximum_false_positive_rate": 0.1,
+    "maximum_cross_report_boilerplate_evidence": 0,
+    "warning_propagation_required": true
+  },
+  "samples": [
+    {
+      "id": "microsoft-2026-environmental-regression",
+      "role": "regression",
+      "publisher": "Microsoft",
+      "report": "2026 Environmental Sustainability Report",
+      "source_url": "https://aka.ms/SustainabilityReport2026",
+      "pages": 66,
+      "pdf_sha256": "20918e9fc4a02241f55d12f1f5b6228a832b706499f9963a1a3f91e3d3e693ba",
+      "audit_sha256": "6a690860f5819dc231fe41f110e239a2a7fd806e45c4bc7e5aa1e1b8d79b9854",
+      "candidates": 12,
+      "unique_valid_commitments": 12,
+      "manual_target_reference_count": 12,
+      "manual_targets_recalled": 12,
+      "duplicates": 0,
+      "false_positives": 0,
+      "unique_candidate_precision": 1.0,
+      "targeted_recall": 1.0,
+      "cross_report_boilerplate_evidence": 0,
+      "present_dimension_checks": 39,
+      "expected_rotated_text_warnings": 6,
+      "propagated_rotated_text_warnings": 6,
+      "pass": true
+    },
+    {
+      "id": "google-2022-environmental-holdout",
+      "role": "holdout",
+      "publisher": "Google",
+      "report": "2022 Environmental Report",
+      "source_url": "https://www.gstatic.com/gumdrop/sustainability/google-2022-environmental-report.pdf",
+      "pages": 17,
+      "pdf_sha256": "ee666a50db325eba073ae97344290cedb1d67ed16a29e34e366597334e9705df",
+      "audit_sha256": "5e3f18680cf301deb0b50e65257a920bab62bfa90c4f69be1997f34ff9151277",
+      "candidates": 21,
+      "unique_valid_commitments": 21,
+      "manual_target_reference_count": 21,
+      "manual_targets_recalled": 21,
+      "duplicates": 0,
+      "false_positives": 0,
+      "unique_candidate_precision": 1.0,
+      "targeted_recall": 1.0,
+      "cross_report_boilerplate_evidence": 0,
+      "present_dimension_checks": 46,
+      "expected_rotated_text_warnings": 0,
+      "propagated_rotated_text_warnings": 0,
+      "pass": true
+    }
+  ],
+  "overall_pass": true
+}

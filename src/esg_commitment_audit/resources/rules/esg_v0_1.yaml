@@ -1,4 +1,4 @@
-version: "0.2.0"
+version: "0.3.0"
 
 weights:
   default:
@@ -82,6 +82,11 @@ categories:
       - scope 2
       - scope 3
       - tco2e
+      - carbon-free energy
+      - commuting
+      - ev charging
+      - sustainable choice
+      - living building challenge
       - 气候
       - 碳
       - 排放
@@ -99,6 +104,9 @@ categories:
       - renewable energy
       - energy efficiency
       - clean energy
+      - carbon-free energy
+      - pue
+      - iso 50001
       - 可再生能源
       - 清洁能源
       - 能效
@@ -109,6 +117,9 @@ categories:
       - water use
       - water withdrawal
       - water intensity
+      - water consumption
+      - water replenishment
+      - replenish water
       - 用水
       - 水资源
       - 取水
@@ -302,15 +313,18 @@ reporting_terms:
 
 binding_terms:
   - regulatory requirement
+  - required by regulation
+  - required by law
+  - legal requirement
   - legally binding
   - contractual
   - sustainability-linked loan
   - linked to remuneration
   - stock exchange rule
-  - law
-  - regulation
   - 法律约束
   - 监管要求
+  - 法律要求
+  - 法规要求
   - 合同约定
   - 可持续发展挂钩贷款
   - 与薪酬挂钩
