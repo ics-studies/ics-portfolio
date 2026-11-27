@@ -1,0 +1,46 @@
+{
+  "name": "ai-alignment-revisability-audit",
+  "version": "0.6.2",
+  "description": "Review AI policy revision authority, rollback, oversight, and sealed operating evidence through the ICS hosted API.",
+  "author": {
+    "name": "Xue Zhi Xin (ICS-TEC)",
+    "url": "https://github.com/ics-studies"
+  },
+  "homepage": "https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-audit",
+  "repository": "https://github.com/ics-studies/ai-alignment-revisability-audit",
+  "license": "Apache-2.0",
+  "keywords": [
+    "ai",
+    "alignment",
+    "governance",
+    "revisability",
+    "rollback",
+    "evidence"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "AI Alignment Revisability Audit",
+    "shortDescription": "Audit AI revision authority, rollback, oversight, and evidence",
+    "longDescription": "A dedicated AI-governance plugin for policies, constitutions, model cards, and governance frameworks. It checks 28 written controls for authority, revision, version history, rollback, affected-party safeguards, monitoring, oversight, and technical evidence. Five industry profiles and sealed evidence-pack review are included. The plugin is free; hosted audits require a matching AI API key.",
+    "developerName": "Xue Zhi Xin (ICS-TEC)",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-audit",
+    "privacyPolicyURL": "https://esg-commitment-audit-api.franka328162810.workers.dev/privacy",
+    "termsOfServiceURL": "https://esg-commitment-audit-api.franka328162810.workers.dev/terms",
+    "defaultPrompt": [
+      "Use $ai-alignment-revisability-audit to review this AI policy for authority, revision, rollback, and evidence gaps."
+    ],
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg",
+    "screenshots": [
+      "./assets/cover.png",
+      "./assets/thumbnail.png"
+    ],
+    "brandColor": "#16B8A6"
+  }
+}

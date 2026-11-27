@@ -1,0 +1,32 @@
+{
+  "name": "ics-tec",
+  "interface": {
+    "displayName": "ICS-TEC"
+  },
+  "plugins": [
+    {
+      "name": "ai-alignment-revisability-audit",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ai-alignment-revisability-audit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "esg-commitment-audit",
+      "source": {
+        "source": "local",
+        "path": "./plugins/esg-commitment-audit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

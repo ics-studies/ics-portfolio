@@ -1,0 +1,61 @@
+{
+  "event_id": "fcp-example-001",
+  "title": "Multi-station candidate signal review",
+  "signal": {
+    "independent_detections": 2,
+    "reproducible": true,
+    "terrestrial_interference_excluded": true,
+    "instrumental_artifact_excluded": true,
+    "astrophysical_explanation_excluded": false,
+    "narrowband": true,
+    "directionality": 0.82,
+    "information_content": 0.68,
+    "notes": [
+      "Synthetic scenario for protocol demonstration",
+      "Natural astrophysical explanations remain under review"
+    ]
+  },
+  "translation": {
+    "source_id": "synthetic-signal-001",
+    "options": [
+      {
+        "option_id": "technical-primer",
+        "meaning": "The structure may be a technical primer",
+        "assumptions": [
+          "The repeated sequence is intentional"
+        ],
+        "cultural_perspective": "engineering",
+        "confidence": 0.22
+      },
+      {
+        "option_id": "natural-periodicity",
+        "meaning": "The structure may be an unfamiliar natural periodicity",
+        "assumptions": [
+          "Incomplete astrophysical exclusion"
+        ],
+        "cultural_perspective": "astronomy",
+        "confidence": 0.38
+      }
+    ],
+    "untranslatable_segments": [
+      "Synthetic segment epsilon"
+    ],
+    "ambiguity_notes": [
+      "No interpretation is treated as confirmed"
+    ]
+  },
+  "coordination": {
+    "jurisdictions": [
+      "international",
+      "host-country"
+    ],
+    "organizations": [
+      "independent observatory network",
+      "national scientific authority"
+    ],
+    "national_security_sensitive": true,
+    "religious_or_cultural_sensitivity": true,
+    "dispute_resolution_route": "joint scientific correction board",
+    "audit_log_public": true
+  }
+}

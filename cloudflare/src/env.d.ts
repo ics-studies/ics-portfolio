@@ -1,0 +1,16 @@
+interface Env {
+  ESG_INTERNAL_TOKEN: string;
+  ESG_ADMIN_TOKEN: string;
+  ESG_STRIPE_WEBHOOK_SECRET?: string;
+  ESG_GENERIC_WEBHOOK_SECRET?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_PRICE_STARTER?: string;
+  STRIPE_PRICE_PRO?: string;
+  ESG_GUMROAD_ENCRYPTION_KEY?: string;
+  GUMROAD_PRODUCT_ID?: string;
+  GUMROAD_AI_PRODUCT_ID?: string;
+  GUMROAD_API_URL: string;
+  MAX_UPLOAD_BYTES: string;
+  MAX_EVIDENCE_PACK_BYTES: string;
+  AI_FOUNDING_SEAT_LIMIT: string;
+}

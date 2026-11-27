@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-27",
+  "status": "sanitized_public_subset",
+  "public_language": "English",
+  "included_products": [
+    "ai-alignment-revisability-audit",
+    "esg-commitment-audit",
+    "cre-os",
+    "ds-eos",
+    "fcp-stack"
+  ],
+  "excluded": [
+    "internal calibration data and expected-grade splits",
+    "holdout registries and private benchmarks",
+    "Chinese manuals and bilingual controlled masters",
+    "internal legal, commercial and release-review notes",
+    "customer data, credentials and unpublished manuscripts"
+  ],
+  "file_count": 208
+}

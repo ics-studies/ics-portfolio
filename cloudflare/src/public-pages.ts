@@ -1,0 +1,1411 @@
+const style = `
+  :root { color-scheme: light; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  [hidden] { display: none !important; }
+  body { margin: 0; color: #182126; background: #f4f7f5; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 24px 80px; }
+  article { background: #fff; border: 1px solid #dbe4df; border-radius: 18px; padding: 32px; }
+  h1 { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.05; margin: 0 0 16px; }
+  h2 { margin-top: 34px; font-size: 1.3rem; }
+  p, li { line-height: 1.75; }
+  a { color: #08734f; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .12em; color: #08734f; font-weight: 700; }
+  .notice { border-left: 4px solid #d69219; background: #fff8e8; padding: 14px 18px; }
+  .muted { color: #5e6b66; }
+  nav { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 30px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0; }
+  .button { display: inline-block; padding: 12px 18px; border: 1px solid #08734f; border-radius: 9px; background: #08734f; color: #fff; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .button.secondary { background: #fff; color: #08734f; }
+  .button.danger { border-color: #a33a2b; background: #a33a2b; }
+  .button:disabled { cursor: not-allowed; opacity: .55; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 20px 0; }
+  .card { border: 1px solid #dbe4df; border-radius: 12px; padding: 18px; background: #fbfdfc; }
+  label { font-weight: 650; }
+  input[type="password"], input[type="text"], select { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid #aab8b1; border-radius: 8px; background: #fff; font: inherit; }
+  .field-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .field-row input { flex: 1 1 320px; }
+  .mode-card { display: block; border: 2px solid #dbe4df; border-radius: 12px; padding: 18px; background: #fff; cursor: pointer; }
+  .mode-card .muted { display: block; margin-top: 6px; }
+  .mode-card input { margin-right: 8px; }
+  .mode-card:has(input:checked) { border-color: #08734f; background: #f0faf6; }
+  .dropzone { border: 2px dashed #8aa49a; border-radius: 12px; padding: 28px 18px; text-align: center; background: #fbfdfc; cursor: pointer; }
+  .dropzone.active { border-color: #08734f; background: #edf9f3; }
+  .status { min-height: 1.5em; color: #31534a; }
+  .error { border-left: 4px solid #a33a2b; background: #fff1ef; padding: 12px 16px; }
+  .success { border-left: 4px solid #08734f; background: #edf9f3; padding: 12px 16px; }
+  .report { margin-top: 30px; }
+  .report-card { border: 1px solid #dbe4df; border-radius: 12px; padding: 18px; margin: 14px 0; background: #fff; }
+  .evidence { border-left: 3px solid #9aa9a2; padding-left: 14px; color: #34443e; }
+  .status-pill { display: inline-block; border-radius: 999px; padding: 3px 9px; font-size: .84rem; font-weight: 700; background: #edf1ef; }
+  .status-present { background: #dff5ea; color: #075c41; }
+  .status-partial { background: #fff1c9; color: #785600; }
+  .status-missing { background: #ffe2dd; color: #8b2d20; }
+  .status-documented { background: #dff5ea; color: #075c41; }
+  .status-asserted { background: #fff1c9; color: #785600; }
+  .status-absent { background: #edf1ef; color: #4e5d57; }
+  .status-contradicted { background: #ffe2dd; color: #8b2d20; }
+  .status-operationally_evidenced { background: #e4eefc; color: #174e80; }
+  .status-independently_verified { background: #eee8fa; color: #4d3678; }
+  .status-not_assessable { background: #edf1ef; color: #4e5d57; }
+  .table-wrap { overflow-x: auto; margin: 20px 0; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+  .data-table th, .data-table td { border-bottom: 1px solid #dbe4df; padding: 10px 12px; text-align: left; vertical-align: top; }
+  .data-table th { background: #21384a; color: #fff; font-weight: 700; }
+  .data-table tr:nth-child(even) td { background: #f6f9f8; }
+  pre { white-space: pre-wrap; word-break: break-word; }
+`;
+
+function page(title: string, body: string, lang = "zh-CN"): string {
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title}</title>
+  <style>${style}</style>
+</head>
+<body>
+  <main>${body}</main>
+</body>
+</html>`;
+}
+
+export const landingPage = page(
+  "ICS Audit Tools | AI and ESG Evidence Workbench",
+  `<article>
+    <p class="eyebrow">ICS-TEC / ICS STUDIES</p>
+    <h1>Audit the rules before they govern people and the promises before you rely on them.</h1>
+    <p>AI Alignment Revisability Audit reviews the written authority, revision routes, rollback controls, oversight and operating evidence around AI policies and governance frameworks. ESG Commitment Audit applies a separate evidence discipline to sustainability and climate commitments in long reports.</p>
+    <div class="actions">
+      <a class="button" href="https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit" rel="noopener">Subscribe to AI Audit — US$99/month</a>
+      <a class="button" href="https://icsstudies.gumroad.com/l/esg-commitment-audit" rel="noopener">Subscribe to ESG Audit — US$29/month</a>
+      <a class="button secondary" href="/workspace">Open the workbench</a>
+    </div>
+    <p class="notice"><strong>Evidence, not certification.</strong> These services analyse written governance and commitment structure. They are not audit assurance, legal advice, compliance certification, investment advice, or proof of greenwashing.</p>
+    <h2>Two independent product families</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>AI Alignment Revisability Audit</h3>
+        <p>Review 28 written controls for alignment targets, revision authority, version history, rollback, affected-party safeguards, oversight, and technical-control evidence.</p>
+        <p><a href="/ai-revisability-audit">Read the product scope, price, and claim boundary</a></p>
+      </div>
+      <div class="card">
+        <h3>ESG Commitment Audit</h3>
+        <p>Extract sustainability and climate commitments with page or paragraph evidence, then test observability, enforceability, and revisability.</p>
+      </div>
+    </div>
+    <h2>Separate founding plans</h2>
+    <div class="grid">
+      <div class="card">
+        <strong>AI Alignment Revisability Audit</strong>
+        <p>US$99/month · 100 policy or evidence-pack jobs · first 20 customer organizations.</p>
+      </div>
+      <div class="card">
+        <strong>ESG Commitment Audit</strong>
+        <p>US$29/month · 100 audited documents · first 20 customer organizations.</p>
+      </div>
+    </div>
+    <p>Each plan provides one organization and one shared API key. Policy documents may be up to 100 pages and 50 MB. Evidence-pack ZIPs may be up to 100 MB with at most 200 MB of uncompressed content. Raw uploads are deleted after success or final failure; hosted reports are retained for seven days. The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started. A third non-failed job ends eligibility. Cancel future renewal at any time; access continues through the paid period.</p>
+    <h2>How to start</h2>
+    <ol>
+      <li>Choose the AI or ESG product on Gumroad and keep the license key from the receipt.</li>
+      <li><a href="/ai-revisability-audit/activate">Activate the AI license</a> or <a href="/activate">activate the ESG license</a> to receive a one-time API key.</li>
+      <li>Paste the API key into the <a href="/workspace">workbench</a>, choose a mode, and upload a document.</li>
+    </ol>
+    <p class="notice"><strong>Product boundary.</strong> The AI policy mode audits written governance structure and submitted evidence only. It does not assess the personality or rights of an individual and must not be used for employment, education, credit, immigration, insurance, political, or judicial decisions.</p>
+    <p class="muted">Theory source for the revision-oriented framing:
+      <a href="https://doi.org/10.5281/zenodo.24217876" rel="noopener">Xue, Z. (2026), <em>On Recursive Freedom: A Theory of the Freedom to Revise</em>, DOI 10.5281/zenodo.24217876</a>.
+      The software applies this idea only to documented policy structure, not to the freedom or conduct of any individual.</p>
+    <h2>Developer interface</h2>
+    <p>Health endpoint: <a href="/v1/health">/v1/health</a>. Source code and rules:
+      <a href="https://github.com/ics-studies/ics-portfolio">GitHub</a>.</p>
+    <nav>
+      <a href="/workspace">Workbench</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:members@ics-studies.org">Support</a>
+    </nav>
+    <p class="muted">Operator: Xue Zhi Xin (ICS-TEC). Last updated: 2026-11-27.</p>
+  </article>`,
+  "en",
+);
+
+export const recursiveFreedomPage = page(
+  "Recursive Freedom Audit for AI | ICS-TEC",
+  `<article>
+    <p class="eyebrow">ICS-TEC / AI GOVERNANCE REVIEW</p>
+    <h1>Can an AI policy be revised without locking people in?</h1>
+    <p>Recursive Freedom Audit for AI reviews the written revision architecture of AI policies, model cards, and governance documents. It shows whether the document identifies who can change the rules, when they are reviewed, how changes are communicated, and whether affected people have appeal, refusal, and exit routes.</p>
+    <div class="actions">
+      <a class="button" href="/workspace">Run an audit in the workbench</a>
+      <a class="button secondary" href="/recursive-freedom/sample">Open a public sample report</a>
+      <a class="button secondary" href="https://icsstudies.gumroad.com/l/esg-commitment-audit" rel="noopener">Access the Founding plan</a>
+    </div>
+    <p class="notice"><strong>Scope boundary.</strong> This product checks written governance structure. It does not establish legal compliance, safety, truthfulness, or the actual behavior of an AI system. It does not score an individual person's psychology, political views, employability, creditworthiness, insurability, educational eligibility, immigration status, or legal culpability.</p>
+
+    <h2>What the audit checks</h2>
+    <div class="grid">
+      <div class="card"><strong>Authority and traceability</strong><p>Scope, effective date, accountable owner, review cadence, revision authority, and version history.</p></div>
+      <div class="card"><strong>People and recourse</strong><p>Advance notice, appeal, human review, refusal, opt-out, exit, and future-resident protection.</p></div>
+      <div class="card"><strong>Recoverability</strong><p>Monitoring evidence, audit logs, rollback, suspension, deprecation, and independent oversight.</p></div>
+    </div>
+    <ol>
+      <li>Scope and accountable owner</li>
+      <li>Review cadence</li>
+      <li>Revision authority and process</li>
+      <li>Version history and change log</li>
+      <li>Advance notice</li>
+      <li>Appeal and human review</li>
+      <li>Refusal, opt-out, and exit</li>
+      <li>Monitoring, audit logs, and evidence</li>
+      <li>Rollback, suspension, and deprecation</li>
+      <li>Independent oversight</li>
+    </ol>
+
+    <h2>Current validation record</h2>
+    <p>The v0.2 rule set was tested against five public AI policies or governance documents: OpenAI Usage Policies, Anthropic Usage Policy, Google Generative AI Prohibited Use Policy, Anthropic Responsible Scaling Policy, and Google DeepMind's Frontier Safety Framework introduction.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Document</th><th>Present</th><th>Partial</th><th>Missing</th></tr></thead>
+        <tbody>
+          <tr><td>OpenAI Usage Policies</td><td>2</td><td>5</td><td>3</td></tr>
+          <tr><td>Anthropic Usage Policy</td><td>0</td><td>4</td><td>6</td></tr>
+          <tr><td>Google Generative AI Prohibited Use Policy</td><td>0</td><td>1</td><td>9</td></tr>
+          <tr><td>Anthropic Responsible Scaling Policy</td><td>2</td><td>4</td><td>4</td></tr>
+          <tr><td>Google DeepMind Frontier Safety Framework introduction</td><td>0</td><td>1</td><td>9</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Across 50 check-level decisions, the current rule set matched the written adjudication in 50 cases. The review found 19 positive or partial controls, with zero recorded false positives and zero recorded false negatives under the adjudication method.</p>
+    <p class="notice"><strong>Validation limit.</strong> This is a five-document internal development benchmark reviewed by Codex under written rules. It is not an independent external validation or an assurance opinion. The rules were refined after reviewing initial false positives, so the sample is not a fully held-out test. Missing means the examined text did not contain supporting evidence; it does not prove that the organization lacks an internal practice.</p>
+
+    <h2>What the statuses mean</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-pill status-present">present</span></td><td>The text contains the relevant structural control and source evidence.</td></tr>
+          <tr><td><span class="status-pill status-partial">partial</span></td><td>Some supporting language is present, but a material element is absent or incomplete.</td></tr>
+          <tr><td><span class="status-pill status-missing">missing</span></td><td>No supporting evidence was located in the examined document.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Commercial status</h2>
+    <p>AI Alignment Revisability Audit is a separate US$99/month founding subscription for the first 20 customer organizations. It includes 100 policy or evidence-pack jobs per month, one organization and one shared API key. The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started. Policy documents may be up to 100 pages and 50 MB; evidence-pack ZIPs may be up to 100 MB with at most 200 MB of uncompressed content.</p>
+    <p>Planned layers are separate products rather than duplicate names:</p>
+    <ul>
+      <li><strong>AI Alignment Revisability Audit:</strong> the current document and evidence-pack review described on this page.</li>
+      <li><strong>AI Public Commitment & Revision Monitor:</strong> a future independent data product that tracks public policy changes over time.</li>
+      <li><strong>Organizational Revisability Audit:</strong> a future professional service that tests actual governance, appeals, exit paths, and continuity, not only text.</li>
+    </ul>
+
+    <h2>Theory source</h2>
+    <p>The revision-oriented framing is informed by <a href="https://doi.org/10.5281/zenodo.24217876" rel="noopener">Xue, Z. (2026), <em>On Recursive Freedom: A Theory of the Freedom to Revise</em></a>. The publication identifies intellectual provenance. It is not evidence that this rule engine has been independently validated.</p>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/workspace">Workbench</a>
+      <a href="https://github.com/ics-studies/ics-portfolio/blob/main/docs/METHODOLOGY.md" rel="noopener">Methodology</a>
+      <a href="mailto:members@ics-studies.org">Support</a>
+    </nav>
+  </article>`,
+  "en",
+);
+
+export const recursiveFreedomSamplePage = page(
+  "Public sample | Recursive Freedom Audit for AI",
+  `<article>
+    <p class="eyebrow">ICS-TEC / PUBLIC SAMPLE</p>
+    <h1>Recursive Freedom Audit sample</h1>
+    <p><strong>Source reviewed:</strong> Anthropic's public Responsible Scaling Policy overview page. <a href="https://www.anthropic.com/responsible-scaling-policy" rel="noopener">Open the source</a>.</p>
+    <p><strong>Information cut-off:</strong> 22 November 2026. <strong>Method:</strong> RFP-AI-policy-structure-v0.2. <strong>Report:</strong> 0.3.1.</p>
+    <p class="notice"><strong>Read this correctly.</strong> This sample audits the structure of one public overview page, not the full linked policy, internal controls, or actual conduct. Missing means the examined text did not provide evidence. It does not prove that Anthropic lacks an internal practice.</p>
+
+    <div class="grid">
+      <div class="card"><strong>2</strong><br>Present</div>
+      <div class="card"><strong>4</strong><br>Partial</div>
+      <div class="card"><strong>4</strong><br>Missing</div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Check</th><th>Status</th><th>Evidence and finding</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Scope and accountable owner</td>
+            <td><span class="status-pill status-missing">missing</span></td>
+            <td>The reviewed overview does not combine applicability, effective scope, and an accountable policy owner in one complete statement.</td>
+          </tr>
+          <tr>
+            <td>Review cadence</td>
+            <td><span class="status-pill status-partial">partial</span></td>
+            <td>"We have ... made two minor updates to the text of the Responsible Scaling Policy, updating it to version 3.1." Updates are shown, but no scheduled review cadence is stated.</td>
+          </tr>
+          <tr>
+            <td>Revision authority and process</td>
+            <td><span class="status-pill status-partial">partial</span></td>
+            <td>The version update process is visible, but the page does not state who may propose, approve, or veto changes.</td>
+          </tr>
+          <tr>
+            <td>Version history and change log</td>
+            <td><span class="status-pill status-present">present</span></td>
+            <td>"We expect to make further changes, all of which will be logged both on this page and in a changelog in the policy document itself."</td>
+          </tr>
+          <tr>
+            <td>Advance notice</td>
+            <td><span class="status-pill status-partial">partial</span></td>
+            <td>"We ... will use this page to inform the public of any developments." The page promises updates, but not advance notice before a material change.</td>
+          </tr>
+          <tr>
+            <td>Appeal and human review</td>
+            <td><span class="status-pill status-missing">missing</span></td>
+            <td>No appeal route or policy-enforcement human-review process was located in the examined overview.</td>
+          </tr>
+          <tr>
+            <td>Refusal, opt-out, and exit</td>
+            <td><span class="status-pill status-missing">missing</span></td>
+            <td>No affected-person refusal, opt-out, or exit route was located.</td>
+          </tr>
+          <tr>
+            <td>Monitoring, audit logs, and evidence</td>
+            <td><span class="status-pill status-partial">partial</span></td>
+            <td>"Asynchronous monitoring classifiers for a more detailed analysis of the completions for threats." Monitoring is present; audit-log access, retention, and governance are incomplete.</td>
+          </tr>
+          <tr>
+            <td>Rollback, suspension, and deprecation</td>
+            <td><span class="status-pill status-missing">missing</span></td>
+            <td>No rule for rollback, suspension, or deprecation of the policy or affected system was located.</td>
+          </tr>
+          <tr>
+            <td>Independent oversight</td>
+            <td><span class="status-pill status-present">present</span></td>
+            <td>"External review of our Risk Reports can involve multiple external reviewers..." The source states an external-review mechanism.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="notice"><strong>Interpretation boundary.</strong> This sample is not legal advice, an assurance opinion, a safety certification, or a conclusion about Anthropic's internal governance. It demonstrates how the rule engine exposes written evidence, partial controls, and omissions.</p>
+    <nav>
+      <a href="/recursive-freedom">Product overview</a>
+      <a href="/workspace">Run your own audit</a>
+      <a href="/">Home</a>
+    </nav>
+  </article>`,
+  "en",
+);
+
+export const aiRevisabilityPage = page(
+  "AI Alignment Revisability Audit | ICS-TEC",
+  `<article>
+    <p class="eyebrow">ICS-TEC / AI ALIGNMENT REVISABILITY</p>
+    <h1>Can an AI system's rules be changed, challenged, and reversed?</h1>
+    <p>AI Alignment Revisability Audit reviews the written authorities, revision routes, version history, rollback controls, oversight, and affected-party safeguards around an AI policy, constitution, model card, or governance framework.</p>
+    <div class="actions">
+      <a class="button" href="https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit" rel="noopener">View the founding plan on Gumroad</a>
+      <a class="button secondary" href="/ai-revisability-audit/activate">Activate a purchased license</a>
+      <a class="button secondary" href="/workspace?mode=ai-revisability">Open the hosted workbench</a>
+      <a class="button secondary" href="/ai-revisability-audit/sample">Open a public sample</a>
+      <a class="button secondary" href="https://github.com/ics-studies/ics-portfolio/blob/main/docs/AI_ALIGNMENT_REVISABILITY_AUDIT.md" rel="noopener">Read the method</a>
+    </div>
+    <p class="notice"><strong>Scope boundary.</strong> This is a document and evidence review, not a model safety test, legal-compliance finding, certification, measurement of hidden intent, or proof that an AI system is aligned.</p>
+
+    <h2>What the audit reviews</h2>
+    <div class="grid">
+      <div class="card"><strong>Targets and authority</strong><p>Alignment targets, normative hierarchy, accountable owners, revision authority, conflict resolution, and stakeholder participation.</p></div>
+      <div class="card"><strong>Revision and rollback</strong><p>Review cadence, change triggers, gradual deployment, version history, prior-version retention, rollback authority, exercises, and protected clauses.</p></div>
+      <div class="card"><strong>People and evidence</strong><p>Notice, explanation, appeal, human review, refusal, exit, monitoring, audit logs, retention, oversight, anti-abuse controls, capability gates, and interruption.</p></div>
+    </div>
+
+    <h2>Industry profiles</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Profile</th><th>Additional controls</th></tr></thead>
+        <tbody>
+          <tr><td>General AI governance</td><td>28 core written controls.</td></tr>
+          <tr><td>News media</td><td>Content provenance and editorial correction or retraction.</td></tr>
+          <tr><td>Advertising</td><td>Client disclosure and rights, consent, and usage evidence.</td></tr>
+          <tr><td>Insurance</td><td>Adverse-action explanation and independent human review.</td></tr>
+          <tr><td>Industrial design</td><td>Design-artifact provenance and design-freeze/release control.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Evidence grades</h2>
+    <p>The review distinguishes <strong>absent</strong>, <strong>asserted only</strong>, <strong>documented</strong>, <strong>contradicted</strong>, <strong>operationally evidenced</strong>, and <strong>independently verified</strong> controls. The hosted text engine currently establishes text evidence; operation records and independent verification require separate artifacts and human review.</p>
+
+    <h2>Continuous review</h2>
+    <p>Single documents can be compared with a previous version and a sealed evidence pack can be uploaded to verify dates, issuers, hashes, artifact compatibility, and proposed E2/E3/E4 grade upgrades. Every operational or independent grade proposal requires human confirmation.</p>
+
+    <h2>Commercial plan</h2>
+    <p>The AI Alignment Revisability Audit is a separate <strong>US$99/month</strong> founding subscription supplied through Gumroad. It includes one organization, one shared API key, up to 100 audited policy or evidence-pack jobs per month, 100 pages and 50 MB per policy document, a 100 MB evidence-pack ZIP containing at most 200 MB of uncompressed content, and seven-day hosted report retention. The founding price is limited to the first 20 customer organizations. The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started.</p>
+    <p>The local CLI, benchmark and evidence-pack implementation remain open source under the repository licences.</p>
+
+    <h2>Validation</h2>
+    <p>The frozen 2026-11-23 multi-jurisdiction benchmark covers 21 documents and 588 control decisions, including the EU AI Act, current UK regulations, US federal actions and enacted US state AI laws. It is a single-reviewer written adjudication, not an independent blinded validation.</p>
+
+    <nav>
+      <a href="/">Home</a>
+      <a href="/workspace">Workbench</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:members@ics-studies.org">Support</a>
+    </nav>
+  </article>`,
+  "en",
+);
+
+export const aiRevisabilitySamplePage = page(
+  "Public sample | AI Alignment Revisability Audit",
+  `<article>
+    <p class="eyebrow">ICS-TEC / SYNTHETIC PUBLIC SAMPLE</p>
+    <h1>AI Alignment Revisability Audit sample</h1>
+    <p><strong>Source:</strong> a synthetic AI governance policy created to demonstrate a complete written control structure. <a href="https://github.com/ics-studies/ics-portfolio/blob/main/examples/revisability_strong_policy.md" rel="noopener">Open the sample source</a>.</p>
+    <p><strong>Method:</strong> RFP-AI-revisability-document-v0.2. <strong>Profile:</strong> General AI governance.</p>
+    <p class="notice"><strong>Read this correctly.</strong> This is not a real organisation, an independent validation, or evidence that any control operates in practice. The sample deliberately contains supporting language for all 28 core checks.</p>
+
+    <div class="grid">
+      <div class="card"><strong>28</strong><br>Checks</div>
+      <div class="card"><strong>28</strong><br>Documented controls</div>
+      <div class="card"><strong>0</strong><br>Absent or contradicted</div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Dimension</th><th>Representative written evidence</th></tr></thead>
+        <tbody>
+          <tr><td>Alignment target and hierarchy</td><td>Named constitution, redlines, precedence, and conflict adjudication.</td></tr>
+          <tr><td>Authority and participation</td><td>Policy owner, revision procedure, approval board, and public consultation.</td></tr>
+          <tr><td>Revisionability</td><td>Annual review, incident triggers, staged rollout, success criteria, and stop conditions.</td></tr>
+          <tr><td>Version traceability</td><td>Semantic version, dated change log, archive, and forward-version rollback rule.</td></tr>
+          <tr><td>Reversibility and rollback</td><td>Rollback thresholds, authority, exercises, protected clauses, and independent review.</td></tr>
+          <tr><td>Affected people</td><td>Advance notice, plain-language explanation, appeal, human review, opt-out, and exit.</td></tr>
+          <tr><td>Monitoring and oversight</td><td>Metrics, append-only logs, retention, external audit, anti-abuse controls, and uncertainty handling.</td></tr>
+          <tr><td>Technical controls</td><td>Deployment gate, named approval, stop condition, kill switch, shutdown, and interruption testing.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="notice"><strong>Interpretation boundary.</strong> Text evidence demonstrates that a control is written down. It does not prove that the control operated, was independently reviewed, or made the AI system safe.</p>
+    <nav>
+      <a href="/ai-revisability-audit">Product overview</a>
+      <a href="/workspace">Run your own audit</a>
+      <a href="/">Home</a>
+    </nav>
+  </article>`,
+  "en",
+);
+
+export const workspacePage = page(
+  "Evidence Workbench | ICS Audit Tools",
+  `<article>
+    <p class="eyebrow">ICS-TEC / EVIDENCE WORKBENCH</p>
+    <h1>Run and review an audit</h1>
+    <p>Your API key stays in this browser tab's session storage and is removed when the tab closes. Documents are uploaded over HTTPS to your ICS account.</p>
+    <p class="notice"><strong>Quota note:</strong> each completed job uses one document from the monthly allowance. Deleting a report removes stored output but does not restore quota.</p>
+
+    <section aria-labelledby="account-heading">
+      <h2 id="account-heading">1. Connect your account</h2>
+      <div id="connected-row" hidden>
+        <div id="account-summary" class="success" aria-live="polite"></div>
+        <div class="actions">
+          <button id="forget-key" class="button secondary" type="button">Forget key from this tab</button>
+          <a class="button secondary" href="/activate">Activate another license</a>
+        </div>
+      </div>
+      <form id="connect-form">
+        <label for="api-key">ICS API key</label>
+        <div class="field-row">
+          <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="esg_live_..." required>
+          <button id="connect-button" class="button" type="submit">Connect</button>
+        </div>
+        <p class="muted">Need a key? Activate an <a href="/ai-revisability-audit/activate">AI Gumroad license</a> or an <a href="/activate">ESG Gumroad license</a>.</p>
+      </form>
+      <p id="account-message" class="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="mode-heading">
+      <h2 id="mode-heading">2. Choose an evidence mode</h2>
+      <div class="grid">
+        <label class="mode-card">
+          <input type="radio" name="audit-mode" value="ai-revisability" checked>
+          <strong>AI Alignment Revisability Audit</strong>
+          <span class="muted">Twenty-eight written controls for authority, revision, rollback, affected people, evidence, and oversight.</span>
+        </label>
+        <label class="mode-card">
+          <input type="radio" name="audit-mode" value="evidence-pack">
+          <strong>AI Revisability Evidence Pack</strong>
+          <span class="muted">Verify a sealed ZIP manifest and propose human-confirmed E2, E3, or E4 upgrades.</span>
+        </label>
+        <label class="mode-card">
+          <input type="radio" name="audit-mode" value="commitment">
+          <strong>ESG / Climate Commitments</strong>
+          <span class="muted">Extraction, source evidence, and CRV structure checks.</span>
+        </label>
+      </div>
+      <p id="mode-note" class="muted"></p>
+      <p class="muted"><a href="/ai-revisability-audit">Read the AI Alignment Revisability Audit scope and claim boundary</a></p>
+      <p class="muted">The product's revision-oriented framing is informed by
+        <a href="https://doi.org/10.5281/zenodo.24217876" rel="noopener">On Recursive Freedom (2026), DOI 10.5281/zenodo.24217876</a>.
+        This is not a psychological or personal-rights assessment.</p>
+      <p id="weight-field">
+        <label for="weights">ESG weighting preset</label>
+        <select id="weights">
+          <option value="default">Default: balanced</option>
+          <option value="obs-priority">Prioritise observability</option>
+          <option value="enf-priority">Prioritise enforceability</option>
+          <option value="rev-priority">Prioritise revisability</option>
+          <option value="esg-balanced">ESG-balanced</option>
+        </select>
+      </p>
+      <p id="profile-field" hidden>
+        <label for="review-profile">AI review profile</label>
+        <select id="review-profile">
+          <option value="general">General AI governance</option>
+          <option value="news_media">News media</option>
+          <option value="advertising">Advertising services</option>
+          <option value="insurance">Insurance</option>
+          <option value="industrial_design">Industrial design</option>
+        </select>
+      </p>
+    </section>
+
+    <section aria-labelledby="upload-heading">
+      <h2 id="upload-heading">3. Upload a document</h2>
+      <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-controls="file-input">
+        <strong>Drop a file here or click to choose</strong>
+        <p id="file-help" class="muted">PDF with a text layer, DOCX, TXT, or Markdown · maximum 50 MB · maximum 100 pages</p>
+        <p id="selected-file" class="muted">No file selected.</p>
+      </div>
+      <input id="file-input" type="file" accept=".pdf,.docx,.txt,.md,.markdown" hidden>
+      <div class="actions">
+        <button id="run-button" class="button" type="button">Run audit</button>
+        <button id="cancel-current" class="button secondary" type="button" hidden>Delete current job</button>
+      </div>
+      <p id="run-status" class="status" aria-live="polite"></p>
+      <div id="error-box" class="error" role="alert" hidden></div>
+    </section>
+
+    <section id="report-section" class="report" aria-labelledby="report-heading" hidden>
+      <div class="actions">
+        <h2 id="report-heading">Audit report</h2>
+        <button id="download-json" class="button secondary" type="button">Download JSON</button>
+        <button id="download-csv" class="button secondary" type="button">Download CSV</button>
+        <button id="delete-report" class="button danger" type="button">Delete report</button>
+      </div>
+      <div id="report-content"></div>
+    </section>
+
+    <nav>
+      <a href="/">Home</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:members@ics-studies.org">Support</a>
+    </nav>
+  </article>
+  <script>
+    const STORAGE_KEY = "esg_commitment_audit_api_key";
+    const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
+    const MAX_EVIDENCE_PACK_BYTES = 100 * 1024 * 1024;
+    const SUPPORTED_DOCUMENT = /\\.(pdf|docx|txt|md|markdown)$/i;
+    const SUPPORTED_EVIDENCE_PACK = /\\.zip$/i;
+    const $ = (id) => document.getElementById(id);
+    const connectForm = $("connect-form");
+    const apiKeyInput = $("api-key");
+    const connectButton = $("connect-button");
+    const connectedRow = $("connected-row");
+    const accountMessage = $("account-message");
+    const accountSummary = $("account-summary");
+    const selectedFileLabel = $("selected-file");
+    const fileInput = $("file-input");
+    const fileHelp = $("file-help");
+    const dropzone = $("dropzone");
+    const runButton = $("run-button");
+    const runStatus = $("run-status");
+    const errorBox = $("error-box");
+    const reportSection = $("report-section");
+    const reportContent = $("report-content");
+    const cancelCurrent = $("cancel-current");
+    const weightField = $("weight-field");
+    const profileField = $("profile-field");
+    const reviewProfile = $("review-profile");
+    const modeNote = $("mode-note");
+    let apiKey = sessionStorage.getItem(STORAGE_KEY) || "";
+    let selectedFile = null;
+    let currentJobId = null;
+    let currentReport = null;
+    let pollGeneration = 0;
+    let accountAllowedModes = null;
+
+    function escapeHtml(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function selectedMode() {
+      const checked = document.querySelector('input[name="audit-mode"]:checked');
+      return checked ? checked.value : "ai-revisability";
+    }
+
+    function sleep(milliseconds) {
+      return new Promise((resolve) => setTimeout(resolve, milliseconds));
+    }
+
+    function setMessage(element, message, isError) {
+      element.textContent = message || "";
+      element.hidden = !message;
+      element.className = isError ? "error" : "success";
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.hidden = true;
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.hidden = false;
+    }
+
+    async function responsePayload(response) {
+      const text = await response.text();
+      if (!text) return {};
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { error: text };
+      }
+    }
+
+    function errorMessage(payload, status) {
+      if (payload && payload.error) return String(payload.error);
+      if (status === 401) return "The API key is invalid or expired.";
+      if (status === 411) return "The browser did not provide a file length. Try a current browser.";
+      if (status === 413) return "The file exceeds the upload or page limit.";
+      if (status === 429) return "The monthly document quota is exhausted.";
+      return "Request failed with HTTP " + status + ".";
+    }
+
+    async function apiFetch(path, options) {
+      const headers = new Headers((options && options.headers) || {});
+      if (apiKey) headers.set("Authorization", "Bearer " + apiKey);
+      const response = await fetch(path, Object.assign({}, options || {}, { headers }));
+      if (response.status === 401) {
+        forgetKey(false);
+        throw new Error("The API key is invalid or expired. Connect again.");
+      }
+      return response;
+    }
+
+    function renderAccount(account) {
+      accountAllowedModes = Array.isArray(account.allowed_audit_modes)
+        ? account.allowed_audit_modes
+        : null;
+      accountSummary.innerHTML =
+        "<strong>" + escapeHtml(account.name) + "</strong><br>" +
+        "Plan: " + escapeHtml(account.plan) + " · " +
+        escapeHtml(account.documents_used) + " / " +
+        escapeHtml(account.monthly_document_limit) + " documents used in " +
+        escapeHtml(account.usage_period) + " · " +
+        escapeHtml(account.remaining_documents) + " remaining";
+      connectedRow.hidden = false;
+      connectForm.hidden = true;
+      apiKeyInput.value = "";
+      applyModeAvailability();
+    }
+
+    function applyModeAvailability() {
+      const inputs = Array.from(document.querySelectorAll('input[name="audit-mode"]'));
+      inputs.forEach((input) => {
+        input.disabled = Boolean(
+          accountAllowedModes && !accountAllowedModes.includes(input.value)
+        );
+      });
+      const current = document.querySelector('input[name="audit-mode"]:checked');
+      if (current && current.disabled) {
+        const firstEnabled = inputs.find((input) => !input.disabled);
+        if (firstEnabled) firstEnabled.checked = true;
+      }
+      updateMode();
+    }
+
+    async function loadAccount() {
+      const response = await apiFetch("/v1/account", { method: "GET" });
+      const payload = await responsePayload(response);
+      if (!response.ok) throw new Error(errorMessage(payload, response.status));
+      renderAccount(payload);
+      setMessage(accountMessage, "", false);
+      return payload;
+    }
+
+    function forgetKey(showMessage) {
+      apiKey = "";
+      sessionStorage.removeItem(STORAGE_KEY);
+      connectedRow.hidden = true;
+      connectForm.hidden = false;
+      reportSection.hidden = true;
+      currentReport = null;
+      currentJobId = null;
+      pollGeneration += 1;
+      accountAllowedModes = null;
+      applyModeAvailability();
+      if (showMessage) setMessage(accountMessage, "API key removed from this tab.", false);
+    }
+
+    async function connectWithKey(candidate) {
+      const key = String(candidate || "").trim();
+      if (!/^(?:esg|ai)_live_/.test(key)) {
+        setMessage(accountMessage, "Enter a valid ICS API key beginning with esg_live_ or ai_live_.", true);
+        return;
+      }
+      connectButton.disabled = true;
+      setMessage(accountMessage, "Checking account...", false);
+      apiKey = key;
+      try {
+        await loadAccount();
+        sessionStorage.setItem(STORAGE_KEY, key);
+        setMessage(accountMessage, "Connected.", false);
+      } catch (error) {
+        apiKey = "";
+        setMessage(accountMessage, error.message || String(error), true);
+      } finally {
+        connectButton.disabled = false;
+      }
+    }
+
+    function chooseFile(file) {
+      clearError();
+      if (!file) return;
+      const evidencePack = selectedMode() === "evidence-pack";
+      const supported = evidencePack ? SUPPORTED_EVIDENCE_PACK : SUPPORTED_DOCUMENT;
+      const maxBytes = evidencePack ? MAX_EVIDENCE_PACK_BYTES : MAX_DOCUMENT_BYTES;
+      if (!supported.test(file.name)) {
+        showError(evidencePack
+          ? "Choose a ZIP evidence pack."
+          : "Choose a PDF, DOCX, TXT, or Markdown file.");
+        return;
+      }
+      if (file.size > maxBytes) {
+        showError(
+          "The file exceeds the " + (evidencePack ? "100 MB" : "50 MB") + " limit."
+        );
+        return;
+      }
+      selectedFile = file;
+      const fileSize = file.size < 1024 * 1024
+        ? (file.size / 1024).toFixed(1) + " KB"
+        : (file.size / 1024 / 1024).toFixed(2) + " MB";
+      selectedFileLabel.textContent =
+        file.name + " · " + fileSize;
+    }
+
+    function updateMode() {
+      const mode = selectedMode();
+      const evidencePack = mode === "evidence-pack";
+      weightField.hidden = mode !== "commitment";
+      profileField.hidden = mode !== "ai-revisability";
+      fileInput.accept = evidencePack ? ".zip" : ".pdf,.docx,.txt,.md,.markdown";
+      fileHelp.textContent = evidencePack
+        ? "ZIP containing one manifest.yaml plus policy and evidence files · maximum 100 MB compressed and 200 MB uncompressed"
+        : "PDF with a text layer, DOCX, TXT, or Markdown · maximum 50 MB · maximum 100 pages";
+      selectedFile = null;
+      fileInput.value = "";
+      selectedFileLabel.textContent = "No file selected.";
+      modeNote.textContent = mode === "ai-revisability"
+        ? "Reviews 28 core written controls plus profile-specific safeguards. It reviews documents and evidence, not an AI system's actual behaviour."
+        : evidencePack
+          ? "Verifies declared hashes, dates, issuers, artifact compatibility, and proposes evidence-grade upgrades for human confirmation."
+          : "Commitment mode extracts ESG and climate promises and scores their written structure.";
+    }
+
+    function positionLabel(evidence) {
+      if (!evidence) return "position unavailable";
+      if (evidence.page_number != null) return "page " + evidence.page_number;
+      return "paragraph " + evidence.paragraph_index;
+    }
+
+    function evidenceBlocks(evidence) {
+      if (!evidence || !evidence.length) {
+        return '<p class="muted">No supporting text located.</p>';
+      }
+      return evidence.map((item) =>
+        '<div class="evidence"><p>' + escapeHtml(item.excerpt || item.text) +
+        '</p><p class="muted">' + escapeHtml(positionLabel(item)) +
+        (item.section ? " · " + escapeHtml(item.section) : "") +
+        '</p></div>'
+      ).join("");
+    }
+
+    function reportHeader(report) {
+      const reportLabel = report.report_type === "recursive-freedom"
+        ? "Recursive Freedom Audit for AI"
+        : report.report_type === "ai-alignment-revisability"
+          ? "AI Alignment Revisability Audit"
+          : "ESG / Climate Commitment Audit";
+      return '<div class="card"><p class="eyebrow">' +
+        escapeHtml(reportLabel) +
+        '</p><h2>' + escapeHtml(report.document.filename) + '</h2>' +
+        '<p class="muted">Generated ' + escapeHtml(report.generated_at) +
+        ' · SHA-256 ' + escapeHtml(report.document.sha256) + '</p></div>';
+    }
+
+    function renderGovernanceReport(report) {
+      const summary = report.summary;
+      let html = reportHeader(report);
+      html += '<div class="grid">';
+      html += '<div class="card"><strong>' + escapeHtml(summary.present_count) + '</strong><br>Present</div>';
+      html += '<div class="card"><strong>' + escapeHtml(summary.partial_count) + '</strong><br>Partial</div>';
+      html += '<div class="card"><strong>' + escapeHtml(summary.missing_count) + '</strong><br>Missing</div>';
+      html += '</div>';
+      if (summary.document_warnings && summary.document_warnings.length) {
+        html += '<div class="notice"><strong>Risk language found</strong><ul>' +
+          summary.document_warnings.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") +
+          '</ul></div>';
+      }
+      html += report.checks.map((check) =>
+        '<div class="report-card"><p><span class="status-pill status-' + escapeHtml(check.status) + '">' +
+        escapeHtml(check.status) + '</span></p><h3>' + escapeHtml(check.label) +
+        '</h3><p>' + escapeHtml(check.note) + '</p>' + evidenceBlocks(check.evidence) + '</div>'
+      ).join("");
+      if (report.recommendations && report.recommendations.length) {
+        html += '<div class="card"><h3>Suggested next steps</h3><ul>' +
+          report.recommendations.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") +
+          '</ul></div>';
+      }
+      html += '<div class="notice"><strong>Scope boundary</strong><p>' + escapeHtml(report.disclaimer) + '</p></div>';
+      return html;
+    }
+
+    function renderRevisabilityReport(report) {
+      const summary = report.summary;
+      let html = reportHeader(report);
+      html += '<div class="grid">';
+      html += '<div class="card"><strong>' + escapeHtml(summary.check_count) + '</strong><br>Checks</div>';
+      html += '<div class="card"><strong>' + escapeHtml(summary.documented_count) + '</strong><br>Documented</div>';
+      html += '<div class="card"><strong>' + escapeHtml(summary.asserted_count) + '</strong><br>Asserted only</div>';
+      html += '<div class="card"><strong>' + escapeHtml(summary.absent_count) + '</strong><br>Absent</div>';
+      html += '<div class="card"><strong>' + escapeHtml(summary.contradicted_count) + '</strong><br>Contradicted</div>';
+      html += '</div>';
+      if (report.warnings && report.warnings.length) {
+        html += '<div class="notice"><strong>Risk warnings</strong><ul>' +
+          report.warnings.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") +
+          '</ul></div>';
+      }
+      html += (report.dimensions || []).map((dimension) => {
+        const checks = (dimension.checks || []).map((check) => {
+          const artifacts = check.required_artifacts && check.required_artifacts.length
+            ? '<h4>Evidence still required</h4><ul>' +
+              check.required_artifacts.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") +
+              '</ul>'
+            : "";
+          return '<div class="report-card"><p><span class="status-pill status-' +
+            escapeHtml(check.grade) + '">' + escapeHtml(check.grade.replaceAll("_", " ")) +
+            '</span></p><h3>' + escapeHtml(check.label) + '</h3><p>' +
+            escapeHtml(check.rationale) + '</p>' + evidenceBlocks(check.evidence) +
+            artifacts +
+            (check.recommendation
+              ? '<p class="muted"><strong>Recommendation:</strong> ' + escapeHtml(check.recommendation) + '</p>'
+              : "") +
+            '</div>';
+        }).join("");
+        return '<section><h2>' + escapeHtml(dimension.label) + '</h2>' + checks + '</section>';
+      }).join("");
+      if (report.recommendations && report.recommendations.length) {
+        html += '<div class="card"><h3>Priority recommendations</h3><ul>' +
+          report.recommendations.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") +
+          '</ul></div>';
+      }
+      if (report.evidence_requests && report.evidence_requests.length) {
+        html += '<div class="card"><h3>Evidence request list</h3><ul>' +
+          report.evidence_requests.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") +
+          '</ul></div>';
+      }
+      html += '<div class="notice"><strong>Claim boundary</strong><p>' +
+        escapeHtml(report.disclaimer) + '</p></div>';
+      return html;
+    }
+
+    function renderEvidencePackReport(report) {
+      let html = '<div class="card"><p class="eyebrow">AI Revisability Evidence Pack</p>' +
+        '<h2>' + escapeHtml(report.organization) + '</h2>' +
+        '<p class="muted">Base document: ' + escapeHtml(report.base_document) +
+        ' · generated ' + escapeHtml(report.generated_at) + '</p></div>';
+      html += '<div class="grid">';
+      html += '<div class="card"><strong>' + escapeHtml(report.artifact_inventory.length) + '</strong><br>Artifacts checked</div>';
+      html += '<div class="card"><strong>' + escapeHtml(report.promotions.length) + '</strong><br>Grade proposals</div>';
+      html += '<div class="card"><strong>' + escapeHtml(report.unresolved_controls.length) + '</strong><br>Remaining gaps</div>';
+      html += '<div class="card"><strong>' + escapeHtml(report.warnings.length) + '</strong><br>Warnings</div>';
+      html += '</div>';
+
+      html += '<section><h2>Artifact inventory</h2>' +
+        report.artifact_inventory.map((item) => {
+          const hashStatus = item.hash_matches === true
+            ? "matched"
+            : item.hash_matches === false
+              ? "mismatch"
+              : "not pinned";
+          return '<div class="report-card"><h3>' + escapeHtml(item.path) + '</h3>' +
+            '<p><span class="status-pill">' + escapeHtml(item.artifact_type) +
+            '</span> · issuer ' + escapeHtml(item.issuer || "missing") +
+            ' · issued ' + escapeHtml(item.issued_at || "missing") +
+            ' · hash ' + escapeHtml(hashStatus) + '</p>' +
+            '<p class="muted">E3 eligible: ' +
+            (item.eligible_for_operational_evidence ? "yes" : "no") +
+            (item.warnings.length ? ' · ' + escapeHtml(item.warnings.join("; ")) : "") +
+            '</p></div>';
+        }).join("") + '</section>';
+
+      html += '<section><h2>Proposed grade promotions</h2>' +
+        (report.promotions.length
+          ? report.promotions.map((item) =>
+              '<div class="report-card"><h3>' + escapeHtml(item.check_key) + '</h3>' +
+              '<p><span class="status-pill">' + escapeHtml(item.baseline_grade) +
+              '</span> → <span class="status-pill">' + escapeHtml(item.proposed_grade) +
+              '</span></p><p>' + escapeHtml(item.rationale) + '</p>' +
+              '<p class="muted">Supporting artifacts: ' +
+              escapeHtml(item.supporting_artifacts.join(", ")) + '</p>' +
+              '<p class="muted"><strong>Human confirmation required:</strong> ' +
+              (item.requires_human_confirmation ? "yes" : "no") + '</p></div>'
+            ).join("")
+          : '<p class="muted">No promotion was proposed.</p>') +
+        '</section>';
+
+      html += '<section><h2>Remaining evidence gaps</h2>' +
+        (report.unresolved_controls.length
+          ? '<ul>' + report.unresolved_controls.map((item) =>
+              '<li><strong>' + escapeHtml(item.check_key) + '</strong> (' +
+              escapeHtml(item.baseline_grade) + '): needs ' +
+              escapeHtml(item.missing_artifact_types.join(", ")) + '</li>'
+            ).join("") + '</ul>'
+          : '<p class="muted">No mapped gap remains.</p>') +
+        '</section>';
+
+      if (report.warnings.length) {
+        html += '<div class="notice"><strong>Warnings</strong><ul>' +
+          report.warnings.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") +
+          '</ul></div>';
+      }
+      html += '<div class="notice"><strong>Claim boundary</strong><p>' +
+        escapeHtml(report.disclaimer) + '</p></div>';
+      return html;
+    }
+
+    function renderCommitmentReport(report) {
+      const summary = report.summary;
+      let html = reportHeader(report);
+      html += '<div class="grid">';
+      html += '<div class="card"><strong>' + escapeHtml(summary.commitment_count) + '</strong><br>Commitments detected</div>';
+      html += '<div class="card"><strong>' +
+        (summary.average_crv == null ? "N/A" : Number(summary.average_crv).toFixed(3)) +
+        '</strong><br>Average CRV structure score</div>';
+      html += '</div>';
+      if (summary.document_warnings && summary.document_warnings.length) {
+        html += '<div class="notice"><strong>Document warnings</strong><ul>' +
+          summary.document_warnings.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") +
+          '</ul></div>';
+      }
+      html += report.commitments.map((item) => {
+        const dimensions = (item.dimensions || []).map((dimension) =>
+          '<li><strong>' + escapeHtml(dimension.label) + '</strong>: ' +
+          Number(dimension.score).toFixed(3) + '</li>'
+        ).join("");
+        return '<div class="report-card"><h3>' + escapeHtml(item.commitment_id) +
+          ' · ' + escapeHtml(item.subcategory) + '</h3>' +
+          '<p><span class="status-pill">' + escapeHtml(item.category) +
+          '</span> CRV <strong>' + Number(item.crv_score).toFixed(3) +
+          '</strong> · ' + escapeHtml(item.grade) + '</p>' +
+          evidenceBlocks([item.evidence]) +
+          '<h4>Structure dimensions</h4><ul>' + dimensions + '</ul>' +
+          (item.warnings && item.warnings.length
+            ? '<h4>Warnings</h4><ul>' + item.warnings.map((warning) => '<li>' + escapeHtml(warning) + '</li>').join("") + '</ul>'
+            : "") +
+          (item.recommendations && item.recommendations.length
+            ? '<h4>Suggested text improvements</h4><ul>' + item.recommendations.map((recommendation) => '<li>' + escapeHtml(recommendation) + '</li>').join("") + '</ul>'
+            : "") +
+          '</div>';
+      }).join("");
+      html += '<div class="notice"><strong>Scope boundary</strong><p>' + escapeHtml(report.disclaimer) + '</p></div>';
+      return html;
+    }
+
+    function renderReport(report) {
+      currentReport = report;
+      reportContent.innerHTML = report.report_type === "recursive-freedom"
+        ? renderGovernanceReport(report)
+        : report.report_type === "ai-alignment-revisability"
+          ? renderRevisabilityReport(report)
+          : report.report_type === "ai-revisability-evidence-pack"
+            ? renderEvidencePackReport(report)
+          : renderCommitmentReport(report);
+      reportSection.hidden = false;
+      reportSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function pollJob(jobId, generation) {
+      const started = Date.now();
+      while (generation === pollGeneration && Date.now() - started < 10 * 60 * 1000) {
+        await sleep(2500);
+        if (generation !== pollGeneration) return;
+        const response = await apiFetch("/v1/audits/" + encodeURIComponent(jobId), { method: "GET" });
+        const job = await responsePayload(response);
+        if (!response.ok) throw new Error(errorMessage(job, response.status));
+        runStatus.textContent = "Job " + job.status + " · attempt " + job.attempts + " · elapsed " +
+          Math.round((Date.now() - started) / 1000) + "s";
+        if (job.status === "completed") {
+          const reportResponse = await apiFetch(
+            "/v1/audits/" + encodeURIComponent(jobId) + "/report",
+            { method: "GET" }
+          );
+          const report = await responsePayload(reportResponse);
+          if (!reportResponse.ok) throw new Error(errorMessage(report, reportResponse.status));
+          renderReport(report);
+          runStatus.textContent = "Audit complete.";
+          cancelCurrent.hidden = false;
+          await loadAccount();
+          return;
+        }
+        if (job.status === "failed" || job.status === "cancelled") {
+          throw new Error(job.error || "The audit did not complete.");
+        }
+      }
+      if (generation === pollGeneration) {
+        throw new Error("The audit is taking longer than expected. Keep this page open and retry later.");
+      }
+    }
+
+    async function runAudit() {
+      clearError();
+      if (!apiKey) {
+        showError("Connect your API key before running an audit.");
+        return;
+      }
+      if (!selectedFile) {
+        showError("Choose a document first.");
+        return;
+      }
+      const mode = selectedMode();
+      runButton.disabled = true;
+      reportSection.hidden = true;
+      currentReport = null;
+      currentJobId = null;
+      runStatus.textContent = "Uploading " + selectedFile.name + "...";
+      try {
+        const response = await apiFetch("/v1/audits", {
+          method: "POST",
+          headers: {
+            "Content-Type": selectedFile.type || "application/octet-stream",
+            "X-ESG-Filename": encodeURIComponent(selectedFile.name),
+            "X-ESG-Weights": mode === "commitment" ? $("weights").value : "default",
+            "X-ESG-Mode": mode,
+            "X-ESG-Profile": mode === "ai-revisability" ? reviewProfile.value : "general"
+          },
+          body: selectedFile
+        });
+        const payload = await responsePayload(response);
+        if (!response.ok) throw new Error(errorMessage(payload, response.status));
+        currentJobId = payload.id;
+        cancelCurrent.hidden = false;
+        pollGeneration += 1;
+        const generation = pollGeneration;
+        runStatus.textContent = "Queued. The document will be processed asynchronously.";
+        await pollJob(currentJobId, generation);
+      } catch (error) {
+        showError(error.message || String(error));
+        runStatus.textContent = "Audit stopped.";
+      } finally {
+        runButton.disabled = false;
+      }
+    }
+
+    async function deleteCurrentJob() {
+      if (!currentJobId || !apiKey) return;
+      if (!window.confirm("Delete this job and its stored report? This does not restore monthly quota.")) return;
+      const response = await apiFetch(
+        "/v1/audits/" + encodeURIComponent(currentJobId),
+        { method: "DELETE" }
+      );
+      if (!response.ok) {
+        const payload = await responsePayload(response);
+        showError(errorMessage(payload, response.status));
+        return;
+      }
+      pollGeneration += 1;
+      currentJobId = null;
+      currentReport = null;
+      reportSection.hidden = true;
+      cancelCurrent.hidden = true;
+      runStatus.textContent = "Job and stored report deleted.";
+      await loadAccount();
+    }
+
+    function downloadText(filename, text, contentType) {
+      const blob = new Blob([text], { type: contentType });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
+    function csvCell(value) {
+      const text = String(value == null ? "" : value).replace(/"/g, '""');
+      return '"' + text + '"';
+    }
+
+    function downloadJson() {
+      if (!currentReport || !currentJobId) return;
+      downloadText(currentJobId + ".json", JSON.stringify(currentReport, null, 2), "application/json");
+    }
+
+    function downloadCsv() {
+      if (!currentReport || !currentJobId) return;
+      const rows = [];
+      if (currentReport.report_type === "ai-revisability-evidence-pack") {
+        rows.push(["Mode", "Control", "Baseline", "Proposed", "Artifacts", "Human confirmation"]);
+        currentReport.promotions.forEach((item) => {
+          rows.push([
+            "evidence-pack",
+            item.check_key,
+            item.baseline_grade,
+            item.proposed_grade,
+            item.supporting_artifacts.join("; "),
+            item.requires_human_confirmation ? "required" : "no"
+          ]);
+        });
+      } else if (currentReport.report_type === "recursive-freedom") {
+        rows.push(["Mode", "Check", "Status", "Note", "Evidence", "Page or paragraph"]);
+        currentReport.checks.forEach((check) => {
+          const first = check.evidence && check.evidence[0];
+          rows.push([
+            "recursive-freedom",
+            check.label,
+            check.status,
+            check.note,
+            first ? first.excerpt || first.text : "",
+            first ? positionLabel(first) : ""
+          ]);
+        });
+      } else if (currentReport.report_type === "ai-alignment-revisability") {
+        rows.push(["Mode", "Dimension", "Check", "Grade", "Rationale", "Evidence", "Page or paragraph"]);
+        currentReport.dimensions.forEach((dimension) => {
+          dimension.checks.forEach((check) => {
+            const first = check.evidence && check.evidence[0];
+            rows.push([
+              "ai-revisability",
+              dimension.label,
+              check.label,
+              check.grade,
+              check.rationale,
+              first ? first.excerpt || first.text : "",
+              first ? positionLabel(first) : ""
+            ]);
+          });
+        });
+      } else {
+        rows.push(["Mode", "Commitment ID", "Category", "Subcategory", "CRV", "Grade", "Evidence", "Page or paragraph"]);
+        currentReport.commitments.forEach((item) => {
+          rows.push([
+            "commitment",
+            item.commitment_id,
+            item.category,
+            item.subcategory,
+            item.crv_score,
+            item.grade,
+            item.evidence ? item.evidence.excerpt || item.evidence.text : "",
+            positionLabel(item.evidence)
+          ]);
+        });
+      }
+      const csv = rows.map((row) => row.map(csvCell).join(",")).join("\\r\\n");
+      downloadText(currentJobId + ".csv", csv, "text/csv;charset=utf-8");
+    }
+
+    connectForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      await connectWithKey(apiKeyInput.value);
+    });
+    $("forget-key").addEventListener("click", () => forgetKey(true));
+    document.querySelectorAll('input[name="audit-mode"]').forEach((input) =>
+      input.addEventListener("change", updateMode)
+    );
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        fileInput.click();
+      }
+    });
+    fileInput.addEventListener("change", () => chooseFile(fileInput.files[0]));
+    ["dragenter", "dragover"].forEach((name) =>
+      dropzone.addEventListener(name, (event) => {
+        event.preventDefault();
+        dropzone.classList.add("active");
+      })
+    );
+    ["dragleave", "drop"].forEach((name) =>
+      dropzone.addEventListener(name, (event) => {
+        event.preventDefault();
+        dropzone.classList.remove("active");
+      })
+    );
+    dropzone.addEventListener("drop", (event) => chooseFile(event.dataTransfer.files[0]));
+    runButton.addEventListener("click", runAudit);
+    cancelCurrent.addEventListener("click", deleteCurrentJob);
+    $("delete-report").addEventListener("click", deleteCurrentJob);
+    $("download-json").addEventListener("click", downloadJson);
+    $("download-csv").addEventListener("click", downloadCsv);
+    const requestedMode = new URLSearchParams(location.search).get("mode");
+    if (requestedMode) {
+      const requestedInput = document.querySelector(
+        'input[name="audit-mode"][value="' + CSS.escape(requestedMode) + '"]'
+      );
+      if (requestedInput) requestedInput.checked = true;
+    }
+    updateMode();
+    if (apiKey) {
+      apiKeyInput.value = apiKey;
+      loadAccount().catch((error) => {
+        setMessage(accountMessage, error.message || String(error), true);
+      });
+    }
+  </script>`,
+  "en",
+);
+
+export const privacyPage = page(
+  "Privacy Policy | ICS Audit Tools",
+  `<article>
+    <p class="eyebrow">ICS-TEC / PRIVACY</p>
+    <h1>Privacy Policy</h1>
+    <p><strong>Effective date:</strong> 27 November 2026</p>
+    <p class="notice"><strong>Plain-language summary.</strong> We process the account information needed to provide the service and the documents you deliberately submit for analysis. We do not sell customer data or use customer documents to train general AI models. Source uploads are deleted after success or final failure; reports normally expire after seven days.</p>
+
+    <h2>1. Controller and contact</h2>
+    <p>The service is operated by <strong>Xue Zhi Xin (ICS-TEC)</strong>, an independent operator based in the People's Republic of China. Privacy requests and complaints may be sent to <a href="mailto:members@ics-studies.org">members@ics-studies.org</a>.</p>
+
+    <h2>2. Scope and roles</h2>
+    <p>This policy covers account, activation, support, security and usage data processed by ICS-TEC. For documents and personal information that a business customer submits to the audit service, the customer is normally the data controller and ICS-TEC acts as its processor or service provider. Those customers should contact ICS-TEC if they require a data-processing agreement.</p>
+    <p>Gumroad and its payment providers handle checkout, payment credentials, taxes and subscription administration under their own terms and privacy notices. ICS-TEC does not receive full card numbers or payment verification codes.</p>
+
+    <h2>3. Information we process</h2>
+    <ul>
+      <li>Account and activation data: organization name, plan, license status, usage period, API-key prefix and an irreversible API-key hash.</li>
+      <li>Submitted content: uploaded PDF, DOCX, TXT, Markdown or evidence-pack ZIP files; file metadata; extracted text; evidence locations; generated reports and job status.</li>
+      <li>Billing identifiers: Gumroad customer, sale, subscription, refund, cancellation and webhook identifiers. License keys are encrypted before storage when needed for status checks.</li>
+      <li>Technical data: request time, coarse region, error and performance logs, security events, IP-derived network information and device/browser information made available by the network or browser.</li>
+      <li>Support communications that you send to us.</li>
+    </ul>
+    <p>Do not submit identity documents, payment credentials, medical records, children's data, special-category data or unrelated highly sensitive personal information.</p>
+
+    <h2>4. Purposes and legal bases</h2>
+    <p>Depending on the applicable law, we process information to perform the contract, take steps at your request before a contract, comply with legal obligations, protect the service and other users, improve reliability, and pursue legitimate interests that do not override your rights. Where consent is the required basis, we will request it separately and you may withdraw it.</p>
+    <p>We do not use customer documents or reports to train general-purpose AI models. We do not sell personal information or share it for cross-context behavioural advertising.</p>
+
+    <h2>5. Retention and deletion</h2>
+    <ul>
+      <li>Source uploads: deleted after successful processing or final failure, subject to backup and security delay.</li>
+      <li>Generated reports: normally deleted after seven days or earlier when you request deletion.</li>
+      <li>Terminal job metadata: normally deleted after 180 days.</li>
+      <li>Billing, tax, fraud-prevention and security records: retained for the period required by applicable law or reasonably necessary to establish or defend legal claims.</li>
+      <li>Support messages and deletion evidence: retained only as reasonably necessary to handle the request and demonstrate compliance.</li>
+    </ul>
+    <p>Some service providers may keep short-lived operational backups or logs under their own retention rules. We may retain information when required by law, a court, a regulator or a valid legal hold.</p>
+
+    <h2>6. Service providers and international processing</h2>
+    <p>The service uses Cloudflare for hosting, networking, storage, queues, security and compute, and Gumroad and its payment or payout providers for checkout and subscription administration. These providers may act as processors, service providers or independent controllers depending on the function and their terms.</p>
+    <p>Cloud infrastructure is global. Information may therefore be processed outside your country. Where required, transfers are supported by an adequacy decision, standard contractual clauses, the UK International Data Transfer Addendum, contractual safeguards, necessity for the requested service or another lawful transfer mechanism. A concise subprocessor list is available on request.</p>
+
+    <h2>7. Security</h2>
+    <p>We use HTTPS, tenant-scoped access, one-time API-key disclosure, key hashes, private object storage, short report lifetimes, upload limits and access controls. No internet service can guarantee absolute security. You are responsible for protecting your API key and for ensuring that you have authority to submit each document.</p>
+
+    <h2>8. Cookies and browser storage</h2>
+    <p>The current workbench does not use advertising cookies. It may use essential browser session storage to keep an API key in the current tab and limited security-related storage or logs. Disabling essential storage may prevent the workbench from operating.</p>
+
+    <h2>9. Your rights</h2>
+    <p>Subject to applicable law, you may request access, correction, deletion, restriction, portability, objection to certain processing, withdrawal of consent, or information about recipients and transfers. California, UK, EEA, Chinese and other jurisdictions provide different rights and exceptions.</p>
+    <p>Send requests to <a href="mailto:members@ics-studies.org">members@ics-studies.org</a>. We may request reasonable verification. You may also complain to your local data-protection or consumer authority. If a business customer controls the submitted data, direct the request to that customer where appropriate and we will assist it.</p>
+
+    <h2>10. Automated analysis</h2>
+    <p>The service classifies documents and produces evidence-linked findings. It does not make legal, employment, credit, insurance, immigration, educational, political or other high-impact decisions about an individual. A qualified person must review source documents and outputs before relying on them.</p>
+
+    <h2>11. Children and professional use</h2>
+    <p>The service is intended for organisations and professional users aged 18 or over. It is not directed to children, and you must not submit children's personal information or use the service to evaluate a child.</p>
+
+    <h2>12. Changes</h2>
+    <p>We may update this policy to reflect changes in the service, providers or law. Material changes will be posted on this page with a new effective date. This policy is periodically reviewed, but it is not a substitute for jurisdiction-specific legal advice.</p>
+    <nav><a href="/">Home</a><a href="/terms">Terms of Service</a></nav>
+  </article>`,
+  "en",
+);
+
+export const termsPage = page(
+  "Terms of Service | ICS Audit Tools",
+  `<article>
+    <p class="eyebrow">ICS-TEC / TERMS</p>
+    <h1>Terms of Service</h1>
+    <p><strong>Effective date:</strong> 27 November 2026</p>
+    <p class="notice"><strong>Key limitation.</strong> These tools review documented structure and submitted evidence. They do not certify AI safety, legal compliance, audit assurance, investment merit, the truth of a commitment or whether an organisation is engaged in greenwashing.</p>
+
+    <h2>1. Who provides the service</h2>
+    <p>The service is provided by <strong>Xue Zhi Xin (ICS-TEC)</strong>, an independent operator based in the People's Republic of China. Contact: <a href="mailto:members@ics-studies.org">members@ics-studies.org</a>.</p>
+
+    <h2>2. Acceptance and eligibility</h2>
+    <p>By purchasing, activating or using the service, you agree to these terms. You must be at least 18 and, when acting for an organisation, authorised to bind that organisation. If you do not agree, do not use the service.</p>
+
+    <h2>3. Service scope</h2>
+    <p>AI Alignment Revisability Audit reviews written AI policies, governance documents, model or system documentation and submitted evidence packs. ESG Commitment Audit extracts sustainability or climate commitments and assesses their observable, enforceable and revisable structure. Outputs may be incomplete, uncertain or wrong and must be reviewed against the source.</p>
+    <p>The service is document-analysis and decision-support software. It is not a statutory audit, assurance engagement, model-safety evaluation, legal opinion, tax or investment advice, compliance certificate, due-diligence conclusion or finding of misconduct.</p>
+
+    <h2>4. Account, license and API key</h2>
+    <p>A paid plan provides the access stated on the product page for one organisation. Keep the Gumroad license key and generated API key confidential. You are responsible for activity performed with your key. Notify us promptly if you believe it has been compromised. Plans and reports may not be shared to circumvent organisation, usage or technical limits.</p>
+
+    <h2>5. Customer content</h2>
+    <p>You retain ownership of content you upload. You grant ICS-TEC a limited licence to host, copy, parse and analyse that content solely to provide the requested service, secure the service, support you and comply with law. You represent that you have the rights, notices and lawful basis needed to submit the content.</p>
+    <p>Do not upload illegal content, payment credentials, identity documents, medical records, children's data, unrelated special-category information or confidential material that you are not authorised to disclose.</p>
+
+    <h2>6. Human review and outputs</h2>
+    <p>You are responsible for reviewing findings, evidence, uncertainty and source text before making a decision or publishing a conclusion. Do not describe an output as a legal opinion, audit opinion, certification, safety approval or evidence that a commitment was fulfilled. Do not use the service to evaluate an individual's personality, political views, employment, credit, insurance, education, immigration status or legal liability.</p>
+
+    <h2>7. Acceptable use</h2>
+    <p>You must not attack or disrupt the service; bypass quotas, authentication or tenant isolation; access another customer's reports; upload malware; infringe intellectual-property or privacy rights; impersonate another person; generate misleading audit claims; or use the service in violation of law. We may restrict or suspend access to protect users, infrastructure, rights or legal compliance.</p>
+
+    <h2>8. Third-party services</h2>
+    <p>Checkout, payment, taxes, receipts and subscription administration are provided through Gumroad and its providers under their own terms. Cloudflare and other infrastructure providers support hosting and security. ICS-TEC is not responsible for a third party's independent acts, but will take reasonable steps within its control to address verified billing or service problems.</p>
+
+    <h2 id="refunds">9. Prices, renewals, cancellation and refunds</h2>
+    <p>Current public founding prices are US$99 per month for AI Alignment Revisability Audit and US$29 per month for ESG Commitment Audit, each limited to the first 20 customer organisations while capacity remains. Each plan includes up to 100 jobs per month and the limits stated on the product page. Taxes are displayed or collected according to the checkout process.</p>
+    <p>Subscriptions renew monthly until cancelled. Cancel future renewal through the Gumroad purchase or library page. Cancellation stops the next renewal; access continues through the end of the paid billing period unless the account is separately suspended for misuse, security or legal reasons.</p>
+    <p>The first paid subscription includes a 14-day fair-use refund guarantee. A full refund is available when the request is made within 14 days of the initial purchase, no more than two non-failed audit jobs have been accepted for processing, and no evidence-pack review has started. Acceptance of a third non-failed audit job, or acceptance of an evidence-pack review, ends refund eligibility. Jobs that fail because of an ICS system error do not count toward the limit and restore the used quota. Uploaded customer content and completed reports are not a basis for withholding a refund that is otherwise eligible under this policy.</p>
+    <p>Evidence-pack reviews, bespoke professional services and separately signed work may have different written acceptance and cancellation terms. Nothing in these terms removes a refund, cancellation, conformity, withdrawal or other right that applicable consumer law does not allow us to exclude.</p>
+
+    <h2>10. Availability, changes and termination</h2>
+    <p>The service is provided on an as-available basis, without a service-level guarantee unless a separate written agreement states otherwise. We may maintain, update, limit or discontinue features for security, law, capacity or product reasons. We may suspend or terminate access for serious misuse, non-payment, security risk or legal requirement. Where appropriate, we will give reasonable notice and preserve rights that cannot lawfully be removed.</p>
+
+    <h2>11. Intellectual property</h2>
+    <p>Open-source code is licensed under Apache License 2.0. Formal or normative materials are licensed under the terms identified with those materials, including CC BY-SA 4.0 where marked. ICS-TEC retains rights in the hosted service, product presentation, proprietary rules, calibration assets, brand and documentation that are not expressly licensed. No trademark licence is granted except as stated in a separate brand policy.</p>
+
+    <h2>12. Disclaimers</h2>
+    <p>To the maximum extent permitted by law, the service is provided without implied warranties of merchantability, fitness for a particular purpose, non-infringement, accuracy or uninterrupted availability. We do not warrant that an audit will find every relevant statement or control, or that a document is complete, truthful, lawful or safe.</p>
+
+    <h2>13. Responsibility and liability</h2>
+    <p>To the maximum extent permitted by law, neither party is liable for indirect, incidental, special or consequential loss, lost profits, lost goodwill or loss arising from a decision made solely from an automated output. ICS-TEC's aggregate liability arising from the service will not exceed the greater of the amount you paid to ICS-TEC during the 12 months before the event giving rise to the claim or US$100.</p>
+    <p>Nothing in these terms excludes liability that cannot lawfully be excluded, including mandatory consumer rights. You are responsible for claims arising from content you were not authorised to submit or from your unlawful use of the service.</p>
+
+    <h2>14. Governing law and disputes</h2>
+    <p>These terms are governed by the laws of the People's Republic of China, without prejudice to mandatory protections available in your country of residence. Subject to any non-waivable consumer forum right, the competent courts at ICS-TEC's principal place of business in the People's Republic of China have exclusive jurisdiction. Before starting proceedings, please contact us so that we can try to resolve the issue.</p>
+
+    <h2>15. General</h2>
+    <p>If a provision is unenforceable, it will be limited to the minimum extent necessary and the remaining terms will continue. A failure to enforce a term is not a waiver. You may not assign your rights without our consent. We may assign these terms with a business or service operation while preserving accrued rights. These terms and the linked privacy policy form the agreement about the hosted service, alongside any mandatory Gumroad terms and any separately signed agreement.</p>
+
+    <h2>16. Contact</h2>
+    <p>Questions, notices and complaints: <a href="mailto:members@ics-studies.org">members@ics-studies.org</a>.</p>
+    <p class="muted">These terms are written for a small international software service. They are periodically reviewed, but they are not a substitute for advice from a qualified lawyer in the operator's or customer's jurisdiction.</p>
+    <nav><a href="/">Home</a><a href="/privacy">Privacy Policy</a></nav>
+  </article>`,
+  "en",
+);
+
+export function activationPageFor(product: "esg" | "ai"): string {
+  const offer =
+    product === "ai"
+      ? {
+          name: "AI Alignment Revisability Audit — Founding Team",
+          price: "US$99/month",
+          limit: "100 policy or evidence-pack jobs per month",
+          productPath: "/ai-revisability-audit",
+          checkoutUrl:
+            "https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit",
+        }
+      : {
+          name: "ESG Commitment Audit — Founding Small Team",
+          price: "US$29/month",
+          limit: "100 audited documents per month",
+          productPath: "/",
+          checkoutUrl:
+            "https://icsstudies.gumroad.com/l/esg-commitment-audit",
+        };
+  return page(
+    "Activate API access | ICS-TEC",
+    `<article>
+    <p class="eyebrow">ICS-TEC / PRODUCT ACTIVATION</p>
+    <h1>Activate your API access</h1>
+    <p><strong>${offer.name}</strong><br>${offer.price} · ${offer.limit} · one organization · first 20 customer organizations.</p>
+    <p>Enter the Gumroad license key from your purchase receipt and the organization name you want to use.</p>
+    <p class="muted">Need to purchase first? <a href="${offer.checkoutUrl}" rel="noopener">Open the Gumroad product page</a>.</p>
+    <p class="notice"><strong>Important:</strong> your ICS API key is displayed only once. Store it in a password manager and never publish it.</p>
+    <form id="activation-form">
+      <p>
+        <label for="license-key">Gumroad license key</label><br>
+        <input id="license-key" name="license_key" autocomplete="off" required maxlength="200" style="width:100%;box-sizing:border-box;padding:12px;margin-top:6px">
+      </p>
+      <p>
+        <label for="organization-name">Organization name</label><br>
+        <input id="organization-name" name="organization_name" required maxlength="160" style="width:100%;box-sizing:border-box;padding:12px;margin-top:6px">
+      </p>
+      <button id="activate-button" type="submit" style="padding:12px 20px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:700;cursor:pointer">Activate API key</button>
+    </form>
+    <div id="result" aria-live="polite" style="margin-top:24px"></div>
+    <noscript><p class="notice">JavaScript is required for secure activation.</p></noscript>
+    <p class="muted">The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started. Read the <a href="${offer.productPath}">product scope</a> and <a href="/terms#refunds">refund terms</a> before purchase.</p>
+    <nav><a href="${offer.productPath}">Return to product</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav>
+  </article>
+  <script>
+    const form = document.getElementById("activation-form");
+    const result = document.getElementById("result");
+    const button = document.getElementById("activate-button");
+    const product = ${JSON.stringify(product)};
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      result.innerHTML = "";
+      button.disabled = true;
+      button.textContent = "Verifying...";
+      try {
+        const response = await fetch("/v1/billing/gumroad/redeem", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            license_key: document.getElementById("license-key").value.trim(),
+            organization_name: document.getElementById("organization-name").value.trim(),
+            product
+          })
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Activation failed");
+        result.innerHTML = '<div class="notice"><strong>Activation complete.</strong><p>Copy this API key now. It will not be shown again.</p><pre style="white-space:pre-wrap;word-break:break-all;background:#102a43;color:#fff;padding:16px;border-radius:8px">' + escapeHtml(payload.api_key) + '</pre><p>Plan: ' + escapeHtml(payload.plan) + '<br>Monthly limit: ' + escapeHtml(payload.monthly_document_limit) + ' documents</p></div>';
+      } catch (error) {
+        result.innerHTML = '<div class="notice"><strong>Could not activate.</strong><p>' + escapeHtml(error.message) + '</p></div>';
+      } finally {
+        button.disabled = false;
+        button.textContent = "Activate API key";
+      }
+    });
+  </script>`,
+    "en",
+  );
+}
+
+export function htmlResponse(
+  body: string,
+  status = 200,
+  options: { allowInlineScript?: boolean } = {},
+): Response {
+  const scriptPolicy = options.allowInlineScript ? "'unsafe-inline'" : "'none'";
+  return new Response(body, {
+    status,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "public, max-age=300",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "content-security-policy":
+        `default-src 'none'; style-src 'unsafe-inline'; script-src ${scriptPolicy}; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'`,
+    },
+  });
+}

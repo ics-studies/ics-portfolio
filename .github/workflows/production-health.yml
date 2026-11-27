@@ -1,0 +1,144 @@
+name: Production health
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: Force one failed probe to verify incident alert delivery
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: production-health
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe health and customer endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ inputs.simulate_failure }}" == "true" ]]; then
+            echo "Simulated production-health failure requested."
+            exit 1
+          fi
+          base_url="https://esg-commitment-audit-api.franka328162810.workers.dev"
+          user_agent="esg-commitment-audit-monitor/0.6.2"
+          health_file="$RUNNER_TEMP/health.json"
+          workspace_file="$RUNNER_TEMP/workspace.html"
+          ai_revisability_file="$RUNNER_TEMP/ai-revisability.html"
+          ai_revisability_sample_file="$RUNNER_TEMP/ai-revisability-sample.html"
+          landing_file="$RUNNER_TEMP/landing.html"
+
+          health_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output "$health_file" --write-out '%{http_code}' \
+            "$base_url/v1/health")"
+          printf 'Health HTTP %s\n' "$health_status"
+          cat "$health_file"
+
+          test "$health_status" = "200"
+          jq --exit-status \
+            '.status == "ok" and .service == "esg-commitment-audit" and .version == "0.6.2"' \
+            "$health_file"
+
+          activation_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output /dev/null --write-out '%{http_code}' \
+            "$base_url/activate")"
+          printf 'Activation HTTP %s\n' "$activation_status"
+          test "$activation_status" = "200"
+
+          workspace_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output "$workspace_file" --write-out '%{http_code}' \
+            "$base_url/workspace")"
+          printf 'Workspace HTTP %s\n' "$workspace_status"
+          test "$workspace_status" = "200"
+          grep --quiet 'Run and review an audit' "$workspace_file"
+          grep --quiet 'AI Alignment Revisability Audit' "$workspace_file"
+
+          ai_revisability_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output "$ai_revisability_file" --write-out '%{http_code}' \
+            "$base_url/ai-revisability-audit")"
+          printf 'AI Revisability HTTP %s\n' "$ai_revisability_status"
+          test "$ai_revisability_status" = "200"
+          grep --quiet 'AI Alignment Revisability Audit' "$ai_revisability_file"
+          grep --quiet '28 core written controls' "$ai_revisability_file"
+
+          ai_revisability_sample_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output "$ai_revisability_sample_file" --write-out '%{http_code}' \
+            "$base_url/ai-revisability-audit/sample")"
+          printf 'AI Revisability sample HTTP %s\n' "$ai_revisability_sample_status"
+          test "$ai_revisability_sample_status" = "200"
+          grep --quiet 'AI Alignment Revisability Audit sample' "$ai_revisability_sample_file"
+          grep --quiet 'synthetic AI governance policy' "$ai_revisability_sample_file"
+
+          landing_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output "$landing_file" --write-out '%{http_code}' \
+            "$base_url/")"
+          printf 'Landing HTTP %s\n' "$landing_status"
+          test "$landing_status" = "200"
+          grep --quiet 'icsstudies.gumroad.com/l/esg-commitment-audit' "$landing_file"
+          grep --quiet '14-day fair-use refund guarantee' "$landing_file"
+
+  alert:
+    needs: probe
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or update production incident issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          title="[Production health] Uptime probe failing"
+          existing="$(
+            gh issue list \
+              --state open \
+              --limit 20 \
+              --search "in:title \"$title\"" \
+              --json number \
+              --jq '.[0].number // empty'
+          )"
+          body="$(
+            printf '%s\n' \
+              'The scheduled ICS production-health probe failed.' \
+              '' \
+              "- Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+              "- Commit: $GITHUB_SHA" \
+              '- Incident owner: Xue Zhi Xin (ICS-TEC)' \
+              '- Support route: members@ics-studies.org' \
+              '- First response target: within four hours for confirmed availability or data-exposure incidents; otherwise one business day.' \
+              '- Rollback authority: Xue Zhi Xin (ICS-TEC), using the commands in docs/P8_STAGING_ROLLBACK_REVIEW_2026-11-27.md.' \
+              '' \
+              'Do not paste API keys, license keys, customer documents or personal data into this issue.'
+          )"
+          if [[ -n "$existing" ]]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create \
+              --title "$title" \
+              --body "$body" \
+              --assignee ics-studies-admin
+          fi

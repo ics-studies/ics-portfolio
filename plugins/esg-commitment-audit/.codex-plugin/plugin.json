@@ -1,0 +1,46 @@
+{
+  "name": "esg-commitment-audit",
+  "version": "0.6.2",
+  "description": "Audit ESG and climate commitments with source-linked evidence through the ICS hosted API.",
+  "author": {
+    "name": "Xue Zhi Xin (ICS-TEC)",
+    "url": "https://github.com/ics-studies"
+  },
+  "homepage": "https://esg-commitment-audit-api.franka328162810.workers.dev/",
+  "repository": "https://github.com/ics-studies/esg-commitment-audit",
+  "license": "Apache-2.0",
+  "keywords": [
+    "esg",
+    "climate",
+    "sustainability",
+    "commitments",
+    "audit",
+    "crv"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "ESG Commitment Audit",
+    "shortDescription": "Audit ESG and climate commitments with source evidence",
+    "longDescription": "A dedicated sustainability plugin for written ESG and climate commitments. It extracts targets and management details, traces findings to page or paragraph evidence, and tests observability, enforceability, and revisability under the ICS CRV structure. The plugin is free; hosted audits require a matching ESG API key.",
+    "developerName": "Xue Zhi Xin (ICS-TEC)",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://esg-commitment-audit-api.franka328162810.workers.dev/",
+    "privacyPolicyURL": "https://esg-commitment-audit-api.franka328162810.workers.dev/privacy",
+    "termsOfServiceURL": "https://esg-commitment-audit-api.franka328162810.workers.dev/terms",
+    "defaultPrompt": [
+      "Use $esg-commitment-audit to audit this ESG report and show traceable commitment gaps."
+    ],
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg",
+    "screenshots": [
+      "./assets/cover.png",
+      "./assets/thumbnail.png"
+    ],
+    "brandColor": "#0F766E"
+  }
+}

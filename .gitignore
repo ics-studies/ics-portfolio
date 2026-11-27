@@ -1,0 +1,56 @@
+# Private source and audit material
+_audit_inputs/
+_audit_inputs_utf8/
+_audit_reports/
+tools/
+*.docx
+*.pdf
+!examples/*.pdf
+!brand/github/repositories/*/docs/manual-en.pdf
+
+# Local environments and tooling
+.venv/
+.docker-config/
+.chrome-*/
+.chrome/
+.edge-headless/
+.claude-plugin-*/
+.claude-dist-test/
+.codex-mcp-*/
+.playwright-cli/
+.plugin-*-test-home/
+.wrangler-config/
+venv/
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.hypothesis/
+.coverage
+htmlcov/
+coverage.xml
+
+# Packaging and generated output
+build/
+dist/
+dist*/
+*.egg-info/
+.eggs/
+audit-output/
+outputs/
+.esg-commitment-audit-service/
+.wrangler/
+private-backups/
+output/
+review-deliverables-*/
+tmp/
+/ICS_*.zip
+
+# Secrets and editor state
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
