@@ -117,7 +117,7 @@ export const landingPage = page(
       The software applies this idea only to documented policy structure, not to the freedom or conduct of any individual.</p>
     <h2>Developer interface</h2>
     <p>Health endpoint: <a href="/v1/health">/v1/health</a>. Source code and rules:
-      <a href="https://github.com/franka328162810-cell/esg-commitment-audit">GitHub</a>.</p>
+      <a href="https://github.com/ics-studies/ics-portfolio">GitHub</a>.</p>
     <nav>
       <a href="/workspace">Workbench</a>
       <a href="/privacy">Privacy</a>
@@ -204,7 +204,7 @@ export const recursiveFreedomPage = page(
     <nav>
       <a href="/">Home</a>
       <a href="/workspace">Workbench</a>
-      <a href="https://github.com/franka328162810-cell/esg-commitment-audit/blob/main/docs/METHODOLOGY.md" rel="noopener">Methodology</a>
+      <a href="https://github.com/ics-studies/ics-portfolio/blob/main/docs/METHODOLOGY.md" rel="noopener">Methodology</a>
       <a href="mailto:members@ics-studies.org">Support</a>
     </nav>
   </article>`,
@@ -305,7 +305,7 @@ export const aiRevisabilityPage = page(
       <a class="button secondary" href="/ai-revisability-audit/activate">Activate a purchased license</a>
       <a class="button secondary" href="/workspace?mode=ai-revisability">Open the hosted workbench</a>
       <a class="button secondary" href="/ai-revisability-audit/sample">Open a public sample</a>
-      <a class="button secondary" href="https://github.com/franka328162810-cell/esg-commitment-audit/blob/main/docs/AI_ALIGNMENT_REVISABILITY_AUDIT.md" rel="noopener">Read the method</a>
+      <a class="button secondary" href="https://github.com/ics-studies/ics-portfolio/blob/main/docs/AI_ALIGNMENT_REVISABILITY_AUDIT.md" rel="noopener">Read the method</a>
     </div>
     <p class="notice"><strong>Scope boundary.</strong> This is a document and evidence review, not a model safety test, legal-compliance finding, certification, measurement of hidden intent, or proof that an AI system is aligned.</p>
 
@@ -359,7 +359,7 @@ export const aiRevisabilitySamplePage = page(
   `<article>
     <p class="eyebrow">ICS-TEC / SYNTHETIC PUBLIC SAMPLE</p>
     <h1>AI Alignment Revisability Audit sample</h1>
-    <p><strong>Source:</strong> a synthetic AI governance policy created to demonstrate a complete written control structure. <a href="https://github.com/franka328162810-cell/esg-commitment-audit/blob/main/examples/revisability_strong_policy.md" rel="noopener">Open the sample source</a>.</p>
+    <p><strong>Source:</strong> a synthetic AI governance policy created to demonstrate a complete written control structure. <a href="https://github.com/ics-studies/ics-portfolio/blob/main/examples/revisability_strong_policy.md" rel="noopener">Open the sample source</a>.</p>
     <p><strong>Method:</strong> RFP-AI-revisability-document-v0.2. <strong>Profile:</strong> General AI governance.</p>
     <p class="notice"><strong>Read this correctly.</strong> This is not a real organisation, an independent validation, or evidence that any control operates in practice. The sample deliberately contains supporting language for all 28 core checks.</p>
 

@@ -6,9 +6,16 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: Force one failed probe to verify incident alert delivery
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: production-health
@@ -23,6 +30,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "${{ inputs.simulate_failure }}" == "true" ]]; then
+            echo "Simulated production-health failure requested."
+            exit 1
+          fi
           base_url="https://esg-commitment-audit-api.franka328162810.workers.dev"
           user_agent="esg-commitment-audit-monitor/0.6.2"
           health_file="$RUNNER_TEMP/health.json"
@@ -84,4 +95,50 @@ jobs:
           printf 'Landing HTTP %s\n' "$landing_status"
           test "$landing_status" = "200"
           grep --quiet 'icsstudies.gumroad.com/l/esg-commitment-audit' "$landing_file"
-          grep --quiet '30-day no-questions-asked full refund' "$landing_file"
+          grep --quiet '14-day fair-use refund guarantee' "$landing_file"
+
+  alert:
+    needs: probe
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or update production incident issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          title="[Production health] Uptime probe failing"
+          existing="$(
+            gh issue list \
+              --state open \
+              --limit 20 \
+              --search "in:title \"$title\"" \
+              --json number \
+              --jq '.[0].number // empty'
+          )"
+          body="$(
+            printf '%s\n' \
+              'The scheduled ICS production-health probe failed.' \
+              '' \
+              "- Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+              "- Commit: $GITHUB_SHA" \
+              '- Incident owner: Xue Zhi Xin (ICS-TEC)' \
+              '- Support route: members@ics-studies.org' \
+              '- First response target: within four hours for confirmed availability or data-exposure incidents; otherwise one business day.' \
+              '- Rollback authority: Xue Zhi Xin (ICS-TEC), using the commands in docs/P8_STAGING_ROLLBACK_REVIEW_2026-11-27.md.' \
+              '' \
+              'Do not paste API keys, license keys, customer documents or personal data into this issue.'
+          )"
+          if [[ -n "$existing" ]]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create \
+              --title "$title" \
+              --body "$body" \
+              --assignee ics-studies-admin
+          fi

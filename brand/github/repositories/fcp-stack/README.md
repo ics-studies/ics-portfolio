@@ -32,7 +32,7 @@ instead of converting uncertainty into a premature conclusion.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install ics-fcp-stack
+.\.venv\Scripts\python.exe -m pip install "git+https://github.com/ics-studies/ics-portfolio.git"
 fcp-stack status
 ```
 

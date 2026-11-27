@@ -45,7 +45,7 @@ or remedy that the source does not contain.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pip install "git+https://github.com/ics-studies/ics-portfolio.git"
 esg-commitment-audit audit examples\strong_commitment.txt
 ```
 

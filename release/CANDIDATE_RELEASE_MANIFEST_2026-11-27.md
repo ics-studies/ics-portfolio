@@ -21,8 +21,8 @@ controlled review materials remain internal.
 
 | Product | Version | Artifact SHA-256 |
 |---|---:|---|
-| AI Alignment Revisability Audit | 0.6.2 | `a9ec08ec3470a4d63e95b27db0ed0d38f4456583ed46c7e09d4fe81094901677` |
-| ESG Commitment Audit | 0.6.2 | `647af053757d914da35b7f32aaba54c75d7ed16e66b6f9dab8b22783c20ff50c` |
+| AI Alignment Revisability Audit | 0.6.2 | `6839de197846dd137e734101e8ef28c073bd5cd600b1296c37c1b10687f728c7` |
+| ESG Commitment Audit | 0.6.2 | `4c5d536d08860d6f64bba7a333552a863e4596e0f4b8dea5ff65d37551a92cd7` |
 | CRE-OS | 1.0.0 | `12c85802db3ecb88a85a9d6bfd3687d4ddfba93e26f42704304c9e067645473f` |
 | DS-EOS | 0.2.0 | `191cae21599ce519496c6e3fb079257fda271d8edcfd949f5a37c79984267bbb` |
 | FCP-Stack | 0.1.0 | `738ebf8f094bd79b6f5b51ea8abd9898ca80c20088d99ff2c02da122a2eb17fc` |

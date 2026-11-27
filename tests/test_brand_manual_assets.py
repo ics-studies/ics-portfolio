@@ -54,6 +54,14 @@ def test_product_readmes_are_english_and_reference_social_preview() -> None:
             "CODE_OF_CONDUCT.md",
         ):
             assert (repository_root / name / common_file).exists()
+        assert "ics-studies/ics-portfolio" in readme
+
+    for name in ("ai-alignment-revisability-audit", "esg-commitment-audit"):
+        marketplace = (
+            repository_root / name / ".agents/plugins/marketplace.json"
+        ).read_text(encoding="utf-8")
+        assert f'"name": "{name}"' in marketplace
+        assert f'"./plugins/{name}"' in marketplace
 
 
 def test_nine_manual_sources_and_pdfs_exist_per_language() -> None:

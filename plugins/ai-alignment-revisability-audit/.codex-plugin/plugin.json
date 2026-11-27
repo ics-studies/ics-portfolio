@@ -4,10 +4,10 @@
   "description": "Review AI policy revision authority, rollback, oversight, and sealed operating evidence through the ICS hosted API.",
   "author": {
     "name": "Xue Zhi Xin (ICS-TEC)",
-    "url": "https://github.com/franka328162810-cell"
+    "url": "https://github.com/ics-studies"
   },
   "homepage": "https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-audit",
-  "repository": "https://github.com/franka328162810-cell/esg-commitment-audit",
+  "repository": "https://github.com/ics-studies/ai-alignment-revisability-audit",
   "license": "Apache-2.0",
   "keywords": [
     "ai",

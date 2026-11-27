@@ -51,7 +51,7 @@ A higher grade requires artifacts, not stronger wording.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pip install "git+https://github.com/ics-studies/ics-portfolio.git"
 ai-revisability-audit audit examples\revisability_strong_policy.md
 ```
 

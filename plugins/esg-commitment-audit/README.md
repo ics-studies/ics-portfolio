@@ -27,7 +27,7 @@ the first 20 customer organizations.
 ## Install
 
 ```powershell
-codex plugin marketplace add franka328162810-cell/esg-commitment-audit --ref main
+codex plugin marketplace add ics-studies/esg-commitment-audit --ref main
 codex plugin add esg-commitment-audit@ics-tec
 $env:ICS_AUDIT_API_KEY = "<ESG API key>"
 ```

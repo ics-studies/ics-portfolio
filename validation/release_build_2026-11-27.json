@@ -27,12 +27,12 @@
     {
       "product": "ai-alignment-revisability-audit",
       "version": "0.6.2",
-      "sha256": "a9ec08ec3470a4d63e95b27db0ed0d38f4456583ed46c7e09d4fe81094901677"
+      "sha256": "6839de197846dd137e734101e8ef28c073bd5cd600b1296c37c1b10687f728c7"
     },
     {
       "product": "esg-commitment-audit",
       "version": "0.6.2",
-      "sha256": "647af053757d914da35b7f32aaba54c75d7ed16e66b6f9dab8b22783c20ff50c"
+      "sha256": "4c5d536d08860d6f64bba7a333552a863e4596e0f4b8dea5ff65d37551a92cd7"
     }
   ],
   "container_image": {

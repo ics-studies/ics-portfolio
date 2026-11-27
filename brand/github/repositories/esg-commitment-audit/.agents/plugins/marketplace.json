@@ -1,0 +1,20 @@
+{
+  "name": "ics-studies-esg-audit",
+  "interface": {
+    "displayName": "ICS ESG Commitment Audit"
+  },
+  "plugins": [
+    {
+      "name": "esg-commitment-audit",
+      "source": {
+        "source": "local",
+        "path": "./plugins/esg-commitment-audit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

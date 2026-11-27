@@ -4,10 +4,10 @@
   "description": "Evidence-first ESG and climate commitment structure auditing with local and hosted modes.",
   "author": {
     "name": "Xue Zhi Xin (ICS-TEC)",
-    "url": "https://github.com/franka328162810-cell"
+    "url": "https://github.com/ics-studies"
   },
-  "homepage": "https://github.com/franka328162810-cell/esg-commitment-audit",
-  "repository": "https://github.com/franka328162810-cell/esg-commitment-audit",
+  "homepage": "https://github.com/ics-studies/ics-portfolio",
+  "repository": "https://github.com/ics-studies/ics-portfolio",
   "license": "Apache-2.0",
   "keywords": [
     "esg",
@@ -26,7 +26,7 @@
     "longDescription": "Extract written ESG and climate commitments, apply the ICS CRV observability-enforceability-reversibility framework, and surface missing boundaries, baselines, owners, review mechanisms, remedies, and page-level evidence. Local audits run on-device; hosted audits require an authorized API key.",
     "developerName": "Xue Zhi Xin (ICS-TEC)",
     "category": "Productivity",
-    "websiteURL": "https://github.com/franka328162810-cell/esg-commitment-audit",
+    "websiteURL": "https://github.com/ics-studies/ics-portfolio",
     "capabilities": [
       "Read",
       "Write"

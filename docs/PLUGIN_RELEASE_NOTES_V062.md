@@ -49,7 +49,7 @@ activation pages and product language remain isolated.
 AI first:
 
 ```powershell
-codex plugin marketplace add franka328162810-cell/esg-commitment-audit --ref main
+codex plugin marketplace add ics-studies/ics-portfolio --ref main
 codex plugin add ai-alignment-revisability-audit@ics-tec
 ```
 

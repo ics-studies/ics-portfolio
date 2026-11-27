@@ -66,7 +66,7 @@ safeguards and therefore return 30 checks.
 ### Install the AI plugin
 
 ```powershell
-codex plugin marketplace add franka328162810-cell/esg-commitment-audit --ref main
+codex plugin marketplace add ics-studies/ics-portfolio --ref main
 codex plugin add ai-alignment-revisability-audit@ics-tec
 $env:ICS_AUDIT_API_KEY = "<AI API key>"
 ```
@@ -115,7 +115,7 @@ evidence remains explicitly missing instead of being filled in by assumption.
 ### Install the ESG plugin
 
 ```powershell
-codex plugin marketplace add franka328162810-cell/esg-commitment-audit --ref main
+codex plugin marketplace add ics-studies/ics-portfolio --ref main
 codex plugin add esg-commitment-audit@ics-tec
 $env:ICS_AUDIT_API_KEY = "<ESG API key>"
 ```

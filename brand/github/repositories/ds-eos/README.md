@@ -30,7 +30,7 @@ mission-assurance system, launch authorization or resource-rights determination.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install ics-ds-eos
+.\.venv\Scripts\python.exe -m pip install "git+https://github.com/ics-studies/ics-portfolio.git"
 ds-eos status
 ```
 

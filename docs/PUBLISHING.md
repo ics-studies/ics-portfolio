@@ -1,7 +1,7 @@
 # Publishing to GitHub
 
-The v0.2.0 repository is prepared for a new public GitHub repository named
-`esg-commitment-audit`.
+The repository is prepared for the public GitHub repository
+`ics-studies/ics-portfolio`.
 
 ## Before publishing
 
@@ -31,11 +31,10 @@ Do not use `git add .` until the ignored-path check above has passed.
 
 ## Add the GitHub remote
 
-Create an empty public repository named `esg-commitment-audit` under the target
-account, then:
+Create or use the public repository `ics-portfolio` under `ics-studies`, then:
 
 ```powershell
-git remote add origin https://github.com/franka328162810-cell/esg-commitment-audit.git
+git remote add origin https://github.com/ics-studies/ics-portfolio.git
 git push -u origin master
 ```
 

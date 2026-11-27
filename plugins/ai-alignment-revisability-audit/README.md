@@ -27,7 +27,7 @@ API key and the first 20 customer organizations.
 ## Install
 
 ```powershell
-codex plugin marketplace add franka328162810-cell/esg-commitment-audit --ref main
+codex plugin marketplace add ics-studies/ai-alignment-revisability-audit --ref main
 codex plugin add ai-alignment-revisability-audit@ics-tec
 $env:ICS_AUDIT_API_KEY = "<AI API key>"
 ```
