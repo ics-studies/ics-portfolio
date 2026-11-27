@@ -98,7 +98,7 @@ def test_current_portfolio_state_is_authorized_for_release() -> None:
     report = GATE.evaluate_state(state, root=ROOT)
 
     assert report["state_integrity_valid"] is True
-    assert report["candidate_version"] == "1.0.0"
+    assert report["candidate_version"] == "1.0.1"
     assert report["candidate_release_allowed"] is True
     assert report["declared_candidate_release_allowed"] is True
     assert report["blocked_gate_ids"] == []

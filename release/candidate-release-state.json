@@ -1,83 +1,80 @@
 {
   "policy_version": "1.0.0",
   "product": "ics-portfolio",
-  "candidate_version": "1.0.0",
+  "candidate_version": "1.0.1",
   "candidate_release_allowed": true,
   "gates": {
     "P0": {
       "status": "PASS",
       "reviewer": "Codex",
-      "reviewed_at": "2026-11-27",
+      "reviewed_at": "2026-11-28",
       "evidence": [
-        "release/CANDIDATE_RELEASE_MANIFEST_2026-11-27.md",
-        "release/candidate-release-manifest-2026-11-27.json",
-        "validation/p0_owner_authorization_2026-11-27.json"
+        "release/CANDIDATE_RELEASE_MANIFEST_2026-11-28.md",
+        "release/candidate-release-manifest-2026-11-28.json",
+        "validation/p0_owner_authorization_2026-11-28.json"
       ],
       "blocking_issues": []
     },
     "P1": {
       "status": "PASS",
       "reviewer": "Codex",
-      "reviewed_at": "2026-11-27",
+      "reviewed_at": "2026-11-28",
       "evidence": [
-        "release/SOURCE_FREEZE_SCOPE_2026-11-27.json",
-        "validation/source_freeze_2026-11-27.json"
+        "validation/source_freeze_2026-11-28.json"
       ],
       "blocking_issues": []
     },
     "P2": {
       "status": "PASS",
       "reviewer": "Codex",
-      "reviewed_at": "2026-11-27",
+      "reviewed_at": "2026-11-28",
       "evidence": [
-        "dist-independent-2026-11-27/MANIFEST.json",
-        "dist-independent-2026-11-27/MANIFEST.md",
-        "validation/release_build_2026-11-27.json"
+        "dist-independent-2026-11-28-final/MANIFEST.json",
+        "dist-independent-2026-11-28-final/MANIFEST.md",
+        "validation/release_build_2026-11-28.json"
       ],
       "blocking_issues": []
     },
     "P3": {
       "status": "PASS",
       "reviewer": "Codex",
-      "reviewed_at": "2026-11-27",
+      "reviewed_at": "2026-11-28",
       "evidence": [
-        "validation/release_verification_2026-11-27.json",
-        "validation/cre_os_platform_completion_2026-11-26.json",
-        "validation/manual_quality_2026-11-27.json",
-        "validation/manual_pdf_layout_2026-11-27.json",
-        "validation/refund_policy_2026-11-27.json"
+        "validation/release_verification_2026-11-28.json",
+        "validation/cre_os_platform_completion_2026-11-28.json",
+        "validation/ds_eos_completion_2026-11-28.json",
+        "validation/fcp_stack_completion_2026-11-28.json"
       ],
       "blocking_issues": []
     },
     "P4": {
       "status": "PASS",
       "reviewer": "Codex",
-      "reviewed_at": "2026-11-27",
+      "reviewed_at": "2026-11-28",
       "evidence": [
         "docs/P4_SECURITY_PRIVACY_REVIEW_2026-11-27.md",
-        "validation/p4_security_privacy_2026-11-27.json"
+        "validation/p4_security_privacy_2026-11-27.json",
+        "validation/release_verification_2026-11-28.json"
       ],
       "blocking_issues": []
     },
     "P5": {
       "status": "PASS",
       "reviewer": "Codex",
-      "reviewed_at": "2026-11-27",
+      "reviewed_at": "2026-11-28",
       "evidence": [
         "docs/LEGAL_TEXT_REVIEW_2026-11-26.md",
         "docs/COMMERCIAL_REFUND_POLICY_2026-11-27.md",
         "validation/refund_policy_2026-11-27.json",
         "validation/manual_quality_2026-11-27.json",
-        "validation/manual_pdf_layout_2026-11-27.json",
-        "output/manuals-v2/review/manual-covers-english.jpg",
-        "output/manuals-v2/review/manual-covers-chinese.jpg"
+        "validation/manual_pdf_layout_2026-11-27.json"
       ],
       "blocking_issues": []
     },
     "P6": {
       "status": "PASS",
       "reviewer": "Codex",
-      "reviewed_at": "2026-11-27",
+      "reviewed_at": "2026-11-28",
       "evidence": [
         "docs/P6_COMMERCIAL_READINESS_2026-11-27.md",
         "validation/p6_commercial_readiness_2026-11-27.json"
@@ -87,30 +84,28 @@
     "P7": {
       "status": "PASS",
       "reviewer": "Codex",
-      "reviewed_at": "2026-11-27",
+      "reviewed_at": "2026-11-28",
       "evidence": [
-        "brand/visual-system/README.md",
-        "brand/assets/github/ics-studies-social.png",
-        "output/manuals-v2/review/manual-covers-english.jpg",
-        "output/manuals-v2/review/manual-covers-chinese.jpg",
-        "output/pdf/ICS_Audit_Refund_and_Cancellation_Policy_CN_EN_2026-11-27.pdf"
+        "validation/p7_ux_accessibility_2026-11-28.json",
+        "validation/screenshots/portfolio-1.0.1/portfolio-desktop-1440.png",
+        "validation/screenshots/portfolio-1.0.1/production-portfolio-mobile.png"
       ],
       "blocking_issues": []
     },
     "P8": {
       "status": "PASS",
       "reviewer": "Codex",
-      "reviewed_at": "2026-11-27",
+      "reviewed_at": "2026-11-28",
       "evidence": [
-        "docs/P8_STAGING_ROLLBACK_REVIEW_2026-11-27.md",
-        "validation/p8_staging_rollback_2026-11-27.json"
+        "docs/P8_ROLLBACK_ADDENDUM_2026-11-28.md",
+        "validation/p8_production_deployment_2026-11-28.json"
       ],
       "blocking_issues": []
     },
     "P9": {
       "status": "PASS",
       "reviewer": "Codex",
-      "reviewed_at": "2026-11-27",
+      "reviewed_at": "2026-11-28",
       "evidence": [
         "docs/P9_EXTERNAL_VALIDATION_DECISION_2026-11-27.md",
         "validation/p9_external_validation_2026-11-27.json",
@@ -121,10 +116,10 @@
     "P10": {
       "status": "PASS",
       "reviewer": "Codex",
-      "reviewed_at": "2026-11-27",
+      "reviewed_at": "2026-11-28",
       "evidence": [
-        "docs/P10_PRODUCTION_CONTROL_REVIEW_2026-11-27.md",
-        "validation/p10_production_control_2026-11-27.json"
+        "docs/P10_PRODUCTION_CONTROL_REVIEW_2026-11-28.md",
+        "validation/p10_production_control_2026-11-28.json"
       ],
       "blocking_issues": []
     }

@@ -1,0 +1,86 @@
+{
+  "acceptance": "ics_ds_eos_five_module_reference",
+  "date": "2026-11-28",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "machine": "AMD64"
+  },
+  "summary": {
+    "checks": 6,
+    "passed": 6,
+    "failed": 0
+  },
+  "results": [
+    {
+      "check": "csia_deep",
+      "status": "passed",
+      "details": {
+        "level": "MAXIMUM",
+        "risk": 0.7949999999999999
+      },
+      "error": null
+    },
+    {
+      "check": "pp_grader",
+      "status": "passed",
+      "details": {
+        "level": "PP_8"
+      },
+      "error": null
+    },
+    {
+      "check": "rev_check",
+      "status": "passed",
+      "details": {
+        "decision": "veto",
+        "aggregate": 0.105313
+      },
+      "error": null
+    },
+    {
+      "check": "sre_fair",
+      "status": "passed",
+      "details": {
+        "aggregate": 0.0,
+        "redlines": 3
+      },
+      "error": null
+    },
+    {
+      "check": "cirb_space",
+      "status": "passed",
+      "details": {
+        "verdict": "rejected_redline",
+        "procedure": "full_committee",
+        "invariants": {
+          "redline_implies_rejection": true,
+          "deep_uncertainty_requires_rollback": true,
+          "intergenerational_impact_requires_special_review": true
+        }
+      },
+      "error": null
+    },
+    {
+      "check": "five_module_status",
+      "status": "passed",
+      "details": {
+        "version": "0.2.1",
+        "modules_complete": true,
+        "integrated_review_complete": true,
+        "module_ids": [
+          "C-IRB-SPACE",
+          "CSIA-DEEP",
+          "PP-GRADER",
+          "REV-CHECK",
+          "SRE-FAIR"
+        ],
+        "missing_modules": [],
+        "completion_gate": "local_reference_complete",
+        "claim_boundary": "All five DS-EOS reference modules share a local contract. The result is not a COSPAR, mission-assurance, legal, launch, or resource-rights approval."
+      },
+      "error": null
+    }
+  ],
+  "claim_boundary": "Local reference integration only. It is not COSPAR compliance, mission assurance, launch authorization, legal advice, resource ownership, or proof of operational effectiveness."
+}

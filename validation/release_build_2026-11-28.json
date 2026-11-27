@@ -1,0 +1,47 @@
+{
+  "gate": "P2",
+  "status": "PASS",
+  "reviewed_at": "2026-11-28",
+  "reviewer": "Codex",
+  "candidate_id": "ics-portfolio-1.0.1",
+  "build_date": "2026-11-28",
+  "manifest": "dist-independent-2026-11-28-final/MANIFEST.json",
+  "products": [
+    {
+      "name": "ai-alignment-revisability-audit",
+      "version": "0.6.2",
+      "artifact": "ai-alignment-revisability-audit-0.6.2-plugin.zip",
+      "sha256": "9b91976701f5f0e0d796aeec2d8dbb41f9faf5f2f71ad08589ff24f5d488a49a"
+    },
+    {
+      "name": "esg-commitment-audit",
+      "version": "0.6.2",
+      "artifact": "esg-commitment-audit-0.6.2-plugin.zip",
+      "sha256": "9bdb29b20295c99ceb266ca9387a57daac47509fc6e09963f6a93c6eef8d7c4e"
+    },
+    {
+      "name": "cre-os",
+      "version": "1.0.1",
+      "artifact": "ics_cre_os-1.0.1-py3-none-any.whl",
+      "sha256": "735588de6e4963c3e82f1b3b53b465ec250fa8a3bc49646db658ee65dab3c4b2"
+    },
+    {
+      "name": "ds-eos",
+      "version": "0.2.1",
+      "artifact": "ics_ds_eos-0.2.1-py3-none-any.whl",
+      "sha256": "5fa229828ec2a10e8aecde70ca7e2ac0b0731f4c3c5fdfd6e4e99244c5da51cd"
+    },
+    {
+      "name": "fcp-stack",
+      "version": "0.1.1",
+      "artifact": "ics_fcp_stack-0.1.1-py3-none-any.whl",
+      "sha256": "0bf9be329c96d3f43cf79436af2c44186619e032a0908c3182a7c08028254331"
+    }
+  ],
+  "clean_environment_smoke_tests": {
+    "ics-cre-os": "passed at 1.0.1",
+    "ds-eos": "passed at 0.2.1",
+    "fcp-stack": "passed at 0.1.1",
+    "plugin_javascript_syntax": "passed"
+  }
+}

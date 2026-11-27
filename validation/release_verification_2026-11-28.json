@@ -1,0 +1,50 @@
+{
+  "gate": "P3",
+  "status": "PASS",
+  "reviewed_at": "2026-11-28",
+  "reviewer": "Codex",
+  "candidate_id": "ics-portfolio-1.0.1",
+  "commands": [
+    {
+      "command": "python -m pytest -q",
+      "result": "PASS"
+    },
+    {
+      "command": "python -m ruff check src tests validation scripts",
+      "result": "PASS"
+    },
+    {
+      "command": "python -m ruff format --check src tests validation scripts",
+      "result": "PASS"
+    },
+    {
+      "command": "node --test plugins/core/server.test.mjs plugins/core/bundles.test.mjs",
+      "result": "PASS",
+      "tests": 14
+    },
+    {
+      "command": "npm run check",
+      "cwd": "cloudflare",
+      "result": "PASS"
+    },
+    {
+      "command": "python validation/cre_os_platform_gate.py",
+      "result": "PASS",
+      "checks_passed": 17,
+      "checks_total": 17
+    },
+    {
+      "command": "python validation/ds_eos_acceptance.py",
+      "result": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6
+    },
+    {
+      "command": "python validation/fcp_stack_acceptance.py",
+      "result": "PASS",
+      "checks_passed": 7,
+      "checks_total": 7
+    }
+  ],
+  "known_non_blocking_warning": "Starlette reports an upstream httpx deprecation warning; no product test fails."
+}

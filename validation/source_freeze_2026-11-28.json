@@ -1,0 +1,24 @@
+{
+  "gate": "P1",
+  "status": "PASS",
+  "reviewed_at": "2026-11-28",
+  "reviewer": "Codex",
+  "candidate_id": "ics-portfolio-1.0.1",
+  "branch": "codex/portfolio-1.0.1",
+  "release_commit": "b146fab4d221e89635268146f05b32dedb731dbe",
+  "release_tree": "029794284f313dbe2681fe51989ac9dc985c5bb7",
+  "planned_tag": "portfolio-v1.0.1",
+  "source_commit_working_tree_clean": true,
+  "public_language": "English only",
+  "removed_from_public_scope": [
+    "Chinese product manuals",
+    "bilingual masters and review drafts",
+    "internal calibration and holdout data",
+    "customer records and credentials",
+    "unpublished second-edition manuscripts"
+  ],
+  "notes": [
+    "The source commit contains the reviewed five-product catalog, separate plugin-market installation commands, product version corrections and the Cloudflare preview configuration.",
+    "Release evidence and production-control records are added after the source commit and do not alter the tested source tree."
+  ]
+}

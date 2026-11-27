@@ -1,0 +1,33 @@
+{
+  "gate": "P7",
+  "status": "PASS",
+  "reviewed_at": "2026-11-28",
+  "reviewer": "Codex",
+  "candidate_id": "ics-portfolio-1.0.1",
+  "viewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "pages_checked": [
+    "/",
+    "/ai-revisability-audit",
+    "/esg-commitment-audit",
+    "/cre-os",
+    "/ds-eos",
+    "/fcp-stack"
+  ],
+  "auto_checks": {
+    "single_h1_per_page": true,
+    "duplicate_ids": false,
+    "heading_level_jumps": 0,
+    "buttons_below_44_pixels": 0,
+    "page_level_horizontal_overflow": false
+  },
+  "visual_checks": {
+    "desktop_and_mobile_screenshots_reviewed": true,
+    "mobile_commercial_table_reflowed_to_cards": true,
+    "product_order_ai_esg_cre_ds_fcp": true,
+    "old_product_name_absent_from_public_pages": true
+  },
+  "evidence_directory": "validation/screenshots/portfolio-1.0.1"
+}

@@ -1,0 +1,36 @@
+{
+  "gate": "P10",
+  "status": "PASS",
+  "reviewed_at": "2026-11-28",
+  "reviewer": "Codex",
+  "candidate_id": "ics-portfolio-1.0.1",
+  "production_version": "46a5bae8-12c3-4b18-908e-d8d97abbabc9",
+  "smoke_tests": {
+    "portfolio": 200,
+    "ai_audit": 200,
+    "esg_audit": 200,
+    "cre_os": 200,
+    "ds_eos": 200,
+    "fcp_stack": 200,
+    "health": 200,
+    "offers": 200,
+    "recursive_freedom_redirect": 308,
+    "recursive_freedom_sample_redirect": 308
+  },
+  "production_browser_checks": {
+    "desktop_width": 1440,
+    "mobile_width": 390,
+    "horizontal_overflow": false,
+    "short_buttons": 0
+  },
+  "monitoring": {
+    "cloudflare_observability": "enabled",
+    "github_production_health": "every 15 minutes",
+    "support_route": "members@ics-studies.org"
+  },
+  "rollback_evidence": "docs/P8_ROLLBACK_ADDENDUM_2026-11-28.md",
+  "evidence": [
+    "docs/P10_PRODUCTION_CONTROL_REVIEW_2026-11-28.md",
+    "validation/screenshots/portfolio-1.0.1/production-portfolio-mobile.png"
+  ]
+}

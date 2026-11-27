@@ -1,0 +1,52 @@
+{
+  "gate": "P0",
+  "status": "PASS",
+  "reviewed_at": "2026-11-28",
+  "reviewer": "Codex",
+  "candidate_id": "ics-portfolio-1.0.1",
+  "author": {
+    "name": "Xue Zhi Xin (ICS-TEC)",
+    "authorization_recorded_at": "2026-11-28",
+    "scope": "Complete the remaining deployment work for the five-product ICS portfolio after the separate Codex plugin markets were installed from the ics-studies organization."
+  },
+  "github_owner": {
+    "organization": "ics-studies",
+    "organization_name": "Interstellar Civilization Studies",
+    "organization_type": "Organization",
+    "authenticated_user": "ics-studies-admin",
+    "membership_state": "active",
+    "organization_role": "admin",
+    "verified": true
+  },
+  "cli_authentication": {
+    "hostname": "github.com",
+    "active_account": "ics-studies-admin",
+    "credential_store": "keyring",
+    "git_protocol": "https",
+    "scopes": [
+      "gist",
+      "read:org",
+      "repo",
+      "workflow"
+    ]
+  },
+  "cloudflare_owner": {
+    "account_id": "aa7d0faa102dcea2d358907bbf96b7ec",
+    "account_name": "franka328162810@gmail.com",
+    "worker": "esg-commitment-audit-api",
+    "verified": true
+  },
+  "release_manifest": "release/candidate-release-manifest-2026-11-28.json",
+  "candidate_version": "1.0.1",
+  "product_scope": [
+    "ai-alignment-revisability-audit@0.6.2+build.2",
+    "esg-commitment-audit@0.6.2+build.2",
+    "cre-os@1.0.1",
+    "ds-eos@0.2.1",
+    "fcp-stack@0.1.1"
+  ],
+  "publication_guard": {
+    "candidate_release_allowed": true,
+    "remaining_required_gates": []
+  }
+}

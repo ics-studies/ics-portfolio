@@ -1,0 +1,22 @@
+{
+  "gate": "P8",
+  "status": "PASS",
+  "reviewed_at": "2026-11-28",
+  "reviewer": "Codex",
+  "candidate_id": "ics-portfolio-1.0.1",
+  "cloudflare_account_id": "aa7d0faa102dcea2d358907bbf96b7ec",
+  "worker": "esg-commitment-audit-api",
+  "dry_run": "PASS",
+  "deployment": "PASS",
+  "production_version": "46a5bae8-12c3-4b18-908e-d8d97abbabc9",
+  "previous_verified_version": "63692ecb-a446-41cf-8dd6-1cf54095e6fd",
+  "rollback_command": "npx wrangler rollback 63692ecb-a446-41cf-8dd6-1cf54095e6fd",
+  "rollback_owner": "Xue Zhi Xin (ICS-TEC)",
+  "bindings_changed": false,
+  "database_migration_performed": false,
+  "secrets_changed": false,
+  "container_changed": false,
+  "evidence": [
+    "docs/P8_ROLLBACK_ADDENDUM_2026-11-28.md"
+  ]
+}
