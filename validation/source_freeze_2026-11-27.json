@@ -6,7 +6,11 @@
   "candidate_id": "ics-portfolio-1.0.0-rc.2",
   "branch": "codex/portfolio-1.0.0-rc.2",
   "release_tag": "portfolio-v1.0.0-rc.2",
+  "tag_object": "e709a7a2f64b1713edfcae6b1a8d35b5d5719b46",
   "base_revision": "7c24efc61e04789713a804160d5124256debab0d",
+  "release_commit": "03a80c36a97bd89467d77de1b86a968fe77ff08a",
+  "release_tree": "fb03365aee210a72fdd86d4f0985c92579172dea",
+  "tag_target_revision": "03a80c36a97bd89467d77de1b86a968fe77ff08a",
   "source_scope": "release/SOURCE_FREEZE_SCOPE_2026-11-27.json",
   "checks": {
     "candidate_is_staged_as_one_change_set": true,

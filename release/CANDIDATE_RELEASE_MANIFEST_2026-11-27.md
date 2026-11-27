@@ -36,7 +36,9 @@ deployment modes.
 Planned branch: `codex/portfolio-1.0.0-rc.2`
 Planned tag: `portfolio-v1.0.0-rc.2`
 
-The source worktree is not yet frozen into a clean commit.
+Frozen source commit: `03a80c36a97bd89467d77de1b86a968fe77ff08a`
+
+Source tree: `fb03365aee210a72fdd86d4f0985c92579172dea`
 
 ## Authorization and ownership
 

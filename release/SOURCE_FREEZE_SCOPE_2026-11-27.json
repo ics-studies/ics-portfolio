@@ -1,11 +1,11 @@
 {
-  "status": "DIRTY_NOT_FROZEN",
+  "status": "FROZEN_LOCAL",
   "candidate_id": "ics-portfolio-1.0.0-rc.2",
   "base_revision": "7c24efc61e04789713a804160d5124256debab0d",
   "current_branch": "codex/portfolio-1.0.0-rc.2",
   "planned_release_branch": "codex/portfolio-1.0.0-rc.2",
   "planned_tag": "portfolio-v1.0.0-rc.2",
-  "release_commit": null,
+  "release_commit": "03a80c36a97bd89467d77de1b86a968fe77ff08a",
   "include_paths": [
     ".codex-plugin",
     ".github",
@@ -47,9 +47,5 @@
     "Customer data, calibration evidence and unpublished second-edition material remain excluded.",
     "Generated browser profiles and credentials must never enter a release commit."
   ],
-  "blocking_issues": [
-    "The worktree contains uncommitted product, documentation and release-control changes.",
-    "No clean release commit and tag have been created.",
-    "The exact public repository file allowlist must be generated from the approved portfolio layout after source review."
-  ]
+  "blocking_issues": []
 }

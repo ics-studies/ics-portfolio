@@ -21,7 +21,7 @@
       "sha256": "a9ec08ec3470a4d63e95b27db0ed0d38f4456583ed46c7e09d4fe81094901677",
       "english_manual": "output/manuals-v2/english/01_AI_ALIGNMENT_REVISABILITY_AUDIT_EN_v2.pdf",
       "english_manual_sha256": "cab760333982689767f1883997435290ef887d4966a2f397a1a165ac22447481",
-      "repository_tree_sha256": "ba2630b4d721e0bb9762992ff1c7e2750d07921815999de2ac1e491466f7d5a6"
+      "repository_tree_sha256": "3ae2c84df936674acdc69e09819752781cb194d8"
     },
     {
       "id": "esg-commitment-audit",
@@ -32,7 +32,7 @@
       "sha256": "647af053757d914da35b7f32aaba54c75d7ed16e66b6f9dab8b22783c20ff50c",
       "english_manual": "output/manuals-v2/english/02_ESG_COMMITMENT_AUDIT_EN_v2.pdf",
       "english_manual_sha256": "e67813fea8851e53ad2810274bf3514f64fb222e8aeb8223a7e3af3475d3015c",
-      "repository_tree_sha256": "e3cf23463f113c02efc62ba86c5b5c008f08fb5e7199accff0a89c5f6f30eaf5"
+      "repository_tree_sha256": "7dbb020fef8bd1eaac95519189923306c5e9fb9a"
     },
     {
       "id": "cre-os",
@@ -43,7 +43,7 @@
       "sha256": "12c85802db3ecb88a85a9d6bfd3687d4ddfba93e26f42704304c9e067645473f",
       "english_manual": "output/manuals-v2/english/03_CRE_OS_EN_v2.pdf",
       "english_manual_sha256": "0d51d4fb22720973e0983385b5427de61dec295257de55f5d909c04d6ae80bdd",
-      "repository_tree_sha256": "3273c7ac35a58ea8e4281c6294a6069ad81386c5b9048cbb2d2b607d157f8720"
+      "repository_tree_sha256": "feb45b9fcf4d2ccb847b15bdd545f48b8861bfd3"
     },
     {
       "id": "ds-eos",
@@ -54,7 +54,7 @@
       "sha256": "191cae21599ce519496c6e3fb079257fda271d8edcfd949f5a37c79984267bbb",
       "english_manual": "output/manuals-v2/english/04_DS_EOS_EN_v2.pdf",
       "english_manual_sha256": "5e5db15d21531fff421ad85f0c8a4f86d4f0e80b856e2f31415c497e792942ca",
-      "repository_tree_sha256": "7548e66b751ed3943502722e82559f65d36d7695203efd98d08390bcc7dc58da"
+      "repository_tree_sha256": "fed54719c7c53ff0b392615baf594e1e3b4e1ac5"
     },
     {
       "id": "fcp-stack",
@@ -65,7 +65,7 @@
       "sha256": "738ebf8f094bd79b6f5b51ea8abd9898ca80c20088d99ff2c02da122a2eb17fc",
       "english_manual": "output/manuals-v2/english/05_FCP_STACK_EN_v2.pdf",
       "english_manual_sha256": "9cc6e68f8e5807d0e31713483948918984e4878715f2025e7b7d283a67f380ce",
-      "repository_tree_sha256": "89a68fa60d270c3e39694108519cf670ff31c59ba46d42bd7a324db422971d71"
+      "repository_tree_sha256": "68359b04720079afee2a83accb6cd0c9e86a9b7f"
     }
   ],
   "shared_artifacts": {
@@ -119,9 +119,12 @@
   },
   "source": {
     "base_revision": "7c24efc61e04789713a804160d5124256debab0d",
+    "release_commit": "03a80c36a97bd89467d77de1b86a968fe77ff08a",
+    "release_tree": "fb03365aee210a72fdd86d4f0985c92579172dea",
     "current_branch": "codex/portfolio-1.0.0-rc.2",
     "planned_release_branch": "codex/portfolio-1.0.0-rc.2",
     "planned_tag": "portfolio-v1.0.0-rc.2",
+    "tag_object": "e709a7a2f64b1713edfcae6b1a8d35b5d5719b46",
     "clean_release_tag": "portfolio-v1.0.0-rc.2"
   },
   "blocking_issues": [
