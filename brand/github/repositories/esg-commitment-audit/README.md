@@ -43,6 +43,11 @@ structure:
 Missing evidence remains missing. The product does not infer a baseline, owner
 or remedy that the source does not contain.
 
+Version 0.6.5 adds direct HTML/HTM ingestion, report-suite section
+responsibility inference, reconstructed target/progress tables across HTML,
+DOCX and PDF, cross-document reference filtering and stable cross-section
+deduplication.
+
 ## Quick start
 
 ```powershell

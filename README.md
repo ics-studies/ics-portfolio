@@ -10,8 +10,8 @@ the same evidence discipline to deep-space and first-contact decisions.
 
 | Product | Product type | Version | Public route |
 |---|---|---:|---|
-| [AI Alignment Revisability Audit](https://github.com/ics-studies/ai-alignment-revisability-audit) | Hosted audit service and Codex/Claude MCP plugin | 0.6.4 | [Release](https://github.com/ics-studies/ai-alignment-revisability-audit/releases/tag/v0.6.4%2Bbuild.1) · [Gumroad](https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit) |
-| [ESG Commitment Audit](https://github.com/ics-studies/esg-commitment-audit) | Hosted audit service and Codex/Claude MCP plugin | 0.6.4 | [Release](https://github.com/ics-studies/esg-commitment-audit/releases/tag/v0.6.4%2Bbuild.1) · [Gumroad](https://icsstudies.gumroad.com/l/esg-commitment-audit) |
+| [AI Alignment Revisability Audit](https://github.com/ics-studies/ai-alignment-revisability-audit) | Hosted audit service and Codex/Claude MCP plugin | 0.6.5 | [Release](https://github.com/ics-studies/ai-alignment-revisability-audit/releases/tag/v0.6.5) · [Gumroad](https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit) |
+| [ESG Commitment Audit](https://github.com/ics-studies/esg-commitment-audit) | Hosted audit service and Codex/Claude MCP plugin | 0.6.5 | [Release](https://github.com/ics-studies/esg-commitment-audit/releases/tag/v0.6.5) · [Gumroad](https://icsstudies.gumroad.com/l/esg-commitment-audit) |
 | [CRE-OS](https://github.com/ics-studies/cre-os) | Open Python foundation and integration layer | 1.0.1 | [Release](https://github.com/ics-studies/cre-os/releases/tag/v1.0.1) |
 | [DS-EOS](https://github.com/ics-studies/ds-eos) | Institutional deep-space decision platform | 0.2.1 | [Release](https://github.com/ics-studies/ds-eos/releases/tag/v0.2.1) |
 | [FCP-Stack](https://github.com/ics-studies/fcp-stack) | Open protocol and exercise infrastructure | 0.1.1 | [Release](https://github.com/ics-studies/fcp-stack/releases/tag/v0.1.1) |
@@ -24,7 +24,7 @@ The product reviews written authority, revision routes, rollback controls,
 affected-party safeguards and operating evidence in AI policies,
 constitutions, model cards and governance frameworks. It covers 28 general
 controls and adds two product-specific safeguards in each of five industry
-profiles. Version 0.6.4 detects the document format, prefers section-relevant
+profiles. Version 0.6.5 detects the document format, prefers section-relevant
 evidence and applies a frozen multi-format quality gate across formal policies,
 a governance framework and two official model cards.
 
@@ -41,7 +41,7 @@ $env:ICS_AUDIT_API_KEY = "<AI API key>"
 ```
 
 [Product plan](https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit) ·
-[Release v0.6.4 build.1](https://github.com/ics-studies/ai-alignment-revisability-audit/releases/tag/v0.6.4%2Bbuild.1) ·
+[Release v0.6.5](https://github.com/ics-studies/ai-alignment-revisability-audit/releases/tag/v0.6.5) ·
 [Activation](https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-audit/activate) ·
 [English manual](docs/manuals/english/01_AI_ALIGNMENT_REVISABILITY_AUDIT_EN_v2.pdf)
 
@@ -67,7 +67,7 @@ $env:ICS_AUDIT_API_KEY = "<ESG API key>"
 ```
 
 [Product plan](https://icsstudies.gumroad.com/l/esg-commitment-audit) ·
-[Release v0.6.4 build.1](https://github.com/ics-studies/esg-commitment-audit/releases/tag/v0.6.4%2Bbuild.1) ·
+[Release v0.6.5](https://github.com/ics-studies/esg-commitment-audit/releases/tag/v0.6.5) ·
 [Activation](https://esg-commitment-audit-api.franka328162810.workers.dev/activate) ·
 [English manual](docs/manuals/english/02_ESG_COMMITMENT_AUDIT_EN_v2.pdf) ·
 [Customer guide](docs/PRODUCT_GUIDE.md)

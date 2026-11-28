@@ -754,6 +754,205 @@ def test_carbon_reduction_pipeline_tracking_is_descriptive() -> None:
     assert report.summary.commitment_count == 0
 
 
+def test_report_suite_section_role_blocks_risk_and_leadership_goals() -> None:
+    blocks = [
+        DocumentBlock(
+            block_id="b00001",
+            text=(
+                "Risk continued 26 BHP Annual Report 2026 Sustainability-related "
+                "risks. We aim to reduce operational emissions by 30% by FY2030."
+            ),
+            paragraph_index=1,
+        ),
+        DocumentBlock(
+            block_id="b00002",
+            text=(
+                "Chair's review Your Board is on track to meet our FY2030 "
+                "operational emissions target."
+            ),
+            paragraph_index=2,
+        ),
+    ]
+    document = IngestedDocument(
+        filename="suite.html",
+        extension=".html",
+        sha256="suite-roles",
+        character_count=sum(len(block.text) for block in blocks),
+        blocks=blocks,
+    )
+    assert extract_commitments(document) == []
+
+
+def test_cross_document_report_reference_is_not_a_commitment() -> None:
+    report = audit_text(
+        "As outlined in our Annual Report 2025, this Sustainability Report forms "
+        "part of the Annual Reporting Suite and should be read together with the "
+        "forward-looking statements disclaimer."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_progress_status_and_policy_method_statements_are_rejected() -> None:
+    report = audit_text(
+        "For FY2026, our reported Scope 3 emissions used as a proxy totalled "
+        "383 MtCO2-e. We monitor annual emissions against the FY2020 baseline. "
+        "BHP will not use regulatory carbon credits when determining whether "
+        "we have achieved our FY2030 target."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_clear_suite_targets_in_commitment_sections_survive() -> None:
+    report = audit_text(
+        "Sustainability Report continued Climate change. We have made a First "
+        "Movers Coalition commitment that, by CY2030, 10% of our total products "
+        "shipped on time charter vessels will be shipped using zero GHG emission "
+        "fuels."
+    )
+    assert report.summary.commitment_count == 1
+
+
+def test_management_committee_cadence_is_governance_not_a_commitment() -> None:
+    report = audit_text(
+        "Our Vice President of Group Compliance reports quarterly to the Board "
+        "Risk and Audit Committee and meets at least annually with the Committee "
+        "Chair."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_current_renewable_electricity_usage_and_financial_effects_are_rejected() -> None:
+    report = audit_text(
+        "Renewable electricity usage across BHP operated assets globally 80%. "
+        "Through targeted trials, we aim to build confidence in diesel "
+        "displacement technologies. Anticipated financial effects include lease "
+        "liabilities of US$43 million and balance sheet amounts related to "
+        "renewable electricity power purchase agreements."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_country_commitment_and_tax_strategy_reference_are_external() -> None:
+    report = audit_text(
+        "Chile – has committed to a GHG emissions maximum by 2025, absolute GHG "
+        "emissions of 95 MtCO2-e by 2030 and carbon neutrality by CY2050. In "
+        "addition, we publish our Tax Strategy annually in accordance with the "
+        "UK Finance Act 2016."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_pdf_contents_tabs_and_directors_report_labels_are_rejected() -> None:
+    report = audit_text(
+        "Corporate Governance (includes the Directors’ report) Annual Financial "
+        "Statements (AFS)"
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_historical_supplier_assessment_activity_is_rejected() -> None:
+    report = audit_text(
+        "In mid 2025, we engaged an independent third-party specialist to assess "
+        "500 high-risk suppliers on a continuous monitoring basis and to assess "
+        "7,500 suppliers annually."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_risk_score_matrix_is_not_a_commitment() -> None:
+    report = audit_text(
+        "Score Band Very Low Risk Proceed with transaction Low Risk Proceed with "
+        "transaction Moderate Risk Proceed with caution and monitor closely High "
+        "Risk Proceed with caution and monitor regularly Not Rated Insufficient "
+        "information to assign a risk score."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_third_party_certification_requirements_are_not_company_targets() -> None:
+    report = audit_text(
+        "As an advanced energy performance certification, NextGen requires a "
+        "building to earn an ENERGY STAR score of 75 or higher, meet GHG "
+        "emissions intensity targets and source at least 30% of total energy "
+        "from renewable means."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_historical_achievement_showcasing_commitment_is_not_a_new_target() -> None:
+    report = audit_text(
+        "The achievement marks a remarkable transformation from the property's "
+        "2018 baseline of only 51% diversion, showcasing Vornado's operational "
+        "excellence and commitment to a zero-waste culture."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_action_effectiveness_and_base_year_definitions_are_not_targets() -> None:
+    report = audit_text(
+        "These actions have worked in tandem with disseminating complex "
+        "information on GHG reduction requirements, enabling us to achieve "
+        "decarbonization by 2030. All GHG emission Scopes have base years of "
+        "2019, aligned with our SBTi commitment and Vision 2030 plan."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_as_of_progress_and_commitment_progress_labels_are_rejected() -> None:
+    report = audit_text(
+        "Science Based Targets As of 2022, we have reduced Scope 1 and Scope 2 "
+        "emissions by 54% over our 2019 baseline. Environmental is our progress "
+        "on this commitment in 2022, with energy efficiency as the prioritized "
+        "step."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_handbook_policy_and_annual_esg_report_reference_are_rejected() -> None:
+    report = audit_text(
+        "Our grievance policy is in our employee handbook, which employees must "
+        "review and acknowledge annually. Metrics and targets are reflected in "
+        "the Environmental Results section of our annual ESG report."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_state_government_commitment_is_not_company_commitment() -> None:
+    report = audit_text(
+        "For example, New York State has committed to have its grid electricity be 70% "
+        "carbon free by 2030 and 100% by 2040."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_energy_efficiency_target_summary_and_detail_are_deduplicated() -> None:
+    report = audit_text(
+        "Vornado has a longstanding commitment of increasing its energy efficiency "
+        "50% by 2030 using a 2009 base year. Energy efficiency is the prioritized "
+        "component of Vision 2030 with a goal of reducing 50% below a 2009 base "
+        "year by 2030."
+    )
+    assert report.summary.commitment_count == 1
+
+
+def test_graphic_fragments_and_project_feature_lists_are_rejected() -> None:
+    report = audit_text(
+        "PROMOTING ECOLOGICAL HEALTH 50% REDUCTION BY 2030 NYC GRID TODAY. "
+        "Important considerations include delivery of zero-carbon electricity, "
+        "new electric chillers, triple-pane glass, building controls and green "
+        "space."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_zero_waste_strategy_fragments_without_measure_are_rejected() -> None:
+    report = audit_text(
+        "Zero waste design guidelines that include organics diversion for all "
+        "office and retail spaces. Zero waste strategies and recycling."
+    )
+    assert report.summary.commitment_count == 0
+
+
 def test_past_supplier_commitment_introduction_is_not_a_current_company_target() -> None:
     report = audit_text(
         "Introduced supplier commitments to abate at least 90% of their "
@@ -786,6 +985,21 @@ def test_water_target_summary_and_table_forms_stabilize_to_one_candidate() -> No
         "consume, on average, across our offices and data centers by 2030."
     )
     assert report.summary.commitment_count == 1
+
+
+def test_recurring_annual_water_target_does_not_borrow_nearby_2030_year() -> None:
+    report = audit_text(
+        "In 2021, we announced our commitment to water stewardship: we aim to "
+        "replenish 120% of the freshwater volume we consume across our offices "
+        "and data centers by 2030. In addition to focusing on responsible water "
+        "use within our operations, we aim to replenish 20% more freshwater than "
+        "we consume each year."
+    )
+    assert report.summary.commitment_count == 2
+    annual = next(
+        item for item in report.commitments if "each year" in item.text
+    )
+    assert annual.facts.target_year is None
 
 
 def test_goal_phrases_are_deduplicated_across_paraphrases() -> None:

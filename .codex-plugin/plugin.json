@@ -1,6 +1,6 @@
 {
   "name": "esg-commitment-audit",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "description": "Evidence-first ESG and climate commitment structure auditing with local and hosted modes.",
   "author": {
     "name": "Xue Zhi Xin (ICS-TEC)",

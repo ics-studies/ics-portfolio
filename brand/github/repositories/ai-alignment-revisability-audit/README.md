@@ -34,9 +34,9 @@ It is an evidence product, not an AI-safety certificate.
 The general review covers 28 written controls. Five industry profiles add two
 dedicated safeguards and return 30 controls.
 
-Version 0.6.4 identifies whether the source is a policy, model card,
-constitution, regulation or governance framework, then selects section-aware
-evidence instead of treating every keyword as an adopted control.
+Version 0.6.5 adds direct HTML/HTM input and stricter section-role handling for
+combined reports, indexes and cross-document references while preserving the
+model-card, policy and governance-framework evidence rules introduced in 0.6.4.
 
 ## Output
 

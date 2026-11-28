@@ -8,14 +8,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_release_version_is_consistent() -> None:
-    assert __version__ == "0.6.4"
-    assert 'version = "0.6.4"' in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert __version__ == "0.6.5"
+    assert 'version = "0.6.5"' in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     for relative_path in (
         ".codex-plugin/plugin.json",
         "plugins/esg-commitment-audit/.codex-plugin/plugin.json",
         "plugins/ai-alignment-revisability-audit/.codex-plugin/plugin.json",
     ):
-        assert '"version": "0.6.4"' in (ROOT / relative_path).read_text(
+        assert '"version": "0.6.5"' in (ROOT / relative_path).read_text(
             encoding="utf-8"
         )
 

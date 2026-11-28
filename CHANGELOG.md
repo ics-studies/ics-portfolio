@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.5 — 2026-11-29
+
+- Added direct HTML/HTM ingestion and page-level paragraph reconstruction.
+- Reconstructed target/progress tables for HTML, DOCX and PDF inputs.
+- Added report-suite section responsibility inference for combined annual,
+  sustainability, governance, assurance, glossary and economic-contribution
+  documents.
+- Blocked cross-document references, reporting indexes, quotations, historical
+  cases, external laws, NDC/SDG targets, governance procedures and methodology
+  statements from entering commitment extraction.
+- Added multi-pass target deduplication for summary/detail, table/prose,
+  recurring and parent/interim targets.
+- Added explicit `no_commitments_found` outcomes for empty reports.
+- Expanded structural score bands and added four-format regression fixtures.
+- Revalidated the five-report gate at 35/35 candidates with 100% precision and
+  0% duplicate rate.
+- Passed the final unseen Vornado 2020 holdout at 100% precision and 0%
+  duplicate rate.
+
 ## 0.6.4 — 2026-11-28
 
 - Added document-kind classification for policies, model cards, constitutions,
