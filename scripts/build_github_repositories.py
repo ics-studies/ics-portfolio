@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BRAND_ROOT = ROOT / "brand/github/repositories"
-OUTPUT_ROOT = ROOT / "build/github-repositories-2026-11-28-v064"
+OUTPUT_ROOT = ROOT / "build/github-repositories-2026-11-28-v064-build1"
 WHEEL_ROOT = ROOT / "dist-independent-2026-11-28-v064/wheels"
 PLUGIN_ROOT = ROOT / "dist-independent-2026-11-28-v064/plugins"
 

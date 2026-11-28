@@ -2,8 +2,7 @@
 
 Date: 2026-11-28 (Asia/Shanghai)
 
-Status: code, container and production deployment complete; GitHub and Gumroad
-publication pending final handoff.
+Status: fully published and validated.
 
 ## Versions and artifacts
 
@@ -20,6 +19,8 @@ publication pending final handoff.
 | AI plugin SHA-256 | `7d84dc385c199451f1cd12276bcda282de042facd1f87b9eddc336ac3b011641` |
 | ESG plugin SHA-256 | `2bd78ee01b8aa9e311851fc5743432621e7e61dca14583c7ca565c5b28128d05` |
 | Container wheel SHA-256 | `3f5f91ace1503df1446e693d2caea670db05c4c33e468c849e641acf98c92e5f` |
+| AI English manual SHA-256 | `bce2ecae3af227069c5ee54810f9f89a84063c589884e9d4ef2915af34bbbbd9` |
+| ESG English manual SHA-256 | `5dbfb1cf864e6ce2d13fbc581bb1dbd9fab166c05a679ed654d82dd8f4b67a38` |
 
 ## Automated checks
 
@@ -60,6 +61,22 @@ policy, Meta Llama 3.2 and the held-out Mistral 7B Instruct v0.3 model card.
 - Remote MCP `/mcp/ai` initialization returned version `0.6.4`.
 - A real hosted Meta model-card job completed with the expected result and was
   deleted. The temporary organisation was deactivated and its key file removed.
+
+## Publication checks
+
+| Destination | Verified result |
+|---|---|
+| AI GitHub Release | `v0.6.4+build.1`, plugin ZIP and refreshed English manual |
+| ESG GitHub Release | `v0.6.4+build.1`, plugin ZIP and refreshed English manual |
+| Portfolio GitHub Release | `portfolio-v1.0.3` |
+| AI Gumroad page | HTTP `200`; displays `VERSION 0.6.4` |
+| ESG Gumroad page | HTTP `200`; displays `VERSION 0.6.4` |
+| GitHub production health | passed after publication |
+| Isolated Codex cold install | AI and ESG installed, listed and removed independently at `0.6.4` |
+
+The initially published `v0.6.4` release tags were preserved. Because their
+manual assets were stale, the refreshed manuals and unchanged plugin artifacts
+were published as `v0.6.4+build.1` under SemVer build-metadata rules.
 
 ## Compatibility and rollback
 

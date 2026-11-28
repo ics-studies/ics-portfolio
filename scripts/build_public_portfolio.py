@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "build/github-portfolio-public-2026-11-28-v064-release"
+OUTPUT = ROOT / "build/github-portfolio-public-2026-11-28-v064-build1"
 
 ROOT_FILES = (
     ".gitignore",
