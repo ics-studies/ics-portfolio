@@ -48,6 +48,8 @@
     <div class="meta">
       <div><strong>Source:</strong> {{ report.document.filename }}</div>
       <div><strong>Profile:</strong> {{ report.profile_label }} (`{{ report.profile }}`)</div>
+      <div><strong>Document type:</strong> {{ report.document_kind_label }} (`{{ report.document_kind }}`)</div>
+      <div><strong>Methodology:</strong> {{ report.methodology_version }}</div>
       <div><strong>Generated:</strong> {{ report.generated_at.isoformat() }}</div>
       <div><strong>SHA-256:</strong> <code>{{ report.document.sha256 }}</code></div>
     </div>

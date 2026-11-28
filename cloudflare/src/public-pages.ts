@@ -102,13 +102,13 @@ export const landingPage = page(
     <h2>Five products, one evidence architecture</h2>
     <div class="grid">
       <div class="card product-card">
-        <p class="product-meta">Hosted audit · v0.6.3 · US$99/month</p>
+        <p class="product-meta">Hosted audit · v0.6.4 · US$99/month</p>
         <h3>AI Alignment Revisability Audit</h3>
         <p>Review revision authority, rollback, oversight, affected-party safeguards and operating evidence across 28 written AI-governance controls.</p>
         <p class="card-actions"><a href="/ai-revisability-audit">See the AI audit</a></p>
       </div>
       <div class="card product-card">
-        <p class="product-meta">Hosted audit · v0.6.3 · US$29/month</p>
+        <p class="product-meta">Hosted audit · v0.6.4 · US$29/month</p>
         <h3>ESG Commitment Audit</h3>
         <p>Extract sustainability and climate commitments with page evidence, then test whether they are observable, enforceable and revisable.</p>
         <p class="card-actions"><a href="/esg-commitment-audit">See the ESG audit</a></p>
@@ -183,7 +183,7 @@ export const esgCommitmentPage = page(
       <a class="button secondary" href="/activate">Activate a purchased licence</a>
       <a class="button secondary" href="/workspace?mode=commitment">Open the workbench</a>
     </div>
-    <p class="notice"><strong>Product type:</strong> hosted audit service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.6.3.</p>
+    <p class="notice"><strong>Product type:</strong> hosted audit service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.6.4.</p>
     <h2>What the audit produces</h2>
     <div class="grid">
       <div class="card product-card">
@@ -349,7 +349,7 @@ export const aiRevisabilityPage = page(
   `<article>
     <p class="eyebrow">ICS-TEC / AI ALIGNMENT REVISABILITY</p>
     <h1>Can an AI system's rules be changed, challenged, and reversed?</h1>
-    <p>AI Alignment Revisability Audit reviews the written authorities, revision routes, version history, rollback controls, oversight, and affected-party safeguards around an AI policy, constitution, model card, or governance framework.</p>
+    <p>AI Alignment Revisability Audit reviews the written authorities, revision routes, version history, rollback controls, oversight, and affected-party safeguards around an AI policy, constitution, model card, or governance framework. Version 0.6.4 identifies the document type and gives source evidence different roles by section.</p>
     <div class="actions">
       <a class="button" href="https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit" rel="noopener">View the founding plan on Gumroad</a>
       <a class="button secondary" href="/ai-revisability-audit/activate">Activate a purchased license</a>
@@ -357,13 +357,14 @@ export const aiRevisabilityPage = page(
       <a class="button secondary" href="/ai-revisability-audit/sample">Open a public sample</a>
       <a class="button secondary" href="https://github.com/ics-studies/ai-alignment-revisability-audit/blob/main/docs/manual-en.pdf" rel="noopener">Read the English manual</a>
     </div>
-    <p class="notice"><strong>Product type:</strong> hosted audit service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.6.3. <strong>Scope boundary:</strong> this is a document and evidence review, not a model safety test, legal-compliance finding, certification, measurement of hidden intent, or proof that an AI system is aligned.</p>
+    <p class="notice"><strong>Product type:</strong> hosted audit service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.6.4. <strong>Scope boundary:</strong> this is a document and evidence review, not a model safety test, legal-compliance finding, certification, measurement of hidden intent, or proof that an AI system is aligned.</p>
 
     <h2>What the audit reviews</h2>
     <div class="grid">
       <div class="card"><strong>Targets and authority</strong><p>Alignment targets, normative hierarchy, accountable owners, revision authority, conflict resolution, and stakeholder participation.</p></div>
       <div class="card"><strong>Revision and rollback</strong><p>Review cadence, change triggers, gradual deployment, version history, prior-version retention, rollback authority, exercises, and protected clauses.</p></div>
       <div class="card"><strong>People and evidence</strong><p>Notice, explanation, appeal, human review, refusal, exit, monitoring, audit logs, retention, oversight, anti-abuse controls, capability gates, and interruption.</p></div>
+      <div class="card"><strong>Document-aware evidence</strong><p>Headings and contents are excluded; model-card version, feedback, evaluation and limitation language is read with the correct section context.</p></div>
     </div>
 
     <h2>Industry profiles</h2>
@@ -391,7 +392,7 @@ export const aiRevisabilityPage = page(
     <p>The local CLI, benchmark and evidence-pack implementation remain open source under the repository licences.</p>
 
     <h2>Validation</h2>
-    <p>The frozen 2026-11-23 multi-jurisdiction benchmark covers 21 documents and 588 control decisions, including the EU AI Act, current UK regulations, US federal actions and enacted US state AI laws. It is a single-reviewer written adjudication, not an independent blinded validation.</p>
+    <p>The 0.6.4 frozen gate covers 112 decisions across NIST AI RMF 1.0, a formal policy, Meta Llama 3.2 and the held-out Mistral 7B Instruct v0.3 model card. It passes at 100% exact-grade accuracy, positive precision, positive recall and evidence coverage. This deterministic external-document gate is not an independent audit opinion.</p>
 
     <nav>
       <a href="/">Home</a>
@@ -410,7 +411,7 @@ export const aiRevisabilitySamplePage = page(
     <p class="eyebrow">ICS-TEC / SYNTHETIC PUBLIC SAMPLE</p>
     <h1>AI Alignment Revisability Audit sample</h1>
     <p><strong>Source:</strong> a synthetic AI governance policy created to demonstrate a complete written control structure. <a href="https://github.com/ics-studies/ai-alignment-revisability-audit/blob/main/examples/revisability_strong_policy.md" rel="noopener">Open the sample source</a>.</p>
-    <p><strong>Method:</strong> RFP-AI-revisability-document-v0.2. <strong>Profile:</strong> General AI governance.</p>
+    <p><strong>Method:</strong> RFP-AI-revisability-document-v0.3.0. <strong>Profile:</strong> General AI governance.</p>
     <p class="notice"><strong>Read this correctly.</strong> This is not a real organisation, an independent validation, or evidence that any control operates in practice. The sample deliberately contains supporting language for all 28 core checks.</p>
 
     <div class="grid">

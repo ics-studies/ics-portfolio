@@ -45,6 +45,19 @@ def _heading_like(text: str) -> bool:
         return False
     if stripped.startswith("#"):
         return True
+    if stripped.casefold().startswith(
+        (
+            "the ",
+            "this ",
+            "these ",
+            "those ",
+            "we ",
+            "our ",
+            "affected ",
+            "providers ",
+        )
+    ):
+        return False
     if "goals and progress" in stripped.casefold() or "目标及承诺" in stripped:
         return True
     if stripped.casefold() in {

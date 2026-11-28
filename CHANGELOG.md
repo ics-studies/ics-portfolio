@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.4 — 2026-11-28
+
+- Added document-kind classification for policies, model cards, constitutions,
+  regulations, governance frameworks and evidence packs.
+- Added evidence-role, match-score and match-reason metadata while retaining the
+  existing report schema.
+- Excluded headings, contents lines and other low-information fragments from
+  source evidence.
+- Corrected false positives involving organisational hierarchy, execution order
+  and generic transparency language.
+- Added model-card recognition for release identity, feedback routes, recurring
+  evaluation and limitation language.
+- Added a frozen 112-decision external gate covering NIST AI RMF 1.0, a formal
+  policy, Meta Llama 3.2 and the held-out Mistral 7B Instruct v0.3 model card.
+- Passed the external gate at 100% exact-grade accuracy, positive precision,
+  positive recall and evidence coverage.
+- Kept ESG extraction, commercial prices, quotas, seats and refund terms
+  unchanged while coordinating both plugins on the shared runtime.
+
 ## 0.6.3 — 2026-11-28
 
 - Switched layout-sensitive PDF pages to geometric word-region reconstruction.
@@ -17,6 +36,9 @@
 - Deployed API Worker `b60a8185-cbfd-4eeb-862c-b0e3a2dcc348`, remote MCP Worker
   `53da401a-4e1b-4faa-b1c1-ae9934164e69` and container
   `0.6.3-release-2026-11-28`.
+- Published independent AI and ESG `v0.6.3` GitHub Releases, the portfolio
+  `portfolio-v1.0.2` release, and the 0.6.3 descriptions on both Gumroad
+  products without changing commercial terms.
 
 ## 1.0.1 — public distribution correction
 

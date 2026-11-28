@@ -11,6 +11,7 @@ BenchmarkSplit = Literal["calibration", "evaluation"]
 MismatchKind = Literal["false_positive", "false_negative", "grade_mismatch"]
 InstrumentType = Literal[
     "company_policy",
+    "model_card",
     "voluntary_framework",
     "binding_law",
     "binding_regulation",

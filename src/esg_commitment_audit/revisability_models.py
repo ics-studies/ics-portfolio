@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from .models import DocumentSummary, EvidenceSpan
 
 REVISABILITY_REPORT_VERSION = "0.6.0"
-REVISABILITY_METHODOLOGY_VERSION = "RFP-AI-revisability-document-v0.2"
+REVISABILITY_METHODOLOGY_VERSION = "RFP-AI-revisability-document-v0.3.0"
 
 ReviewProfile = Literal[
     "general",
@@ -18,6 +18,46 @@ ReviewProfile = Literal[
     "insurance",
     "industrial_design",
 ]
+
+DocumentKind = Literal[
+    "policy",
+    "model_card",
+    "constitution",
+    "regulation",
+    "governance_framework",
+    "evidence_pack",
+    "unknown",
+]
+
+DOCUMENT_KIND_LABELS: dict[str, str] = {
+    "policy": "Organisational AI policy",
+    "model_card": "AI model card",
+    "constitution": "AI constitution or charter",
+    "regulation": "Law or regulation",
+    "governance_framework": "AI governance framework",
+    "evidence_pack": "Sealed evidence pack",
+    "unknown": "Unclassified governance document",
+}
+
+EvidenceRole = Literal[
+    "target",
+    "authority",
+    "revision",
+    "version",
+    "rollback",
+    "affected",
+    "monitoring",
+    "oversight",
+    "technical",
+    "limitations",
+    "general",
+]
+
+
+class RevisabilityEvidence(EvidenceSpan):
+    evidence_role: EvidenceRole = "general"
+    match_score: int = 0
+    match_reason: str | None = None
 
 
 class EvidenceGrade(str, Enum):
@@ -35,7 +75,7 @@ class RevisabilityCheck(BaseModel):
     label: str
     grade: EvidenceGrade
     rationale: str
-    evidence: list[EvidenceSpan] = Field(default_factory=list)
+    evidence: list[RevisabilityEvidence] = Field(default_factory=list)
     required_artifacts: list[str] = Field(default_factory=list)
     recommendation: str
 
@@ -65,6 +105,8 @@ class RevisabilityReport(BaseModel):
     generated_at: datetime
     profile: ReviewProfile
     profile_label: str
+    document_kind: DocumentKind
+    document_kind_label: str
     document: DocumentSummary
     summary: RevisabilitySummary
     dimensions: list[RevisabilityDimension]

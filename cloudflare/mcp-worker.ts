@@ -14,7 +14,7 @@ export default {
     if (request.method === "GET" && path === "/") {
       return Response.json({
         service: "esg-commitment-audit-mcp",
-        version: "0.6.3",
+        version: "0.6.4",
         endpoints: ["/mcp/ai", "/mcp/esg"],
         transport: "Streamable HTTP",
       });

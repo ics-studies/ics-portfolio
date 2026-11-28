@@ -14,8 +14,8 @@ The renamed ESG Commitment Audit service is deployed on Cloudflare:
 - Dead-letter queue: `esg-commitment-audit-jobs-dlq`
 - Private R2 bucket: `esg-commitment-audit-reports`
 - Container application: `esg-commitment-audit-api-auditcontainer`
-- Runtime image: `0.6.3-release-2026-11-28`
-- Worker and remote MCP release: `0.6.3`
+- Runtime image: `0.6.4-release-2026-11-28`
+- Worker and remote MCP release: `0.6.4`
 
 The previous Worker name remains as a 308 redirect to the new Worker. Previous
 D1, R2 and queue resources are retained temporarily as a rollback path and are
@@ -368,10 +368,17 @@ The AI Alignment Revisability Audit is listed first, both plugin packages carry
 their own cover and thumbnail, and the public catalog, offers API and workbench
 default to the AI-first order. Audit rules and report formats are unchanged.
 
-Version `0.6.3` hardens ESG extraction and evidence aggregation. It adds
+Version `0.6.3` hardened ESG extraction and evidence aggregation. It added
 geometric table reconstruction, historical and progress-statement filtering,
 scope-aware duplicate handling, target-year recovery and same-page
 commitment-level evidence. The report schema remains unchanged.
+
+Version `0.6.4` upgrades the AI document methodology to
+`RFP-AI-revisability-document-v0.3.0`. It adds document-type classification,
+section-aware evidence roles, low-information filtering and a frozen
+multi-format gate covering formal policies, a governance framework and two
+model cards. ESG extraction, prices, quotas, seats and refund terms are
+unchanged.
 
 ## Legacy Recursive Freedom validation
 

@@ -1,6 +1,6 @@
 {
   "name": "ai-alignment-revisability-audit",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "description": "Review AI policy revision authority, rollback, oversight, and sealed operating evidence through the ICS hosted API.",
   "author": {
     "name": "Xue Zhi Xin (ICS-TEC)",

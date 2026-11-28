@@ -80,12 +80,12 @@ PYTHON_PRODUCTS = (
 PLUGIN_PRODUCTS = (
     PluginProduct(
         name="ai-alignment-revisability-audit",
-        version="0.6.3",
+        version="0.6.4",
         source=ROOT / "plugins/ai-alignment-revisability-audit",
     ),
     PluginProduct(
         name="esg-commitment-audit",
-        version="0.6.3",
+        version="0.6.4",
         source=ROOT / "plugins/esg-commitment-audit",
     ),
 )
