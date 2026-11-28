@@ -4,6 +4,7 @@ import hashlib
 import io
 import re
 from dataclasses import dataclass
+from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
 from zipfile import BadZipFile, ZipFile
 
@@ -17,12 +18,31 @@ from pypdf.errors import PdfReadError
 
 from .models import DocumentBlock, IngestedDocument
 
-SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".markdown"}
+SUPPORTED_EXTENSIONS = {
+    ".pdf",
+    ".docx",
+    ".txt",
+    ".md",
+    ".markdown",
+    ".html",
+    ".htm",
+}
 BULLET_RE = re.compile(r"^\s*(?:[■•▪◦●◆◇\uf0a7\uf0b7]|[0-9]+[.)])\s*")
 MAX_DOCX_ENTRIES = 2_000
 MAX_DOCX_ENTRY_BYTES = 100 * 1024 * 1024
 MAX_DOCX_UNCOMPRESSED_BYTES = 256 * 1024 * 1024
 MAX_DOCX_COMPRESSION_RATIO = 200
+HTML_HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+HTML_BLOCK_TAGS = {"p", "li"}
+HTML_SKIP_TAGS = {"script", "style", "head", "noscript"}
+TABLE_TARGET_LABEL_RE = re.compile(
+    r"^(?:目标|目标及承诺|阶段目标|关键目标|承诺|goal|goals|target|targets)$",
+    re.IGNORECASE,
+)
+TABLE_PROGRESS_LABEL_RE = re.compile(
+    r"^(?:(?:19|20)\d{2}\s*年?\s*)?(?:进展|progress|status)$",
+    re.IGNORECASE,
+)
 
 
 @dataclass
@@ -37,6 +57,14 @@ class _TextRegion:
     @property
     def center_y(self) -> float:
         return (self.top + self.bottom) / 2
+
+
+@dataclass
+class _HTMLPositionedText:
+    top: float
+    left: float
+    font_size: float
+    text: str
 
 
 def _heading_like(text: str) -> bool:
@@ -117,6 +145,456 @@ def _split_plain_text(text: str) -> list[str]:
         buffer.append(line)
     flush()
     return [unit for unit in result if unit]
+
+
+def _clean_html_text(parts: list[str]) -> str:
+    text = " ".join(parts)
+    text = text.replace("\u00a0", " ").replace("\u2003", " ")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _css_px(style: str, name: str, default: float) -> float:
+    match = re.search(
+        rf"(?:^|;)\s*{re.escape(name)}\s*:\s*(-?\d+(?:\.\d+)?)px",
+        style,
+        re.IGNORECASE,
+    )
+    return float(match.group(1)) if match else default
+
+
+def _chunk_html_paragraph(text: str, limit: int = 1200) -> list[str]:
+    if len(text) <= limit:
+        return [text]
+    sentences = [
+        item.strip()
+        for item in re.split(r"(?<=[。！？!?;；])\s+|(?<=\.)\s+(?=[A-Z0-9])", text)
+        if item.strip()
+    ]
+    chunks: list[str] = []
+    buffer = ""
+    for sentence in sentences or [text]:
+        if len(sentence) > limit:
+            if buffer:
+                chunks.append(buffer)
+                buffer = ""
+            chunks.extend(
+                sentence[index : index + limit]
+                for index in range(0, len(sentence), limit)
+            )
+            continue
+        candidate = f"{buffer} {sentence}".strip()
+        if len(candidate) > limit and buffer:
+            chunks.append(buffer)
+            buffer = sentence
+        else:
+            buffer = candidate
+    if buffer:
+        chunks.append(buffer)
+    return chunks
+
+
+def _positioned_html_blocks(
+    pages: dict[str, list[_HTMLPositionedText]],
+    *,
+    paragraph_start: int,
+) -> list[DocumentBlock]:
+    blocks: list[DocumentBlock] = []
+    paragraph_index = paragraph_start
+    current_section: str | None = None
+    for page_id, entries in pages.items():
+        sorted_entries = sorted(entries, key=lambda item: (item.top, item.left))
+        lines: list[dict[str, float | str]] = []
+        for entry in sorted_entries:
+            if (
+                lines
+                and abs(float(lines[-1]["top"]) - entry.top) <= 2.0
+            ):
+                lines[-1]["text"] = (
+                    f"{lines[-1]['text']} {entry.text}".strip()
+                )
+                lines[-1]["font_size"] = max(
+                    float(lines[-1]["font_size"]),
+                    entry.font_size,
+                )
+            else:
+                lines.append(
+                    {
+                        "top": entry.top,
+                        "text": entry.text,
+                        "font_size": entry.font_size,
+                    }
+                )
+
+        paragraphs: list[dict[str, float | str]] = []
+        for line in lines:
+            if paragraphs:
+                previous_top = float(paragraphs[-1]["last_top"])
+                font_size = max(
+                    float(paragraphs[-1]["font_size"]),
+                    float(line["font_size"]),
+                )
+                if float(line["top"]) - previous_top <= max(10.0, font_size * 1.65):
+                    paragraphs[-1]["text"] = (
+                        f"{paragraphs[-1]['text']} {line['text']}".strip()
+                    )
+                    paragraphs[-1]["last_top"] = float(line["top"])
+                    paragraphs[-1]["font_size"] = font_size
+                    continue
+            paragraphs.append(
+                {
+                    "text": line["text"],
+                    "last_top": float(line["top"]),
+                    "font_size": float(line["font_size"]),
+                }
+            )
+
+        page_match = re.search(r"(\d+)$", page_id)
+        page_number = int(page_match.group(1)) if page_match else None
+        for paragraph in paragraphs:
+            for chunk in _chunk_html_paragraph(str(paragraph["text"])):
+                paragraph_index += 1
+                is_heading = _heading_like(chunk)
+                if is_heading:
+                    current_section = chunk.lstrip("#").strip()
+                blocks.append(
+                    DocumentBlock(
+                        block_id=f"b{paragraph_index:05d}",
+                        text=chunk,
+                        paragraph_index=paragraph_index,
+                        page_number=page_number,
+                        section=current_section,
+                        is_heading=is_heading,
+                    )
+                )
+    return blocks
+
+
+def _html_table_roles(rows: list[list[str]]) -> list[list[str]]:
+    if not rows:
+        return []
+    width = max(len(row) for row in rows)
+    normalized = [
+        [cell.strip() for cell in row] + [""] * (width - len(row)) for row in rows
+    ]
+    header = normalized[0]
+    target_columns = {
+        index
+        for index, cell in enumerate(header)
+        if re.search(r"\b(?:targets?|goals?)\b|目标|承诺", cell, re.IGNORECASE)
+    }
+    progress_columns = {
+        index
+        for index, cell in enumerate(header)
+        if re.search(r"\bprogress\b|\bstatus\b|进展", cell, re.IGNORECASE)
+    }
+    if target_columns and progress_columns:
+        return [
+            [
+                "target"
+                if index in target_columns
+                else "progress"
+                if index in progress_columns
+                else "neutral"
+                for index in range(width)
+            ]
+            for _ in normalized
+        ]
+
+    row_roles: list[str] = []
+    for row in normalized:
+        first = next((cell for cell in row if cell), "")
+        if TABLE_TARGET_LABEL_RE.fullmatch(first):
+            row_roles.append("target")
+        elif TABLE_PROGRESS_LABEL_RE.fullmatch(first):
+            row_roles.append("progress")
+        else:
+            row_roles.append("neutral")
+    if {"target", "progress"}.issubset(row_roles):
+        return [[role] * width for role in row_roles]
+    return [["neutral"] * width for _ in normalized]
+
+
+def _html_table_blocks(
+    rows: list[list[str]],
+    *,
+    paragraph_start: int,
+    section: str | None,
+) -> list[DocumentBlock]:
+    roles = _html_table_roles(rows)
+    blocks: list[DocumentBlock] = []
+    paragraph_index = paragraph_start
+    first_row_is_header = bool(rows) and any(
+        re.search(
+            r"\b(?:targets?|goals?|progress|status)\b|目标|承诺|进展",
+            cell,
+            re.IGNORECASE,
+        )
+        for cell in rows[0]
+    )
+    for row_index, row in enumerate(rows):
+        if row_index == 0 and first_row_is_header:
+            continue
+        cells = [cell.strip() for cell in row if cell.strip()]
+        if not cells:
+            continue
+        role_row = roles[row_index] if row_index < len(roles) else []
+        target_cells = [
+            cell
+            for index, cell in enumerate(row)
+            if index < len(role_row) and role_row[index] == "target" and cell.strip()
+        ]
+        if target_cells:
+            label = next(
+                (
+                    cell.strip()
+                    for index, cell in enumerate(row)
+                    if index < len(role_row)
+                    and role_row[index] == "neutral"
+                    and cell.strip()
+                ),
+                "",
+            )
+            text = " | ".join(
+                [label, *target_cells] if label and label not in target_cells else target_cells
+            )
+            paragraph_index += 1
+            blocks.append(
+                DocumentBlock(
+                    block_id=f"b{paragraph_index:05d}",
+                    text=text,
+                    paragraph_index=paragraph_index,
+                    section=section,
+                    source_type="table",
+                    table_role="target",
+                )
+            )
+            continue
+        if role_row and all(role == "progress" for role in role_row if role):
+            continue
+        text = " | ".join(cells)
+        if not text:
+            continue
+        paragraph_index += 1
+        blocks.append(
+            DocumentBlock(
+                block_id=f"b{paragraph_index:05d}",
+                text=text,
+                paragraph_index=paragraph_index,
+                section=section,
+                source_type="table",
+            )
+        )
+    return blocks
+
+
+class _ReportHTMLParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.blocks: list[DocumentBlock] = []
+        self.current_section: str | None = None
+        self.paragraph_index = 0
+        self.skip_depth = 0
+        self.block_tag: str | None = None
+        self.block_parts: list[str] = []
+        self.div_nesting = 0
+        self.hidden_font_depth = 0
+        self.hidden_font_parts: list[str] = []
+        self.current_page = "page-0"
+        self.positioned_pages: dict[str, list[_HTMLPositionedText]] = {}
+        self.active_position: tuple[float, float, float] | None = None
+        self.table_depth = 0
+        self.table_rows: list[list[str]] = []
+        self.current_row: list[str] | None = None
+        self.current_cell_parts: list[str] | None = None
+
+    def _append_block(self, text: str, *, heading: bool = False) -> None:
+        clean = _clean_html_text([text])
+        if not clean:
+            return
+        self.paragraph_index += 1
+        if heading:
+            self.current_section = clean.lstrip("#").strip()
+        self.blocks.append(
+            DocumentBlock(
+                block_id=f"b{self.paragraph_index:05d}",
+                text=clean,
+                paragraph_index=self.paragraph_index,
+                section=self.current_section,
+                is_heading=heading,
+            )
+        )
+
+    def _flush_block(self) -> None:
+        if self.block_tag is None:
+            return
+        if self.block_tag == "div" and self.active_position is not None:
+            text = _clean_html_text(self.block_parts)
+            if text:
+                top, left, font_size = self.active_position
+                self.positioned_pages.setdefault(self.current_page, []).append(
+                    _HTMLPositionedText(
+                        top=top,
+                        left=left,
+                        font_size=font_size,
+                        text=text,
+                    )
+                )
+            self.block_tag = None
+            self.block_parts = []
+            self.active_position = None
+            self.div_nesting = 0
+            return
+        self._append_block(
+            _clean_html_text(self.block_parts),
+            heading=self.block_tag in HTML_HEADING_TAGS,
+        )
+        self.block_tag = None
+        self.block_parts = []
+        self.active_position = None
+        self.div_nesting = 0
+
+    def _flush_hidden_font(self) -> None:
+        if self.hidden_font_depth:
+            return
+        self._append_block(_clean_html_text(self.hidden_font_parts))
+        self.hidden_font_parts = []
+
+    def _finish_table(self) -> None:
+        if not self.table_rows:
+            return
+        table_blocks = _html_table_blocks(
+            self.table_rows,
+            paragraph_start=self.paragraph_index,
+            section=self.current_section,
+        )
+        self.blocks.extend(table_blocks)
+        self.paragraph_index += len(table_blocks)
+        self.table_rows = []
+
+    def handle_starttag(
+        self,
+        tag: str,
+        attrs: list[tuple[str, str | None]],
+    ) -> None:
+        tag = tag.casefold()
+        attr_map = {name.casefold(): value or "" for name, value in attrs}
+        if tag in HTML_SKIP_TAGS:
+            self.skip_depth += 1
+            return
+        if self.skip_depth:
+            return
+        if tag == "br" and (
+            self.block_tag is not None or self.hidden_font_depth
+        ):
+            target = (
+                self.current_cell_parts
+                if self.current_cell_parts is not None
+                else self.hidden_font_parts
+                if self.hidden_font_depth
+                else self.block_parts
+            )
+            target.append(" ")
+            return
+        if tag == "table":
+            self._flush_block()
+            self._flush_hidden_font()
+            self.table_depth += 1
+            return
+        if self.table_depth:
+            if tag == "tr":
+                self.current_row = []
+            elif tag in {"td", "th"}:
+                self.current_cell_parts = []
+            return
+        if self.block_tag is not None:
+            if tag == "div" and self.block_tag == "div":
+                self.div_nesting += 1
+            return
+        if tag == "div":
+            page_id = attr_map.get("id", "")
+            if re.fullmatch(r"Page\d+", page_id, re.IGNORECASE):
+                self.current_page = page_id
+            if "position:absolute" in attr_map.get("style", "").casefold():
+                self.block_tag = "div"
+                self.block_parts = []
+                self.div_nesting = 0
+                style = attr_map.get("style", "")
+                self.active_position = (
+                    _css_px(style, "top", 0.0),
+                    _css_px(style, "left", 0.0),
+                    _css_px(style, "font-size", 12.0),
+                )
+            return
+        if tag == "font":
+            style = attr_map.get("style", "").casefold()
+            if attr_map.get("size") == "1" or (
+                "font-size:1pt" in style and "color:white" in style
+            ):
+                self._flush_block()
+                self.hidden_font_depth += 1
+                return
+        if tag in HTML_HEADING_TAGS or tag in HTML_BLOCK_TAGS:
+            self._flush_block()
+            self.block_tag = tag
+            self.block_parts = []
+
+    def handle_endtag(self, tag: str) -> None:
+        tag = tag.casefold()
+        if tag in HTML_SKIP_TAGS:
+            self.skip_depth = max(0, self.skip_depth - 1)
+            return
+        if self.skip_depth:
+            return
+        if self.table_depth:
+            if tag in {"td", "th"} and self.current_cell_parts is not None:
+                if self.current_row is not None:
+                    self.current_row.append(
+                        _clean_html_text(self.current_cell_parts)
+                    )
+                self.current_cell_parts = None
+            elif tag == "tr" and self.current_row is not None:
+                if any(self.current_row):
+                    self.table_rows.append(self.current_row)
+                self.current_row = None
+            elif tag == "table":
+                self._finish_table()
+                self.table_depth = max(0, self.table_depth - 1)
+            return
+        if tag == "font" and self.hidden_font_depth:
+            self.hidden_font_depth -= 1
+            if self.hidden_font_depth == 0:
+                self._flush_hidden_font()
+            return
+        if self.block_tag == "div":
+            if tag == "div":
+                if self.div_nesting:
+                    self.div_nesting -= 1
+                else:
+                    self._flush_block()
+            return
+        if self.block_tag == tag:
+            self._flush_block()
+
+    def handle_data(self, data: str) -> None:
+        if self.skip_depth or not data:
+            return
+        if self.current_cell_parts is not None:
+            self.current_cell_parts.append(data)
+        elif self.hidden_font_depth:
+            self.hidden_font_parts.append(data)
+        elif self.block_tag is not None:
+            self.block_parts.append(data)
+
+    def finish(self) -> None:
+        self._flush_block()
+        if self.hidden_font_parts:
+            self._flush_hidden_font()
+        positioned = _positioned_html_blocks(
+            self.positioned_pages,
+            paragraph_start=self.paragraph_index,
+        )
+        self.blocks.extend(positioned)
+        self.paragraph_index += len(positioned)
 
 
 def _ingest_pdf(data: bytes) -> tuple[list[DocumentBlock], list[str]]:
@@ -779,21 +1257,18 @@ def _ingest_docx(data: bytes) -> tuple[list[DocumentBlock], list[str]]:
         )
 
     for table_index, table in enumerate(document.tables, start=1):
-        for row in table.rows:
-            cells = [cell.text.strip() for cell in row.cells if cell.text.strip()]
-            if not cells:
-                continue
-            paragraph_index += 1
-            text = " | ".join(cells)
-            blocks.append(
-                DocumentBlock(
-                    block_id=f"b{paragraph_index:05d}",
-                    text=text,
-                    paragraph_index=paragraph_index,
-                    section=current_section or f"Table {table_index}",
-                    is_heading=False,
-                )
-            )
+        rows = [
+            [cell.text.strip() for cell in row.cells]
+            for row in table.rows
+            if any(cell.text.strip() for cell in row.cells)
+        ]
+        table_blocks = _html_table_blocks(
+            rows,
+            paragraph_start=paragraph_index,
+            section=current_section or f"Table {table_index}",
+        )
+        blocks.extend(table_blocks)
+        paragraph_index += len(table_blocks)
 
     if not blocks:
         raise ValueError(
@@ -829,6 +1304,20 @@ def _ingest_text(data: bytes) -> tuple[list[DocumentBlock], list[str]]:
     return blocks, []
 
 
+def _ingest_html(data: bytes) -> tuple[list[DocumentBlock], list[str]]:
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = data.decode("gb18030")
+    parser = _ReportHTMLParser()
+    parser.feed(text)
+    parser.close()
+    parser.finish()
+    if not parser.blocks:
+        raise ValueError("The HTML file contains no readable paragraphs or tables.")
+    return parser.blocks, []
+
+
 def ingest_bytes(data: bytes, filename: str) -> IngestedDocument:
     if not data:
         raise ValueError("The uploaded file is empty.")
@@ -844,6 +1333,8 @@ def ingest_bytes(data: bytes, filename: str) -> IngestedDocument:
             blocks, warnings = _ingest_pdf(data)
         elif extension == ".docx":
             blocks, warnings = _ingest_docx(data)
+        elif extension in {".html", ".htm"}:
+            blocks, warnings = _ingest_html(data)
         else:
             blocks, warnings = _ingest_text(data)
     except ValueError:

@@ -27,7 +27,7 @@ test.afterEach(() => {
   delete process.env.ICS_AUDIT_API_URL;
 });
 
-test("core initializes at version 0.6.4", async () => {
+test("core initializes at version 0.6.5", async () => {
   setProduct("esg");
   const response = await handleMessage({
     jsonrpc: "2.0",
@@ -36,7 +36,7 @@ test("core initializes at version 0.6.4", async () => {
     params: { protocolVersion: "2025-06-18" },
   });
   assert.equal(response.result.serverInfo.name, "esg-commitment-audit");
-  assert.equal(response.result.serverInfo.version, "0.6.4");
+  assert.equal(response.result.serverInfo.version, "0.6.5");
 });
 
 test("ESG and AI products expose distinct tool schemas", async () => {
@@ -190,6 +190,34 @@ test("AI evidence-pack tool validates ZIP and uses evidence-pack mode", async ()
     const result = await callTool("audit_evidence_pack", { path: zipPath });
     assert.equal(result.id, "job_zip");
     assert.equal(uploadedMode, "evidence-pack");
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("HTML documents use the text/html upload content type", async () => {
+  setProduct("esg");
+  const directory = await mkdtemp(path.join(os.tmpdir(), "ics-plugin-html-"));
+  const htmlPath = path.join(directory, "report.html");
+  await writeFile(
+    htmlPath,
+    "<html><body><p>We commit to net zero by 2030.</p></body></html>",
+  );
+  let uploadedContentType = "";
+  globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith("/v1/account")) {
+      return jsonResponse({
+        plan: "founding-team",
+        allowed_audit_modes: ["commitment", "recursive-freedom"],
+      });
+    }
+    uploadedContentType = options.headers["Content-Type"];
+    return jsonResponse({ id: "job_html", status: "queued" }, 202);
+  };
+  try {
+    const result = await callTool("audit_document", { path: htmlPath });
+    assert.equal(result.id, "job_html");
+    assert.equal(uploadedContentType, "text/html; charset=utf-8");
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

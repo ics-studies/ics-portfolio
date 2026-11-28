@@ -1,8 +1,8 @@
 # AI Alignment Revisability Audit
 
-Local release: `0.6.4`
+Local release: `0.6.5`
 
-Hosted founding release: `0.6.4`. This release upgrades the AI document method
+Hosted founding release: `0.6.5`. This release uses the upgraded shared document runtime
 to `RFP-AI-revisability-document-v0.3.0`. It adds document-kind awareness,
 section-aware evidence roles and stronger separation between general assertions
 and specific written controls. The report schema remains `0.6.0`.

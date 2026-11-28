@@ -36,7 +36,7 @@ final failure while reports expire after seven days.
 
 ## Review a policy or governance document
 
-- Use `audit_document` for PDF, DOCX, TXT, or Markdown.
+- Use `audit_document` for PDF, DOCX, TXT, Markdown, or HTML.
 - Use `audit_text` for pasted text.
 - Choose the closest profile: `general`, `news_media`, `advertising`,
   `insurance`, or `industrial_design`.

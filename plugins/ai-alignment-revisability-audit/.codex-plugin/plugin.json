@@ -1,6 +1,6 @@
 {
   "name": "ai-alignment-revisability-audit",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "description": "Review AI policy revision authority, rollback, oversight, and sealed operating evidence through the ICS hosted API.",
   "author": {
     "name": "Xue Zhi Xin (ICS-TEC)",
@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "AI Alignment Revisability Audit",
     "shortDescription": "Audit AI revision authority, rollback, oversight, and evidence",
-    "longDescription": "A dedicated AI-governance plugin for policies, constitutions, model cards, and governance frameworks. It checks 28 written controls for authority, revision, version history, rollback, affected-party safeguards, monitoring, oversight, and technical evidence. Five industry profiles and sealed evidence-pack review are included. The plugin is free; hosted audits require a matching AI API key.",
+    "longDescription": "A dedicated AI-governance plugin for policies, constitutions, model cards and governance frameworks in PDF, DOCX, TXT, Markdown or HTML. It checks 28 written controls for authority, revision, version history, rollback, affected-party safeguards, monitoring, oversight and technical evidence. Five industry profiles and sealed evidence-pack review are included. The plugin is free; hosted audits require a matching AI API key.",
     "developerName": "Xue Zhi Xin (ICS-TEC)",
     "category": "Productivity",
     "capabilities": [

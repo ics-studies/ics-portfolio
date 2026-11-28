@@ -34,7 +34,7 @@ final failure while reports expire after seven days.
 
 ## Run the review
 
-- Use `audit_document` for a PDF, DOCX, TXT, or Markdown file.
+- Use `audit_document` for a PDF, DOCX, TXT, Markdown, or HTML file.
 - Use `audit_text` for pasted text.
 - Use `default` weights unless the user explicitly requests another preset.
 - Use `get_cloud_audit` to poll a queued job. Set `include_report` to `true`
