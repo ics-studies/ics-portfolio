@@ -1,0 +1,35 @@
+{
+  "gate": "AngloGold Ashanti repair calibration",
+  "frozen_at": "2026-11-29",
+  "role": "development_after_failed_holdout",
+  "source": {
+    "company": "AngloGold Ashanti plc",
+    "document": "Sustainability Report 2024",
+    "url": "https://www.sec.gov/Archives/edgar/data/1973832/000162828025014876/a2024_sustainabilityreport.pdf",
+    "filing": "6-K filed 2025-03-26",
+    "source_sha256": "5bbf413154d60740a4adfc357dc410a18b0c09a6db3ee590700d0c36c16a8788",
+    "report_sha256": "643fd81f816128a475f30dd89471bba743d7f4062a217fc536929e9b1188cad1"
+  },
+  "claim_boundary": "AngloGold Ashanti 2024 was initially used as a holdout, failed, and became development calibration. It is not the final unseen holdout.",
+  "thresholds": {
+    "minimum_unique_candidate_precision": 0.9,
+    "maximum_duplicate_rate": 0.05,
+    "minimum_structure_bands": 1
+  },
+  "samples": [
+    {
+      "id": "anglogold-sustainability-2024-repaired",
+      "scope": "Full SEC-filed PDF report",
+      "decisions": [
+        {
+          "id": "c001",
+          "page": 10,
+          "evidence_ref": "b00190:p10",
+          "verdict": "valid",
+          "structure_band": "very-high",
+          "text": "In respect of climate action, our intention remains to achieve net zero Scope 1 and Scope 2 GHG emissions by 2050, with an interim milestone of a 30% reduction of absolute Scope 1 and Scope 2 GHG emissions from a 2021 baseline."
+        }
+      ]
+    }
+  ]
+}

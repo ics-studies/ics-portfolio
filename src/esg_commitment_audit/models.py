@@ -149,6 +149,9 @@ class AuditReport(BaseModel):
     document: DocumentSummary
     weights: WeightPreset
     summary: ReportSummary
+    audit_outcome: Literal["commitments_found", "no_commitments_found"] = (
+        "commitments_found"
+    )
     commitments: list[CommitmentAudit]
     disclaimer: str
 

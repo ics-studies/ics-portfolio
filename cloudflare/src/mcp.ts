@@ -411,6 +411,9 @@ async function callTool(
       contentType:
         filename.toLowerCase().endsWith(".md")
           ? "text/markdown; charset=utf-8"
+          : filename.toLowerCase().endsWith(".html") ||
+              filename.toLowerCase().endsWith(".htm")
+            ? "text/html; charset=utf-8"
           : "text/plain; charset=utf-8",
       headers: {
         "X-ESG-Filename": encodeURIComponent(filename),
@@ -422,8 +425,10 @@ async function callTool(
   }
   if (name === "audit_document") {
     const filename = String(args.filename || "");
-    if (!/\.(pdf|docx|txt|md|markdown)$/i.test(filename)) {
-      throw new Error("Remote document filename must be PDF, DOCX, TXT, or Markdown");
+    if (!/\.(pdf|docx|txt|md|markdown|html|htm)$/i.test(filename)) {
+      throw new Error(
+        "Remote document filename must be PDF, DOCX, TXT, Markdown, or HTML",
+      );
     }
     const body = decodeBase64(args.content_base64, MAX_DOCUMENT_BYTES);
     const mode =

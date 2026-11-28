@@ -67,6 +67,96 @@ def test_ingest_plain_text() -> None:
     assert document.character_count > 10
 
 
+def test_ingest_html_preserves_heading_and_paragraph_sections() -> None:
+    document = ingest_bytes(
+        b"<html><body><h2>Goals & Progress</h2>"
+        b"<p>We aim to reduce emissions by 50% by 2030.</p>"
+        b"<h2>UN Sustainable Development Goals</h2>"
+        b"<p>By 2030, increase renewable energy in the global energy mix.</p>"
+        b"</body></html>",
+        "report.html",
+    )
+
+    assert document.extension == ".html"
+    assert [block.section for block in document.blocks] == [
+        "Goals & Progress",
+        "Goals & Progress",
+        "UN Sustainable Development Goals",
+        "UN Sustainable Development Goals",
+    ]
+    assert document.blocks[0].is_heading
+
+
+def test_ingest_html_splits_target_and_progress_table_columns() -> None:
+    document = ingest_bytes(
+        b"<html><body><h2>Goals & Progress</h2><table>"
+        b"<tr><th>Topic</th><th>Target</th><th>Progress</th></tr>"
+        b"<tr><td>Energy</td><td>Reduce energy use by 50% by 2030.</td>"
+        b"<td>41% in 2024.</td></tr>"
+        b"</table></body></html>",
+        "report.htm",
+    )
+
+    target_blocks = [
+        block for block in document.blocks if block.table_role == "target"
+    ]
+    assert len(target_blocks) == 1
+    assert "Energy" in target_blocks[0].text
+    assert "50%" in target_blocks[0].text
+    assert "41%" not in target_blocks[0].text
+    assert not any(block.table_role == "progress" for block in document.blocks)
+
+
+def test_ingest_html_captures_hidden_page_text_as_separate_block() -> None:
+    document = ingest_bytes(
+        b'<html><body><div><font size="1" style="font-size:1pt;color:white">'
+        b"Goal: reduce waste to landfill by 75% by 2030."
+        b"</font></div></body></html>",
+        "report.html",
+    )
+
+    assert len(document.blocks) == 1
+    assert document.blocks[0].text == (
+        "Goal: reduce waste to landfill by 75% by 2030."
+    )
+
+
+def test_ingest_html_captures_absolute_positioned_div_text() -> None:
+    document = ingest_bytes(
+        b'<html><body><div id="Page1">'
+        b'<div style="position:absolute;left:20px;top:30px">'
+        b"We commit to net zero by 2030."
+        b"</div></div></body></html>",
+        "report.htm",
+    )
+
+    assert len(document.blocks) == 1
+    assert document.blocks[0].text == "We commit to net zero by 2030."
+
+
+def test_ingest_html_reconstructs_positioned_lines_into_a_paragraph() -> None:
+    document = ingest_bytes(
+        b'<html><body><div id="Page7">'
+        b'<div style="position:absolute;left:20px;top:30px;font-size:12px">'
+        b"We commit to reduce"
+        b"</div>"
+        b'<div style="position:absolute;left:110px;top:31px;font-size:12px">'
+        b"emissions by 50%"
+        b"</div>"
+        b'<div style="position:absolute;left:20px;top:46px;font-size:12px">'
+        b"by 2030 against a 2019 baseline."
+        b"</div>"
+        b"</div></body></html>",
+        "report.htm",
+    )
+
+    assert len(document.blocks) == 1
+    assert document.blocks[0].page_number == 7
+    assert document.blocks[0].text == (
+        "We commit to reduce emissions by 50% by 2030 against a 2019 baseline."
+    )
+
+
 def test_ingest_docx() -> None:
     buffer = io.BytesIO()
     word = Document()
@@ -80,6 +170,30 @@ def test_ingest_docx() -> None:
     document = ingest_bytes(buffer.getvalue(), "report.docx")
     assert len(document.blocks) == 3
     assert any("Scope 1" in block.text for block in document.blocks)
+
+
+def test_ingest_docx_separates_target_and_progress_columns() -> None:
+    buffer = io.BytesIO()
+    word = Document()
+    word.add_heading("Goals & Progress", level=1)
+    table = word.add_table(rows=2, cols=3)
+    for index, value in enumerate(["Topic", "Target", "Progress"]):
+        table.cell(0, index).text = value
+    for index, value in enumerate(
+        ["Energy", "Reduce energy use by 50% by 2030.", "41% in 2024."]
+    ):
+        table.cell(1, index).text = value
+    word.save(buffer)
+
+    document = ingest_bytes(buffer.getvalue(), "report.docx")
+
+    target_blocks = [
+        block for block in document.blocks if block.table_role == "target"
+    ]
+    assert len(target_blocks) == 1
+    assert "Energy" in target_blocks[0].text
+    assert "50%" in target_blocks[0].text
+    assert "41%" not in target_blocks[0].text
 
 
 def _docx_bytes() -> bytes:

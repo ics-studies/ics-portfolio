@@ -1,0 +1,288 @@
+{
+  "gate": "ESG five-report candidate repair gate",
+  "frozen_at": "2026-11-28",
+  "review_method": "Rule-assisted internal adjudication under the current forward-looking commitment definition; each retained candidate is checked for current-company attribution, non-duplication, page evidence and structural band.",
+  "claim_boundary": "This gate repairs the five named reports and page-limited samples. It measures candidate precision, duplicate rate and structural-band discrimination; it does not establish full-document recall or independent holdout performance.",
+  "thresholds": {
+    "minimum_unique_candidate_precision": 0.9,
+    "maximum_duplicate_rate": 0.05,
+    "minimum_structure_bands": 2
+  },
+  "samples": [
+    {
+      "id": "microsoft-2026-full",
+      "scope": "Full official report",
+      "decisions": [
+        {
+          "id": "c001",
+          "page": 62,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "Our commitment to become carbon negative by 2030 focuses on reducing emissions wherever possible and removing what remains."
+        },
+        {
+          "id": "c002",
+          "page": 62,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "Our commitment to become water positive by 2030 recognizes the essential role water plays in communities, ecosystems, and economic development."
+        },
+        {
+          "id": "c003",
+          "page": 62,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "Our commitment to become zero waste by 2030 aligns with the transition toward a circular economy."
+        },
+        {
+          "id": "c004",
+          "page": 17,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "Embedding carbon reduction across design In support of our carbon targets, we are working to reduce the embodied carbon5 of each project design by 30% from our baseline datacenter design."
+        },
+        {
+          "id": "c005",
+          "page": 24,
+          "verdict": "valid",
+          "structure_band": "moderate",
+          "text": "Our owned datacenters have achieved a 25% reduction in WUE since our 2022 baseline, progressing towards our 2030 target of a 40% reduction."
+        },
+        {
+          "id": "c006",
+          "page": 37,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "Reducing campus waste and keeping materials in use Microsoft is working to reduce waste across campuses by preventing it at the source, expanding reuse, and strengthening circular systems in day-to-day operations, in line with our 90% operational waste diversion target."
+        },
+        {
+          "id": "c007",
+          "page": 27,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "To improve circularity in the design of our rack packaging, we are now working towards incorporating 75% circular content20 in the packaging for servers and components by 2030, in partnership with suppliers, certifying bodies, and logistics partners."
+        },
+        {
+          "id": "c008",
+          "page": 48,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "Our targets have been simple yet ambitious: eliminate single-use plastics and design 100% recyclable packaging."
+        },
+        {
+          "id": "c009",
+          "page": 49,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "By 2030, we aim for 25% of our devices’ product content to come from recycled materials."
+        },
+        {
+          "id": "c010",
+          "page": 54,
+          "verdict": "valid",
+          "structure_band": "low",
+          "text": "We updated our Supplier Code of Conduct to request that suppliers purchase SAF for Microsoft-related travel where possible by 2030."
+        }
+      ]
+    },
+    {
+      "id": "google-2023-pages-001-100",
+      "scope": "Official PDF pages 1-100",
+      "decisions": [
+        {
+          "id": "c001",
+          "page": 8,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "Achieve net-zero emissions across all of our operations and value chain by 2030"
+        },
+        {
+          "id": "c002",
+          "page": 8,
+          "verdict": "valid",
+          "structure_band": "moderate",
+          "text": "Reduce 50% of our combined Scope 1, 2 (market-based), and 3 absolute emissions (versus our 2019 baseline) before 2030"
+        },
+        {
+          "id": "c003",
+          "page": 41,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "That’s why, in 2020, we set a goal to run on 24/7 carbon-free energy on every grid where we operate by 2030, aiming to procure clean energy to meet our electricity needs, every hour of every day, within every grid where we operate."
+        },
+        {
+          "id": "c004",
+          "page": 49,
+          "verdict": "valid",
+          "structure_band": "moderate",
+          "text": "In 2021, we announced our commitment to water stewardship: we aim to replenish 120% of the freshwater 97 volume we consume, on average, across our offices and data centers by 2030, and help restore and improve the quality of water and health of ecosystems in the communities where we operate."
+        },
+        {
+          "id": "c005",
+          "page": 8,
+          "verdict": "valid",
+          "structure_band": "low",
+          "text": "Maximize the reuse of finite resources across our operations, products, and supply chains"
+        },
+        {
+          "id": "c006",
+          "page": 8,
+          "verdict": "valid",
+          "structure_band": "low",
+          "text": "Achieve Zero Waste to Landfill for our global data center operations"
+        },
+        {
+          "id": "c007",
+          "page": 46,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "Google aims to enable 5 GW of new carbon-free energy through investments in our key manufacturing regions by 2030."
+        },
+        {
+          "id": "c008",
+          "page": 52,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "In addition to focusing on responsible water use within our operations, we aim to replenish 20% more freshwater than we consume each year, on a global average basis."
+        },
+        {
+          "id": "c009",
+          "page": 62,
+          "verdict": "valid",
+          "structure_band": "moderate",
+          "text": "In 2019, we announced our aim to include recycled materials in 100% of Google consumer hardware products launching in 2022 and every year after."
+        }
+      ]
+    },
+    {
+      "id": "google-2025-pages-001-100",
+      "scope": "Official PDF pages 1-100",
+      "decisions": [
+        {
+          "id": "c001",
+          "page": 5,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "With this in mind, we’ve set an aspiration to help individuals, cities, and other partners collectively reduce 1 gigaton (GT) of their carbon equivalent emissions annually by 2030."
+        },
+        {
+          "id": "c002",
+          "page": 86,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "Water replenishment We aim to replenish 120% of the freshwater volume we consume, on average, across our offices and data centers by 2030."
+        }
+      ]
+    },
+    {
+      "id": "apple-epr-2025-pages-001-100",
+      "scope": "Official PDF pages 1-100",
+      "decisions": [
+        {
+          "id": "c001",
+          "page": 35,
+          "verdict": "valid",
+          "structure_band": "high",
+          "text": "We’re committed to reducing our scope 1, 2, and 3 emissions by 75 percent by 2030 and working toward reaching a 90 percent reduction in emissions from our 2015 baseline by 2050."
+        },
+        {
+          "id": "c002",
+          "page": 51,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "Our goal is to replenish 100 percent of our corporate freshwater withdrawals in high-stress locations by 2030."
+        },
+        {
+          "id": "c003",
+          "page": 5,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "Increase supplier participation in the Supplier Clean Water program, prioritizing high water stress locations 0% and driving participants to an average 50 percent water reuse rate by 2030."
+        },
+        {
+          "id": "c004",
+          "page": 5,
+          "verdict": "valid",
+          "structure_band": "low",
+          "text": "Eliminate waste sent to landfill from our corporate facilities and our suppliers."
+        },
+        {
+          "id": "c005",
+          "page": 10,
+          "verdict": "valid",
+          "structure_band": "moderate",
+          "text": "Electricity Increasing energy efficiency at our facilities and transitioning the electricity throughout our entire value chain — including manufacturing and our customers’ product use — to 100 percent clean electricity by 2030 Read more on page 23"
+        },
+        {
+          "id": "c006",
+          "page": 21,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "We plan to remove plastic from the packaging of refurbished Apple products to 100 percent fiber based by 2027, once old product packaging designs are phased out."
+        },
+        {
+          "id": "c007",
+          "page": 90,
+          "verdict": "valid",
+          "structure_band": "high",
+          "text": "The 2019 Green Bond supports environmental efforts across the company, as well as our ambitious goal to reach carbon neutrality across Apple’s entire carbon footprint, including the full product life cycle, by 2030."
+        },
+        {
+          "id": "c008",
+          "page": 25,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "To rapidly scale and accelerate progress to Apple 2030, the Apple Supplier Code of Conduct now requires our entire direct manufacturing supply chain to use 100 percent renewable electricity for all Apple production before 2030."
+        },
+        {
+          "id": "c009",
+          "page": 28,
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "We plan to source 75 percent of renewable electricity from within the three broad geographic regions where the majority of our devices are sold — the U.S., Europe, and Asia Pacific — and we’re maintaining geographic flexibility for the remaining emissions to maximize carbon impact."
+        },
+        {
+          "id": "c010",
+          "page": 49,
+          "verdict": "valid",
+          "structure_band": "low",
+          "text": "At our campus in Austin, Texas, we aim to achieve net-zero water use by relying on an onsite wastewater reuse system, as well as condensate recovery and stormwater capture, limiting potable water"
+        },
+        {
+          "id": "c011",
+          "page": 54,
+          "verdict": "valid",
+          "structure_band": "low",
+          "text": "All new data center employees are required to complete this site-specific zero- waste training and receive manager approval of completion."
+        },
+        {
+          "id": "c012",
+          "page": 55,
+          "verdict": "valid",
+          "structure_band": "low",
+          "text": "As part of the Supplier Code of Conduct requirement, we also require more than 1000 supplier production facilities to annually report waste inventory to Apple."
+        }
+      ]
+    },
+    {
+      "id": "apple-cdp-2025-pages-001-100",
+      "scope": "Public CDP response pages 1-100",
+      "decisions": [
+        {
+          "id": "c001",
+          "page": 29,
+          "verdict": "valid",
+          "structure_band": "moderate",
+          "text": "Our worldwide corporate operations have been carbon neutral since 2020, and we’ve committed to being carbon neutral across our supply chain and the lifecycle of each of our products by 2030."
+        },
+        {
+          "id": "c002",
+          "page": 29,
+          "verdict": "valid",
+          "structure_band": "moderate",
+          "text": "Our journey to 2030 starts with our goal to first reduce our scope 1, 2, and 3 emissions by 75 percent compared with 2015, and then invest in high-quality carbon removal solutions for the remaining emissions."
+        }
+      ]
+    }
+  ]
+}

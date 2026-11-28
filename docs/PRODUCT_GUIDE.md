@@ -52,6 +52,7 @@ non-failed audit jobs and no evidence-pack processing.
 - DOCX
 - TXT
 - Markdown
+- HTML or HTM
 
 Scanned PDFs without a text layer are not supported because OCR is not included
 in the current version. If the service reports `No text layer was found in the PDF`, run OCR
@@ -212,7 +213,7 @@ account is separately suspended for misuse, security or legal reasons.
 | `403` | Gumroad license is inactive | Check the Gumroad purchase status |
 | `409` | Report is not ready | Poll the job again |
 | `413` | File exceeds 50 MB or 100 pages | Reduce the document or split it |
-| `415` | Unsupported file type | Use PDF, DOCX, TXT, or Markdown |
+| `415` | Unsupported file type | Use PDF, DOCX, TXT, Markdown, or HTML |
 | `429` | Monthly quota exhausted | Wait for the next usage period or upgrade |
 
 For support, email **members@ics-studies.org**. Describe the job ID and HTTP

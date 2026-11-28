@@ -128,7 +128,7 @@ function cleanFilename(raw: string | null, allowZip = false): string | null {
     /[\u0000-\u001f\u007f]/.test(filename) ||
     !(allowZip
       ? /\.zip$/i.test(filename)
-      : /\.(pdf|docx|txt|md|markdown)$/i.test(filename))
+      : /\.(pdf|docx|txt|md|markdown|html|htm)$/i.test(filename))
   ) {
     return null;
   }
@@ -1581,7 +1581,7 @@ export default {
           {
             error: evidencePack
               ? "X-ESG-Filename must be a ZIP archive for evidence-pack mode"
-              : "X-ESG-Filename must be PDF, DOCX, TXT, or Markdown",
+              : "X-ESG-Filename must be PDF, DOCX, TXT, Markdown, or HTML",
           },
           400,
         );

@@ -1,0 +1,191 @@
+{
+  "gate": "Post-freeze ESG holdout",
+  "frozen_at": "2026-11-28",
+  "role": "holdout",
+  "source": {
+    "company": "Vornado Realty Trust",
+    "document": "2024 Sustainability Report",
+    "url": "https://www.sec.gov/Archives/edgar/data/899689/000089968925000012/vnosustainability2024rep.htm",
+    "filing": "8-K Exhibit 99.2 filed 2025-04-09",
+    "source_sha256": "48f23de41c25ab9e55b7dbb3e211860f81afc52ecc5f4954a05391cba6bc9113",
+    "report_sha256": "5274e28047ef9be07cd4764592333a11cfe9f025c8b27b0a0e26f735de169ebe"
+  },
+  "claim_boundary": "Frozen holdout evaluated after the five-report repair gate. Results are recorded without using this sample to retune the current rule set.",
+  "thresholds": {
+    "minimum_unique_candidate_precision": 0.9,
+    "maximum_duplicate_rate": 0.05,
+    "minimum_structure_bands": 2
+  },
+  "failure_categories": {
+    "historical_or_progress": 2,
+    "contents_or_running_header": 1,
+    "pathway_description": 1,
+    "quotation_or_historical_case": 1,
+    "garbled_target_table": 3,
+    "governance_or_process": 3,
+    "mixed_data_table": 1,
+    "external_sdg_target": 3,
+    "external_law_or_regulation": 1
+  },
+  "samples": [
+    {
+      "id": "vornado-sustainability-2024",
+      "scope": "Full SEC-filed 2024 sustainability report converted to Markdown",
+      "decisions": [
+        {
+          "id": "c001",
+          "page": null,
+          "evidence_ref": "b00003:p3",
+          "verdict": "false_positive",
+          "failure_category": "historical_or_progress",
+          "structure_band": "moderate",
+          "text": "Issued an updated Climate-Related Disclosure Index Report, in line with the Taskforce on Climate-related Financial Disclosure (TCFD) that we committed to in 2019 We continue using data to measure progress against our goals, align our goals with our tenants, plan for our longer-term projects and engage with our stakeholders in meaningful ways."
+        },
+        {
+          "id": "c002",
+          "page": null,
+          "evidence_ref": "b00003:p3",
+          "verdict": "false_positive",
+          "failure_category": "contents_or_running_header",
+          "structure_band": "moderate",
+          "text": "16 Vision 2030 18 Goals & Progress 24 Environmental Results 2024 30 Renewable Energy 31 Building Decarbonization Tool 32 Environmental Management System (EMS) 35 Results by Region 44 Energy Efficiency Programs 47 Energy Progress 50 Sustainable Development 56 Nature 58 Path to Zero Waste 60 Water Sustainability Report 2024 15 Sustainability Report 2024 1716 Sustainability Report 2024 Reduce We prioritize energy efficiency through building upgrades and retrofits to more efficient equipment and systems, making operational changes to permanently reduce peak demands and providing high-performance guidelines for future tenant buildouts."
+        },
+        {
+          "id": "c003",
+          "page": null,
+          "evidence_ref": "b00003:p3",
+          "verdict": "false_positive",
+          "failure_category": "pathway_description",
+          "structure_band": "limited",
+          "text": "The elimination of fossil fuels will contribute to a 10% reduction in emissions."
+        },
+        {
+          "id": "c004",
+          "page": null,
+          "evidence_ref": "b00003:p3",
+          "verdict": "false_positive",
+          "failure_category": "quotation_or_historical_case",
+          "structure_band": "high",
+          "text": "We appreciate the opportunity to be a part of the team developing new solutions focused on large commercial buildings that will further support our carbon neutrality goal and maintain our first-class building operations.” — Lauren Moss, SVP, Chief Sustainability Officer Empire Technology Prize In the 2021 Phase 1 Empire Building Challenge award, we developed a road map to 100% carbon neutrality by 2030 at PENN 1, a 2.5-million- square-foot commercial building."
+        },
+        {
+          "id": "c005",
+          "page": null,
+          "evidence_ref": "b00003:p3",
+          "verdict": "false_positive",
+          "failure_category": "garbled_target_table",
+          "structure_band": "moderate",
+          "text": "Procurement and Responsible Contracting* 59%75% of commercial waste diverted by 2030 2024 Progress:Goal: 2024 Progress: 79% 75% 2024 Progress 36% GOAL ACHIEVED Goal: 30% reduction by 2030 below 2019 base year In 2025, Vornado will continue to strive toward better procurement and increase our goal to 80%."
+        },
+        {
+          "id": "c006",
+          "page": null,
+          "evidence_ref": "b00003:p3",
+          "verdict": "false_positive",
+          "failure_category": "garbled_target_table",
+          "structure_band": "moderate",
+          "text": "Waste Management* Water Management* Environmental / Goals & Progress 50% 2024 Progress:Goal: 75% of portfolio to complete demonstration and education on recycling procedures annually** Goal: GOAL ACHIEVED GOAL ACHIEVED GOAL ACHIEVED * Any information relating to forward-looking statements, targets, goals, progress against goals, and linked information was not subject to Deloitte & Touche LLP’s review or examination and, accordingly, Deloitte & Touche LLP does not express a conclusion or any form of assurance on such information. ** Vornado will reevaluate its education goal for 2025 reporting based on exceeding our target consecutive years in a row."
+        },
+        {
+          "id": "c007",
+          "page": null,
+          "evidence_ref": "b00003:p3",
+          "verdict": "false_positive",
+          "failure_category": "garbled_target_table",
+          "structure_band": "moderate",
+          "text": "Goal: 2024 Progress: of tenant participation in organics program by 2030 52% 100% THE MART's organics program was offline for construction in the loading dock, limiting waste diversion for 4 months of 2024 and impacting targets."
+        },
+        {
+          "id": "c008",
+          "page": null,
+          "evidence_ref": "b00003:p3",
+          "verdict": "false_positive",
+          "failure_category": "governance_or_process",
+          "structure_band": "high",
+          "text": "Feedback is iterated and integrated: Benchmark operational performance Measurement and verification for efficiency projects Annual asset-level sustainability meetings with asset management and engineering Corrective/preventive action is incorporated Financial returns are assessed External assurance engagement and internal audit Data collection, reporting, and disclosure Presentations to investors Management reviews and communication of Check stage, and the iterative process restarts: Steering committee meetings Presentations to the Board Plan Do Check Act Environmental Sustainability Report 2024 3534 Sustainability Report 2024 Environmental VORNADO REALTY TRUST (NYSE: VNO) is a fully integrated real estate investment trust (REIT)."
+        },
+        {
+          "id": "c009",
+          "page": null,
+          "evidence_ref": "b00003:p3",
+          "verdict": "valid",
+          "failure_category": null,
+          "structure_band": "moderate",
+          "text": "EP100* As a member of EP100, Vornado has committed to implementing an energy management system (EnMS) aligned with ISO 50001 standards across all in-service office operations by 2029 and to improving energy productivity by 50% by 2030 relative to a 2009 baseline."
+        },
+        {
+          "id": "c010",
+          "page": null,
+          "evidence_ref": "b00003:p3",
+          "verdict": "false_positive",
+          "failure_category": "mixed_data_table",
+          "structure_band": "high",
+          "text": "Location-Based Emissions (MTCO2e per square foot) Market-Based Emissions (MTCO2e per square foot) 2019 2020 2021 2022 2023 2024 Scope 1 28,577 29,190 29,864 31,311 30,231 30,130 Scope 2 Location-based 177,977 133,997 131,405 166,129 159,056 159,952 Subtotal emissions (Scope 1 + 2 location-based) 206,554 163,187 161,269 197,441 189,287 190,082 Market-based 177,977 133,997 83,295 61,472 46,665 47,865 Subtotal emissions (Scope 1 + 2 market-based) 206,554 163,187 113,159 92,784 76,896 77,995 Financial Control Method* Greenhouse Gas (GHG) emissions inventory** GHG emissions by scope (MTCO2e) A 61% reduction from 2019 A 5% reduction from 2019 Scope 1 Scope 2 0.0060 0.0040 0.0060 0.0040 0.0020 0 2020 2021 2022 2023 2024 Scope 1 Scope 2 2019 0.0050 0.0008 0.0047 0.0009 0.0020 0 2020 2021 2022 2023 20242019 0.0050 0.0008 0.0014 0.0009 Sustainability Report 2024 5150 Sustainability Report 2024 Vornado has recently committed to a target to reduce embodied carbon intensity for our new development projects by 10%."
+        },
+        {
+          "id": "c011",
+          "page": null,
+          "evidence_ref": "b00003:p3",
+          "verdict": "valid",
+          "failure_category": null,
+          "structure_band": "limited",
+          "text": "Data Tracking** Vornado has established an ambitious target of 75% waste diversion from landfill and incineration by 2030."
+        },
+        {
+          "id": "c012",
+          "page": null,
+          "evidence_ref": "b00004:p4",
+          "verdict": "false_positive",
+          "failure_category": "governance_or_process",
+          "structure_band": "moderate",
+          "text": "These executives meet on a regular basis for sustainability strategy implementation and report back to the Board on a quarterly frequency and to investors on an annual frequency."
+        },
+        {
+          "id": "c013",
+          "page": null,
+          "evidence_ref": "b00004:p4",
+          "verdict": "false_positive",
+          "failure_category": "governance_or_process",
+          "structure_band": "moderate",
+          "text": "Any material transaction or relationship that could reasonably be expected to give rise to a conflict of interest should be discussed with the appropriate Code of Ethics Contact Person if not previously approved by, or at the direction of, the Board of Trustees or the Corporate Governance and Nominating Committee or previously disclosed in Vornado Realty Trust’s Annual Report on Form 10-K."
+        },
+        {
+          "id": "c014",
+          "page": null,
+          "evidence_ref": "b00006:p6",
+          "verdict": "false_positive",
+          "failure_category": "external_sdg_target",
+          "structure_band": "low",
+          "text": "By 2030, substantially increase water-use efficiency across all sectors and ensure sustainable withdrawals and supply of freshwater to address water scarcity and substantially reduce the number of people suffering from water scarcity 6.4."
+        },
+        {
+          "id": "c015",
+          "page": null,
+          "evidence_ref": "b00006:p6",
+          "verdict": "false_positive",
+          "failure_category": "external_sdg_target",
+          "structure_band": "low",
+          "text": "By 2030, increase substantially the share of renewable energy in the global energy mix 7.2."
+        },
+        {
+          "id": "c016",
+          "page": null,
+          "evidence_ref": "b00006:p6",
+          "verdict": "false_positive",
+          "failure_category": "external_sdg_target",
+          "structure_band": "low",
+          "text": "By 2030, substantially reduce waste generation through prevention, reduction, recycling and reuse 12.5."
+        },
+        {
+          "id": "c017",
+          "page": null,
+          "evidence_ref": "b00006:p6",
+          "verdict": "false_positive",
+          "failure_category": "external_law_or_regulation",
+          "structure_band": "moderate",
+          "text": "Local Law 97: A New York City law that places carbon caps on most buildings larger than 25,000 square feet, with the goal of reducing emissions 40% by 2030 and 80% by 2050."
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from esg_commitment_audit.api import audit_bytes
+from esg_commitment_audit.audit import _grade
 
 
 def test_strong_sample_scores_higher_than_vague_sample() -> None:
@@ -19,6 +20,7 @@ def test_strong_sample_scores_higher_than_vague_sample() -> None:
     assert strong.commitments[0].crv_score > vague.commitments[0].crv_score
     assert strong.commitments[0].crv_score >= 0.70
     assert vague.commitments[0].crv_score < 0.50
+    assert strong.commitments[0].grade != vague.commitments[0].grade
 
 
 def test_every_present_check_has_source_evidence() -> None:
@@ -61,3 +63,12 @@ def test_no_commitment_returns_explicit_warning() -> None:
     assert report.summary.commitment_count == 0
     assert report.summary.average_crv is None
     assert report.summary.document_warnings
+    assert report.audit_outcome == "no_commitments_found"
+
+
+def test_structure_score_bands_are_not_collapsed_into_one_grade() -> None:
+    assert _grade(0.1499) == "低结构完整性"
+    assert _grade(0.1500) == "有限结构完整性"
+    assert _grade(0.3000) == "中等结构完整性"
+    assert _grade(0.4500) == "高结构完整性"
+    assert _grade(0.6000) == "很高结构完整性"

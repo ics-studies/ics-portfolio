@@ -1,0 +1,73 @@
+{
+  "gate": "Vornado repair calibration",
+  "frozen_at": "2026-11-28",
+  "role": "development_after_failed_holdout",
+  "source": {
+    "company": "Vornado Realty Trust",
+    "document": "2024 Sustainability Report",
+    "url": "https://www.sec.gov/Archives/edgar/data/899689/000089968925000012/vnosustainability2024rep.htm",
+    "filing": "8-K Exhibit 99.2 filed 2025-04-09"
+  },
+  "claim_boundary": "The original Vornado failure became a development calibration sample. It is no longer a holdout and cannot support a generalisation claim.",
+  "thresholds": {
+    "minimum_unique_candidate_precision": 0.9,
+    "maximum_duplicate_rate": 0.05,
+    "minimum_structure_bands": 2
+  },
+  "samples": [
+    {
+      "id": "vornado-sustainability-2024-repaired",
+      "scope": "SEC HTML parsed directly with page, paragraph and table reconstruction",
+      "decisions": [
+        {
+          "id": "c001",
+          "page": null,
+          "evidence_ref": "b00009:p9",
+          "verdict": "valid",
+          "structure_band": "low",
+          "text": "VISION 2030 is Vornado’s commitment to reach carbon neutrality by 2030."
+        },
+        {
+          "id": "c002",
+          "page": null,
+          "evidence_ref": "b00013:p13",
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "GHG emissions inventory (breakout, included in inventory above) Energy efficiency is the prioritized component of Vision 2030 with a goal of reducing consumption 50% below a 2009 base year by 2030."
+        },
+        {
+          "id": "c003",
+          "page": null,
+          "evidence_ref": "b00025:p25",
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "ULI Net Zero By 2050 Vornado continues to reduce its greenhouse gas emissions through its existing commitment to carbon neutrality and has also committed to ULI Greenprint's Net Zero by 2050 goal."
+        },
+        {
+          "id": "c004",
+          "page": null,
+          "evidence_ref": "b00025:p25",
+          "verdict": "valid",
+          "structure_band": "moderate",
+          "text": "EP100* As a member of EP100, Vornado has committed to implementing an energy management system (EnMS) aligned with ISO 50001 standards across all in-service office operations by 2029 and to improving energy productivity by 50% by 2030 relative to a 2009 baseline."
+        },
+        {
+          "id": "c005",
+          "page": null,
+          "evidence_ref": "b00026:p26",
+          "verdict": "valid",
+          "structure_band": "moderate",
+          "text": "Sustainability Report 2024 5150 Sustainability Report 2024 Vornado has recently committed to a target to reduce embodied carbon intensity for our new development projects by 10%."
+        },
+        {
+          "id": "c006",
+          "page": null,
+          "evidence_ref": "b00030:p30",
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "Data Tracking** Vornado has established an ambitious target of 75% waste diversion from landfill and incineration by 2030."
+        }
+      ]
+    }
+  ]
+}

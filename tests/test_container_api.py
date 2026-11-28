@@ -143,6 +143,27 @@ def test_container_keeps_esg_mode_as_default() -> None:
     assert payload["cre_record"]["product_id"] == "esg-commitment"
 
 
+def test_container_returns_no_commitments_found_without_core_record() -> None:
+    response = client.post(
+        "/audit",
+        headers={
+            "x-esg-filename": "historical-summary.txt",
+            "x-esg-mode": "commitment",
+        },
+        content=(
+            b"We reduced emissions by 20% in 2024 and published a sustainability "
+            b"report."
+        ),
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["audit_outcome"] == "no_commitments_found"
+    assert payload["summary"]["commitment_count"] == 0
+    assert payload["commitments"] == []
+    assert "cre_record" not in payload
+
+
 def test_container_rejects_unknown_mode() -> None:
     response = client.post(
         "/audit",

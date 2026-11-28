@@ -1,0 +1,69 @@
+{
+  "gate": "BHP final frozen holdout",
+  "frozen_at": "2026-11-29",
+  "role": "final_holdout",
+  "source": {
+    "company": "BHP Group Limited",
+    "document": "Sustainability Report 2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/811809/000119312526355840/d54971d6k.htm",
+    "filing": "6-K filed 2026-08-18",
+    "source_sha256": "614a843720136cf1cec4b1f25ddc4510db2231b47cb091753352a2689b4b02c2",
+    "report_sha256": "16dd500d6d770d9f65d5d7f28051aa025b2ce7dc38af0db901537ea10a7be75b"
+  },
+  "claim_boundary": "Final unseen holdout evaluated once after freezing the extraction rules. No rule changes were made from this result.",
+  "thresholds": {
+    "minimum_unique_candidate_precision": 0.9,
+    "maximum_duplicate_rate": 0.05,
+    "minimum_structure_bands": 2
+  },
+  "failure_categories": {
+    "progress_or_current_status": 7,
+    "governance_or_board_process": 8,
+    "report_reference_or_index": 9,
+    "methodology_or_policy_procedure": 4,
+    "external_government_or_regulatory_target": 2,
+    "duplicate": 1
+  },
+  "samples": [
+    {
+      "id": "bhp-sustainability-2026",
+      "scope": "Full SEC-filed HTML report",
+      "decisions": [
+        {"id":"c001","page":null,"evidence_ref":"b00024","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c002","page":null,"evidence_ref":"b00048","verdict":"valid","structure_band":"limited"},
+        {"id":"c003","page":null,"evidence_ref":"b00070","verdict":"false_positive","structure_band":"moderate"},
+        {"id":"c004","page":null,"evidence_ref":"b00076","verdict":"false_positive","structure_band":"moderate"},
+        {"id":"c005","page":null,"evidence_ref":"b00078","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c006","page":null,"evidence_ref":"b00080","verdict":"false_positive","structure_band":"high"},
+        {"id":"c007","page":null,"evidence_ref":"b00081","verdict":"valid","structure_band":"limited"},
+        {"id":"c008","page":null,"evidence_ref":"b00082","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c009","page":null,"evidence_ref":"b00084","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c010","page":null,"evidence_ref":"b00085","verdict":"valid","structure_band":"limited"},
+        {"id":"c011","page":null,"evidence_ref":"b00088","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c012","page":null,"evidence_ref":"b00089","verdict":"false_positive","structure_band":"low"},
+        {"id":"c013","page":null,"evidence_ref":"b00098","verdict":"false_positive","structure_band":"low"},
+        {"id":"c014","page":null,"evidence_ref":"b00100","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c015","page":null,"evidence_ref":"b00100","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c016","page":null,"evidence_ref":"b00101","verdict":"false_positive","structure_band":"low"},
+        {"id":"c017","page":null,"evidence_ref":"b00107","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c018","page":null,"evidence_ref":"b00107","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c019","page":null,"evidence_ref":"b00110","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c020","page":null,"evidence_ref":"b00115","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c021","page":null,"evidence_ref":"b00127","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c022","page":null,"evidence_ref":"b00127","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c023","page":null,"evidence_ref":"b00130","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c024","page":null,"evidence_ref":"b00141","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c025","page":null,"evidence_ref":"b00180","verdict":"false_positive","structure_band":"low"},
+        {"id":"c026","page":null,"evidence_ref":"b00215","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c027","page":null,"evidence_ref":"b00237","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c028","page":null,"evidence_ref":"b00263","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c029","page":null,"evidence_ref":"b00264","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c030","page":null,"evidence_ref":"b00289","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c031","page":null,"evidence_ref":"b00290","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c032","page":null,"evidence_ref":"b00351","verdict":"duplicate","structure_band":"limited"},
+        {"id":"c033","page":null,"evidence_ref":"b00370","verdict":"false_positive","structure_band":"limited"},
+        {"id":"c034","page":null,"evidence_ref":"b00386","verdict":"false_positive","structure_band":"limited"}
+      ]
+    }
+  ]
+}

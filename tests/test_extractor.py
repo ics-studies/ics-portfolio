@@ -318,7 +318,7 @@ def test_zero_waste_goals_with_different_scopes_remain_distinct() -> None:
             block_id="b00002",
             text=(
                 "Achieve UL 2799 Zero Waste to Landfill certification at all "
-                "final assembly manufacturing sites by 2022."
+                "final assembly manufacturing sites by 2032."
             ),
             paragraph_index=2,
             page_number=11,
@@ -334,6 +334,14 @@ def test_zero_waste_goals_with_different_scopes_remain_distinct() -> None:
         blocks=blocks,
     )
     assert len(extract_commitments(document)) == 2
+
+
+def test_expired_only_target_is_not_a_current_commitment() -> None:
+    report = audit_text(
+        "Achieve UL 2799 Zero Waste to Landfill certification at all final "
+        "assembly manufacturing sites by 2022."
+    )
+    assert report.summary.commitment_count == 0
 
 
 def test_historical_range_statistic_is_not_a_commitment() -> None:
@@ -465,6 +473,319 @@ def test_corrupted_multi_column_table_fragment_is_rejected() -> None:
         "Distributiondecarbonization solutions."
     )
     assert report.summary.commitment_count == 0
+
+
+def test_target_year_label_controls_expired_target_in_same_block() -> None:
+    report = audit_text("Target year: 2022. We will reduce emissions by 50 percent.")
+    assert report.summary.commitment_count == 0
+
+
+def test_vague_program_description_without_measure_is_not_a_commitment() -> None:
+    report = audit_text(
+        "Zero waste Minimizing overall waste generated and working to eliminate "
+        "waste sent to landfill from our manufacturing supply chain, corporate "
+        "offices, data centers, and retail stores."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_product_clean_energy_summary_and_project_description_merge() -> None:
+    report = audit_text(
+        "Our goal is to match 100 percent of our product energy use in "
+        "gigawatt-hours with clean energy, including in 2024, our Mac mini and "
+        "carbon neutral Apple Watch models. Project description To meet our "
+        "Apple 2030 goal, we aim to generate enough clean energy to match the "
+        "annual electricity consumption of our products used by customers."
+    )
+    assert report.summary.commitment_count == 1
+    assert report.commitments[0].facts.target_year == 2030
+
+
+def test_descriptive_supplier_access_and_also_work_are_not_commitments() -> None:
+    report = audit_text(
+        "Suppliers at these locations can also access tools to improve waste "
+        "management and, in some cases, onsite support. We also work to reduce "
+        "complex waste streams, including chemical waste generated during "
+        "manufacturing."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_toc_and_repeated_running_header_are_not_commitments() -> None:
+    report = audit_text(
+        "16 Vision 2030 18 Goals & Progress 24 Environmental Results 2024 "
+        "30 Renewable Energy 31 Building Decarbonization Tool 32 Environmental "
+        "Management System 35 Results by Region 44 Energy Efficiency Programs "
+        "47 Energy Progress 50 Sustainable Development 56 Nature 58 Path to Zero "
+        "Waste 60 Water Sustainability Report 2024 Sustainability Report 2024 "
+        "Reduce energy through future projects."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_quote_and_historical_case_are_not_commitments() -> None:
+    report = audit_text(
+        "We support our carbon neutrality goal.” — Lauren Moss, SVP, Chief "
+        "Sustainability Officer In the 2021 Empire Building Challenge award, "
+        "we developed a road map to carbon neutrality by 2030."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_external_law_and_sdg_targets_are_not_company_commitments() -> None:
+    report = audit_text(
+        "Local Law 97: A New York City law that places carbon caps on buildings, "
+        "with the goal of reducing emissions 40% by 2030 and 80% by 2050. "
+        "By 2030, increase substantially the share of renewable energy in the "
+        "global energy mix 7.2."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_serialized_target_and_progress_table_dump_is_rejected() -> None:
+    report = audit_text(
+        "Procurement and Responsible Contracting 59% 75% of commercial waste "
+        "diverted by 2030 2024 Progress: Goal: 2024 Progress: 79% 75% 2024 "
+        "Progress 36% GOAL ACHIEVED Goal: 30% reduction by 2030 below 2019."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_accounting_basis_statement_is_not_a_commitment() -> None:
+    report = audit_text(
+        "Because the market-based approach reflects progress on our Vision 2030 "
+        "carbon neutrality commitment, we will rely on the market-based approach "
+        "for reporting on our emissions related goals and targets."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_external_imo_strategy_and_roman_numeral_targets_are_not_company_commitments() -> None:
+    report = audit_text(
+        "The IMO Revised GHG Strategy sets out absolute reduction levels of "
+        "ambition. (ii) to reduce total annual GHG emissions by at least 70% "
+        "by 2040 compared with 2008."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_regulatory_reporting_procedure_is_not_an_esg_target() -> None:
+    report = audit_text(
+        "For this reason, UBS will publish sustainability and climate risk "
+        "metrics required pursuant to FINMA Circular 2016/1 in a supplement "
+        "to the Annual Report in the third quarter of 2024."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_target_review_and_method_assessment_are_not_new_commitments() -> None:
+    report = audit_text(
+        "In 2024, we will be reviewing our 2025 scope 1 and 2 target for "
+        "achievability. The time lag between exposure and emissions can be "
+        "explained by annual reporting cycles. – assessing estimated emissions "
+        "reductions by 2030."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_governance_risk_reporting_and_third_party_estimates_are_rejected() -> None:
+    report = audit_text(
+        "The Group Risk Report covers high and medium sustainability-risk "
+        "transactions every month. The World Economic Forum estimates that "
+        "USD 58 trillion of economic value depends on nature."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_performance_scorecards_and_quarterly_governance_updates_are_rejected() -> None:
+    report = audit_text(
+        "Governance considerations: the Group CEO and GEB performance "
+        "scorecards include sustainability objectives. This quarterly report "
+        "included divisional and legal entity breakdowns and an update on "
+        "major regulatory developments."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_vendor_net_zero_summary_and_bullet_are_deduplicated() -> None:
+    report = audit_text(
+        "Engage with our GHG key vendors for 100% of them to declare their "
+        "emissions and set net-zero aligned goals by 2026, and reduce their "
+        "scope 1 and 2 emissions in line with net-zero trajectories by 2035. "
+        "– engaging with our GHG key vendors, for 100% of them to declare "
+        "their emissions and set net-zero aligned goals by 2026, and reduce "
+        "their scope 1 and 2 emissions in line with net-zero trajectories by 2035."
+    )
+    assert report.summary.commitment_count == 1
+
+
+def test_vendor_goal_merges_when_progress_percentage_differs_from_target() -> None:
+    report = audit_text(
+        "Engage with our GHG key vendors for 100% of them to declare "
+        "net-zero aligned goals by 2026, with 70% completing disclosures, and "
+        "reduce scope 1 and 2 emissions in line with net-zero trajectories by "
+        "2035. – engaging with our GHG key vendors, for 100% of them to declare "
+        "net-zero aligned goals by 2026 and reduce scope 1 and 2 emissions in "
+        "line with net-zero trajectories by 2035."
+    )
+    assert report.summary.commitment_count == 1
+
+
+def test_plan_to_develop_future_targets_is_not_itself_a_target() -> None:
+    report = audit_text(
+        "We will continue to assess material sectors annually and aim to develop "
+        "additional targets for the remaining material sectors as methodologies "
+        "become available."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_external_ndc_sector_target_is_not_a_company_commitment() -> None:
+    report = audit_text(
+        "Mexico's Nationally Determined Contribution (NDC): ~38% renewable "
+        "energy by 2030 for the energy sector."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_project_description_with_additional_it_will_is_rejected() -> None:
+    report = audit_text(
+        "The new plant will produce lower-emission steel. Additionally, it will "
+        "incorporate technologies to improve energy efficiency and operate with "
+        "renewable energy by 2030."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_hot_rolling_target_summary_and_sdg_repetition_are_deduplicated() -> None:
+    report = audit_text(
+        "To reduce the emission intensity rate per ton of hot-rolled steel by "
+        "15% by 2030 compared to a 2023 baseline, considering Scopes 1, 2 and "
+        "3. In 2024, Ternium updated its 2030 decarbonization target to a 15% "
+        "reduction in intensity up to hot rolling from the 2023 baseline, "
+        "considering Scopes 1, 2, and 3."
+    )
+    assert report.summary.commitment_count == 1
+
+
+def test_hot_rolling_renewable_target_merges_but_new_plant_target_remains_distinct() -> None:
+    report = audit_text(
+        "To achieve a 40% share of renewable energy in purchased electricity "
+        "by 2030 up to the hot-rolling process. Ternium aims to achieve a 41% "
+        "share of renewable energy in purchased electricity for the hot-rolling "
+        "process by 2030. Ternium's strategy output includes 34% renewable "
+        "electricity purchased by 2030 up to hot rolling and 50% at the new "
+        "steelmaking facility in Pesquería."
+    )
+    assert report.summary.commitment_count == 2
+
+
+def test_external_voluntary_initiative_reporting_is_not_a_commitment() -> None:
+    report = audit_text(
+        "We also report against the Extractive Industries Transparency Initiative "
+        "and the Voluntary Principles on Security and Human Rights and make an "
+        "annual submission under the UN Global Compact."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_project_assessment_followed_by_annual_review_is_descriptive() -> None:
+    report = audit_text(
+        "At Iduapriem, a biodiversity assessment and development of the "
+        "Biodiversity Management Plan late in 2023 will be followed up with an "
+        "annual review of its IUCN Red List species conservation status."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_third_party_progress_reporting_briefly_does_not_create_target() -> None:
+    report = audit_text(
+        "In 2024, Centamin made notable progress toward their target, decreasing "
+        "total Scope 1 and 2 GHG emissions by 10%, compared to their 2021 base "
+        "year, whilst progressing the grid connection project."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_gri_assurance_and_index_fragments_are_not_commitments() -> None:
+    report = audit_text(
+        "GRI 1 used GRI 1: Foundation 2021 GRI 14: Mining Sector 2024. IBIS "
+        "conducted an independent third-party assurance engagement in relation "
+        "to selected sustainability information in the Sustainability Report. "
+        "AR: Annual remuneration report p130 GRI 3: Material Topics 2021 3-3."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_net_zero_parent_and_interim_scope12_target_are_deduplicated() -> None:
+    report = audit_text(
+        "Our intention remains to achieve net zero Scope 1 and Scope 2 GHG "
+        "emissions by 2050, with an interim milestone of a 30% reduction of "
+        "absolute Scope 1 and Scope 2 GHG emissions from a 2021 baseline. "
+        "These are important milestones to achieve a 30% reduction in absolute "
+        "Scope 1 and Scope 2 GHG emissions by 2030, compared to a 2021 baseline."
+    )
+    assert report.summary.commitment_count == 1
+
+
+def test_global_energy_mix_sdg_target_is_rejected_without_company_subject() -> None:
+    report = audit_text(
+        "By 2030, increase substantially the share of renewable energy in the "
+        "global energy mix 7."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_annual_report_reference_and_quote_are_not_commitments() -> None:
+    report = audit_text(
+        'More information on our approach to governance is available in the UK '
+        'Annual Report and 20-F report. "Our governance structures demonstrate '
+        'our commitment to high standards of business integrity and ethics."'
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_carbon_reduction_pipeline_tracking_is_descriptive() -> None:
+    report = audit_text(
+        "Carbon emissions reduction pipeline: a pipeline of initiatives are "
+        "being tracked to help ensure successful implementation, with the "
+        "majority delivering benefits by 2027."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_past_supplier_commitment_introduction_is_not_a_current_company_target() -> None:
+    report = audit_text(
+        "Introduced supplier commitments to abate at least 90% of their "
+        "facilitywide F-GHG emissions in support of our Apple 2030 goal."
+    )
+    assert report.summary.commitment_count == 0
+
+
+def test_vornado_current_company_commitments_survive_structural_filters() -> None:
+    report = audit_text(
+        "VISION 2030 is Vornado’s commitment to reach carbon neutrality by 2030. "
+        "Energy efficiency is the prioritized component of Vision 2030 with a "
+        "goal of reducing consumption 50% below a 2009 base year by 2030. "
+        "Vornado has also committed to ULI Greenprint's Net Zero by 2050 goal. "
+        "As a member of EP100, Vornado has committed to improving energy "
+        "productivity by 50% by 2030 relative to a 2009 baseline. "
+        "Vornado has recently committed to a target to reduce embodied carbon "
+        "intensity for new development projects by 10%. "
+        "Vornado has established a target of 75% waste diversion from landfill "
+        "and incineration by 2030."
+    )
+    assert report.summary.commitment_count >= 5
+
+
+def test_water_target_summary_and_table_forms_stabilize_to_one_candidate() -> None:
+    report = audit_text(
+        "In 2021, we announced our commitment to water stewardship: we aim to "
+        "replenish 120% of the freshwater volume we consume across our offices "
+        "and data centers by 2030. Replenish 120% of the freshwater volume we "
+        "consume, on average, across our offices and data centers by 2030."
+    )
+    assert report.summary.commitment_count == 1
 
 
 def test_goal_phrases_are_deduplicated_across_paraphrases() -> None:

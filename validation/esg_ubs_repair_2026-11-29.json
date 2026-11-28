@@ -1,0 +1,67 @@
+{
+  "gate": "UBS repair calibration",
+  "frozen_at": "2026-11-29",
+  "role": "development_after_html_layout_repair",
+  "source": {
+    "company": "UBS Group AG",
+    "document": "UBS Sustainability Report 2023",
+    "url": "https://www.sec.gov/Archives/edgar/data/1610520/000156276224000073/sustainabilityreport2.htm",
+    "filing": "6-K filed 2024-03-28",
+    "source_sha256": "744541a6538d5f726d56be1a3cb7b1be746df53699546188c6b3eb84f9923110",
+    "report_sha256": "3e35d31d721c083cbe4eaa57c5e8a00acc06866f5a88907518af341e16408e1a"
+  },
+  "claim_boundary": "UBS was first used to expose positioned-DIV segmentation defects and then became development calibration. It is not the final holdout.",
+  "thresholds": {
+    "minimum_unique_candidate_precision": 0.9,
+    "maximum_duplicate_rate": 0.05,
+    "minimum_structure_bands": 2
+  },
+  "samples": [
+    {
+      "id": "ubs-sustainability-2023-repaired",
+      "scope": "Full SEC HTML with page-position reconstruction",
+      "decisions": [
+        {
+          "id": "c001",
+          "page": 6,
+          "evidence_ref": "b00066:p6",
+          "verdict": "valid",
+          "structure_band": "very-high",
+          "text": "By 2050, our ambition is to achieve net-zero greenhouse gas emissions across our scope 1 and 2, and specified scope 3 activities."
+        },
+        {
+          "id": "c002",
+          "page": 17,
+          "evidence_ref": "b00190:p17",
+          "verdict": "valid",
+          "structure_band": "moderate",
+          "text": "Reduce absolute financed emissions associated with UBS in- scope lending by 2030 from 2021 levels for: In-scope ship finance portfolio remains below the existing International – fossil fuels by 70%."
+        },
+        {
+          "id": "c003",
+          "page": 17,
+          "evidence_ref": "b00196:p17",
+          "verdict": "valid",
+          "structure_band": "high",
+          "text": "Engage with our greenhouse gas (GHG) key vendors, for We invited the vendors that accounted for 67% of our annual vendor 100% of them to declare their emissions and set net zero- spend to disclose their environmental performance through CDP’s aligned goals by 2026, and reduce their scope 1 and 2 Supply Chain Program, with 70% of the invited vendors completing emissions in line with net-zero trajectories by 2035. their disclosures in the CDP platform."
+        },
+        {
+          "id": "c004",
+          "page": 40,
+          "evidence_ref": "b00386:p40",
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "We opted to disclose only renewable electricity in line with RE100 in this report as we are committed to achieving 100% sourcing according to this high standard across the combined group."
+        },
+        {
+          "id": "c005",
+          "page": 45,
+          "evidence_ref": "b00432:p45",
+          "verdict": "valid",
+          "structure_band": "moderate",
+          "text": "Our requirements include LEED Gold certification (or equivalent) for any new premises, a transition to 100% renewable electricity by 2030, waste recycling goals and a commitment to use sustainable paper."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "gate": "Ternium repair calibration",
+  "frozen_at": "2026-11-29",
+  "role": "development_after_failed_holdout",
+  "source": {
+    "company": "Ternium S.A.",
+    "document": "Sustainability Report 2024",
+    "url": "https://www.sec.gov/Archives/edgar/data/1342874/000134287425000044/sr2024.htm",
+    "filing": "6-K filed 2025-07-03",
+    "source_sha256": "c9b19a6d4446147ad8343257cb18a94aef6a56db38716dc1d73d5b97f4e4f22a",
+    "report_sha256": "790b29cbf8c94df71d16af34a46ec85d77e3da9c6de4a4c755534242b9ae9cfe"
+  },
+  "claim_boundary": "Ternium was first evaluated as a holdout, then used to repair external-reference and hot-rolling deduplication defects. It is development calibration, not the final holdout.",
+  "thresholds": {
+    "minimum_unique_candidate_precision": 0.9,
+    "maximum_duplicate_rate": 0.05,
+    "minimum_structure_bands": 2
+  },
+  "samples": [
+    {
+      "id": "ternium-sustainability-2024-repaired",
+      "scope": "Full SEC-filed HTML report",
+      "decisions": [
+        {
+          "id": "c001",
+          "page": null,
+          "evidence_ref": "b00501",
+          "verdict": "valid",
+          "structure_band": "moderate",
+          "text": "13.2 | In 2024, Ternium updated its 2030 decarbonization target to a 15% reduction in intensity up to hot rolling from the 2023 baseline, considering Scopes 1, 2, and 3 (categories 1 and 10) under the GHG Protocol methodology."
+        },
+        {
+          "id": "c002",
+          "page": null,
+          "evidence_ref": "b00035",
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "To achieve a 40% share of renewable energy in the purchased electricity by 2030 up to the hot-rolling process."
+        },
+        {
+          "id": "c003",
+          "page": null,
+          "evidence_ref": "b00055",
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "34% renewable electricity purchased by 2030 (up to hot rolling process) and 50% at the new steelmaking facility in Pesquería"
+        },
+        {
+          "id": "c004",
+          "page": null,
+          "evidence_ref": "b00056",
+          "verdict": "valid",
+          "structure_band": "limited",
+          "text": "90% renewable electricity purchased by 2030"
+        }
+      ]
+    }
+  ]
+}

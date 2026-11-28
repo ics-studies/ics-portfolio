@@ -524,10 +524,10 @@ export const workspacePage = page(
       <h2 id="upload-heading">3. Upload a document</h2>
       <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-controls="file-input">
         <strong>Drop a file here or click to choose</strong>
-        <p id="file-help" class="muted">PDF with a text layer, DOCX, TXT, or Markdown · maximum 50 MB · maximum 100 pages</p>
+        <p id="file-help" class="muted">PDF with a text layer, DOCX, TXT, Markdown, or HTML · maximum 50 MB · maximum 100 pages</p>
         <p id="selected-file" class="muted">No file selected.</p>
       </div>
-      <input id="file-input" type="file" accept=".pdf,.docx,.txt,.md,.markdown" hidden>
+      <input id="file-input" type="file" accept=".pdf,.docx,.txt,.md,.markdown,.html,.htm" hidden>
       <div class="actions">
         <button id="run-button" class="button" type="button">Run audit</button>
         <button id="cancel-current" class="button secondary" type="button" hidden>Delete current job</button>
@@ -557,7 +557,7 @@ export const workspacePage = page(
     const STORAGE_KEY = "esg_commitment_audit_api_key";
     const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
     const MAX_EVIDENCE_PACK_BYTES = 100 * 1024 * 1024;
-    const SUPPORTED_DOCUMENT = /\\.(pdf|docx|txt|md|markdown)$/i;
+    const SUPPORTED_DOCUMENT = /\\.(pdf|docx|txt|md|markdown|html|htm)$/i;
     const SUPPORTED_EVIDENCE_PACK = /\\.zip$/i;
     const $ = (id) => document.getElementById(id);
     const connectForm = $("connect-form");
@@ -733,7 +733,7 @@ export const workspacePage = page(
       if (!supported.test(file.name)) {
         showError(evidencePack
           ? "Choose a ZIP evidence pack."
-          : "Choose a PDF, DOCX, TXT, or Markdown file.");
+          : "Choose a PDF, DOCX, TXT, Markdown, or HTML file.");
         return;
       }
       if (file.size > maxBytes) {
@@ -755,10 +755,10 @@ export const workspacePage = page(
       const evidencePack = mode === "evidence-pack";
       weightField.hidden = mode !== "commitment";
       profileField.hidden = mode !== "ai-revisability";
-      fileInput.accept = evidencePack ? ".zip" : ".pdf,.docx,.txt,.md,.markdown";
+      fileInput.accept = evidencePack ? ".zip" : ".pdf,.docx,.txt,.md,.markdown,.html,.htm";
       fileHelp.textContent = evidencePack
         ? "ZIP containing one manifest.yaml plus policy and evidence files · maximum 100 MB compressed and 200 MB uncompressed"
-        : "PDF with a text layer, DOCX, TXT, or Markdown · maximum 50 MB · maximum 100 pages";
+        : "PDF with a text layer, DOCX, TXT, Markdown, or HTML · maximum 50 MB · maximum 100 pages";
       selectedFile = null;
       fileInput.value = "";
       selectedFileLabel.textContent = "No file selected.";
@@ -1243,7 +1243,7 @@ export const privacyPage = page(
     <h2>3. Information we process</h2>
     <ul>
       <li>Account and activation data: organization name, plan, license status, usage period, API-key prefix and an irreversible API-key hash.</li>
-      <li>Submitted content: uploaded PDF, DOCX, TXT, Markdown or evidence-pack ZIP files; file metadata; extracted text; evidence locations; generated reports and job status.</li>
+      <li>Submitted content: uploaded PDF, DOCX, TXT, Markdown, HTML or evidence-pack ZIP files; file metadata; extracted text; evidence locations; generated reports and job status.</li>
       <li>Billing identifiers: Gumroad customer, sale, subscription, refund, cancellation and webhook identifiers. License keys are encrypted before storage when needed for status checks.</li>
       <li>Technical data: request time, coarse region, error and performance logs, security events, IP-derived network information and device/browser information made available by the network or browser.</li>
       <li>Support communications that you send to us.</li>

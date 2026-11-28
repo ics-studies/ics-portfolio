@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import re
 from collections.abc import Iterable
+from datetime import UTC, datetime
 from difflib import SequenceMatcher
 from functools import lru_cache
 
@@ -23,7 +24,7 @@ PERCENT_RE = re.compile(
 QUANTITY_RE = re.compile(
     r"(?<![\d.])(\d+(?:\.\d+)?)\s*"
     r"(?:%|％|tco2e|tco₂e|吨二氧化碳当量|万吨|万度|mwh|gwh|吨|立方米|m³|"
-    r"litres?|升|mg/l|mg/m3|mw|kw)",
+    r"litres?|升|mg/l|mg/m3|gigawatts?|gw|mw|kw)",
     re.IGNORECASE,
 )
 SENTENCE_SPLIT_RE = re.compile(
@@ -55,6 +56,35 @@ NON_COMMITMENT_RE = re.compile(
     r"\bis\s+essential\s+to\s+meeting\b[^.]{0,80}\bgoal\b|"
     r"\b(?:suppliers?|manufacturers?|vendors?)\s+have\s+committed\b|"
     r"\bcontinued\s+to\b|"
+    r"\b(?:is|are)\s+essential\s+to\s+(?:our|the)\s+"
+    r"(?:journey|goal|progress|efforts?)\b|"
+    r"\brequirements?\s+are\s+based\s+on\b|"
+    r"\bmarked\s+a\s+milestone\b|\bon\s+our\s+progress\b|"
+    r"\b(?:majority|most)\s+of\s+(?:our\s+)?water\s+is\s+used\b|"
+    r"\bprogram\s+facilitates\b|\bthese\s+experiences\b|"
+    r"\bour\s+work\s+with\b.{0,120}\bhas\s+allowed\b|"
+    r"\b(?:by\s+the\s+end\s+of|throughout)\s+(?:fiscal\s+year\s+)?20\d{2}\b|"
+    r"\b(?:this\s+work|this\s+process|our\s+objectives?)\b.{0,80}"
+    r"\b(?:helped|developed|involved|enhanced)\b|"
+    r"\bwhile\s+we\s+still\s+have\s+a\s+long\s+way\b|"
+    r"\bstill\s+progressing\b.{0,80}\bgoal\s+achieved\b|"
+    r"\bwill\s+be\s+very\s+difficult\b|\ba\s+key\s+challenge\b|"
+    r"\b(?:report|dashboard|website)\s+provides?\s+data\b|"
+    r"\bjoined\b.{0,100}\b(?:campaign|alliance|initiative|consortium)\b|"
+    r"\b(?:member|coalition|consortium)\b.{0,180}\b(?:mission|working|accelerat)\b|"
+    r"\b(?:race\s+to\s+zero|campaign)\b.{0,100}\balliance\b|"
+    r"☑|□|"
+    r"\bmerit\s+review\b|\bperformance\s+review\b|"
+    r"\bis\s+not\s+central\s+to\b|"
+    r"\b[A-Z][A-Za-z0-9&.'’ -]{1,24}['’]s\s+aspiration\b|"
+    r"\bthrough\s+this\s+standard\b.{0,100}\bcan\b|"
+    r"\bwe['’]ve\b.{0,100}\b(?:supported|achieved|reached|implemented|"
+    r"prioritized|completed)\b|"
+    r"\bsought\s+to\b|\bpushing\s+these\s+efforts\b|"
+    r"^well,\s+these\s+are\s+some\s+of\s+the\s+ways\b|"
+    r"\befforts?\b.{0,80}\b(?:is|are)\s+essential\s+to\s+"
+    r"(?:reaching|meeting|achieving|delivering)\b|"
+    r"\b(?:and|or|of|to|with)\s*$|"
     r"不承诺|未承诺|不会承诺|没有承诺|可能面临|可能受到)",
     re.IGNORECASE,
 )
@@ -100,7 +130,11 @@ HISTORICAL_RE = re.compile(
 )
 COMPLETED_ACTION_RE = re.compile(
     r"\b(?:achieved|reached|completed|diverted|expanded|funded|launched|"
-    r"installed|contributed|harvested|published|obtained)\b|"
+    r"installed|contributed|harvested|published|obtained|avoided|supported|"
+    r"standardized|implemented|maintained|redirected|helped|"
+    r"developed|enhanced|set\s+out|introduced|co-founded|restored|continued|"
+    r"invested|allocated|issued)\b|"
+    r"\bcommitted\s+(?:US)?\$|"
     r"(?:已达成|已完成|报告期内|制定并公开发布|完成新建)",
     re.IGNORECASE,
 )
@@ -135,6 +169,7 @@ TARGET_YEAR_CONTEXT_RE = re.compile(
     r"(?:19|20)\d{2}\b|"
     r"\b(?:19|20)\d{2}\s+(?:target|goal)\b|"
     r"\b(?:target|goal)\s+(?:for|in)\s+(?:19|20)\d{2}\b|"
+    r"\b(?:target\s+year|target\s+date)\s*[:=-]\s*(?:19|20)\d{2}\b|"
     r"(?:到|于|在)\s*(?:20\d{2})\s*年?|"
     r"(?:20\d{2})\s*年?(?:前|实现|达到|完成|目标)",
     re.IGNORECASE,
@@ -165,6 +200,278 @@ CITATION_RE = re.compile(
     r"资料来源|数据来源|参见|附录",
     re.IGNORECASE,
 )
+DEFINITION_METHOD_RE = re.compile(
+    r"^(?:the\s+)?(?:percentage|figure|metric|definition|methodology|"
+    r"calculation)\b|"
+    r"\bis\s+defined\s+as\b|\bmeans\s+that\b|"
+    r"\bis\s+determined\s+by\s+(?:dividing|calculating|multiplying)\b|"
+    r"^(?:based\s+on|calculated\s+by|methodology\s*:)\b|"
+    r"^(?:\[[\da-z, ]+\]|\([\d,\s]+\))\s*[‘'\"]?[^.]{0,80}"
+    r"(?:means|is defined|refers to)\b|"
+    r"(?:统计口径|计算方法|计算公式|定义为|口径为)",
+    re.IGNORECASE,
+)
+THIRD_PARTY_STATISTIC_RE = re.compile(
+    r"\b(?:international\s+energy\s+agency|IEA|SBTi|"
+    r"science\s+based\s+targets?\s+initiative)\b.{0,160}"
+    r"\b(?:estimates?|validated|approved|confirmed|reported|found)\b|"
+    r"\b(?:validated|approved|confirmed)\s+by\s+(?:SBTi|"
+    r"science\s+based\s+targets?\s+initiative)\b|"
+    r"\b(?:research|study|survey|report)\b.{0,120}"
+    r"\b(?:found|reported|estimates?)\b|"
+    r"\b(?:World\s+Economic\s+Forum|United\s+Nations\s+Environment\s+"
+    r"Programme|World\s+Bank|International\s+Monetary\s+Fund)\b.{0,160}"
+    r"\b(?:estimates?|reports?|projects?|found)\b|"
+    r"\b[A-Z][A-Za-z&.'-]+(?:\s+[A-Z][A-Za-z&.'-]+){0,3}\s+made\b"
+    r".{0,100}\bprogress\s+toward\s+(?:their|its)\s+target\b|"
+    r"\b(?:suppliers?|vendors?|facilities|companies)\b.{0,120}"
+    r"\b\d{1,3}(?:\.\d+)?\s*[%％].{0,100}\b(?:reported|have|had)\b|"
+    r"\b(?:suppliers?|vendors?|facilities|companies)\b.{0,120}"
+    r"\bcommitted\s+to\b|"
+    r"\b(?:australia|china|india|japan|korea|the\s+government|"
+    r"european\s+union)\b(?:['’]s)?\b.{0,120}\b(?:targets?|goals?)\b|"
+    r"^this\s+agreement\b|\b(?:reactor|project|deployment)\b.{0,80}"
+    r"\bis\s+expected\b|"
+    r"(?:国际能源署|政府|澳大利亚|中国|日本|韩国).{0,100}"
+    r"(?:估计|预测|目标|报告)",
+    re.IGNORECASE,
+)
+DESCRIPTIVE_ACTIVITY_RE = re.compile(
+    r"^(?:our|we|the\s+company|the\s+group)\b.{0,160}"
+    r"\b(?:supports?|helps?|works?\s+with|collaborat(?:e|es|ing)|"
+    r"engag(?:e|es|ing)|participat(?:e|es|ing)|is\s+a\s+member|"
+    r"joined|provides?|offers?|facilitates?)\b|"
+    r"^(?:我们|公司).{0,80}(?:支持|帮助|合作|参与|加入|提供|促进)",
+    re.IGNORECASE,
+)
+DESCRIPTIVE_ACTIVITY_UNANCHORED_RE = re.compile(
+    r"\bwe\s+also\s+(?:work|support|provide|offer|help|participate|collaborate)\b|"
+    r"^(?:suppliers?|vendors?|facilities|companies)\b.{0,120}"
+    r"\bcan\s+(?:also\s+)?(?:access|use|receive|participate)\b|"
+    r"(?:我们还|公司还).{0,60}(?:支持|提供|帮助|参与|合作)",
+    re.IGNORECASE,
+)
+GERUND_ACTIVITY_RE = re.compile(
+    r"^(?:collaborating|engaging|participating|supporting|working\s+with|"
+    r"partnering|advocating|investing)\b|"
+    r"^(?:合作|参与|支持|推动|投资|倡导)",
+    re.IGNORECASE,
+)
+CONSUMER_ACTION_RE = re.compile(
+    r"^(?:protect|recycle|reuse|return|choose|visit|shop)\b"
+    r".{0,120}\b(?:you|your)\b|"
+    r"^(?:请|您可以).{0,80}(?:回收|重复使用|退回|选择|访问)",
+    re.IGNORECASE,
+)
+CONTENTS_FRAGMENT_RE = re.compile(
+    r"^(?:contents|table\s+of\s+contents|关于本报告|目录)\b|"
+    r"(?:\.{3,}|…{2,})\s*\d+\s*$|"
+    r"^(?:appendix|附录)\s+[a-z0-9]+(?:\s*[:.-].*)?$",
+    re.IGNORECASE,
+)
+SUMMARY_TARGET_REFERENCE_RE = re.compile(
+    r"\bin\s+line\s+with\b.{0,80}\b(?:targets?|goals?|commitments?)\b|"
+    r"(?:符合|根据|按照).{0,40}(?:目标|承诺)",
+    re.IGNORECASE,
+)
+PAST_PERIOD_RE = re.compile(
+    r"^(?:in|during|throughout)\s+(?:fy\s*)?(?:\d{2}|20\d{2})\b|"
+    r"\b(?:recently|previously)\b|"
+    r"^(?:since|after)\s+(?:the\s+)?(?:launch|start|beginning)\b|"
+    r"(?:报告期内|截至报告期末|近年来|此前)",
+    re.IGNORECASE,
+)
+PAST_LEAD_ACTION_RE = re.compile(
+    r"^(?:achieved|reached|completed|diverted|expanded|funded|launched|"
+    r"installed|contributed|harvested|published|obtained|avoided|supported|"
+    r"prioritized|standardized|implemented|maintained|redirected|helped|"
+    r"developed|enhanced|introduced|co-founded|restored|continued|invested|"
+    r"allocated|issued)\b|"
+    r"^(?:已达成|已完成|制定并公开发布|完成新建)",
+    re.IGNORECASE,
+)
+LIVE_PROGRESS_TARGET_RE = re.compile(
+    r"\b(?:progressing|working)\s+towards?\b.{0,100}"
+    r"\b(?:target|goal|commitment)\b|"
+    r"\bon\s+track\b.{0,100}\b(?:target|goal|commitment)\b|"
+    r"(?:正在|持续).{0,40}(?:实现|迈向).{0,40}(?:目标|承诺)",
+    re.IGNORECASE,
+)
+METHOD_ACTIVITY_RE = re.compile(
+    r"^(?:to\s+)?(?:identify|assess|measure|calculate|determine|align|verify)\b"
+    r".{0,180}\b(?:annually|undertakes?|assesses?|measures?|calculates?|"
+    r"aligns?|follows?|verif(?:y|ies))\b|"
+    r"\bto\s+identify\s+and\s+assess\b.{0,180}\b(?:annually\s+)?undertakes?\b|"
+    r"\bsince\s+(?:the\s+)?launch\b.{0,160}\b(?:followed|follows|requires?)\b|"
+    r"\b(?:strive\s+to\s+align\s+(?:the\s+)?measurement|"
+    r"measurement\b.{0,100}\b(?:align|aligned|follow|followed))\b|"
+    r"(?:核算方法|统计方法|测量方法|口径).{0,80}(?:采用|依据|遵循)",
+    re.IGNORECASE,
+)
+NOMINAL_DESCRIPTIVE_RE = re.compile(
+    r"^(?:specific|general|ongoing|regular)\b.{0,120}"
+    r"\b(?:training|programme?|initiative|tools?|resources?|guidance|support)\b|"
+    r"(?:专项|一般|常规).{0,60}(?:培训|项目|工具|资源|指南)",
+    re.IGNORECASE,
+)
+VAGUE_PROGRAM_DESCRIPTION_RE = re.compile(
+    r"^(?:zero[\s-]+waste|water|carbon|energy|climate)\b.{0,100}"
+    r"\b(?:minimizing|working\s+to|supporting|facilitating|helping)\b|"
+    r"(?:零废弃|水资源|碳|能源|气候).{0,60}(?:尽量减少|致力于|支持|促进)",
+    re.IGNORECASE,
+)
+PROGRESS_LABEL_RE = re.compile(
+    r"^(?:our\s+progress|progress|进展|目标进展)\b[:\s-]*",
+    re.IGNORECASE,
+)
+TARGET_DESCRIPTION_RE = re.compile(
+    r"^(?:achieving|reducing|reaching|meeting|delivering)\b.{0,140}"
+    r"\b(?:is|are|was|were)\b.{0,60}\b(?:targets?|goals?|commitments?)\b|"
+    r"^(?:实现|减少|达到|完成).{0,80}(?:是|属于).{0,40}(?:目标|承诺)",
+    re.IGNORECASE,
+)
+QUOTE_CASE_RE = re.compile(
+    r"[”\"’]\s*[—–-]\s*[A-Z][^.]{0,100}"
+    r"\b(?:CEO|CFO|COO|President|Officer|Director|Chair|Trustee)\b|"
+    r"^(?:according\s+to|as\s+[A-Z][^.]{0,60}\s+(?:said|stated|noted))\b|"
+    r"(?:案例研究|成功案例|引述|受访者表示)",
+    re.IGNORECASE,
+)
+EXTERNAL_SECTION_RE = re.compile(
+    r"\b(?:UN\s+Sustainable\s+Development\s+Goals?|SDGs?|Appendix|"
+    r"Regulatory\s+Requirements?|Legal\s+Requirements?)\b|"
+    r"(?:联合国可持续发展目标|附录|法律法规要求)",
+    re.IGNORECASE,
+)
+EXTERNAL_INSTRUMENT_RE = re.compile(
+    r"^(?:Local\s+Law\s+\d+|Law\s+\d+|Regulation\s+\d+|Directive\s+\d+|"
+    r"(?:The|This)\s+[A-Z][^.]{0,80}\b(?:Act|Law|Regulation|Directive)\b)|"
+    r"^(?:地方法规|法规|监管要求|法律)\b|"
+    r"\bA\s+(?:New\s+York\s+City|state|federal|national|EU)\s+law\b",
+    re.IGNORECASE,
+)
+EXTERNAL_STRATEGY_RE = re.compile(
+    r"^(?:the\s+)?(?:IMO|UN|UNEP|OECD|IEA|SBTi|NGFS|TCFD|NZBA|"
+    r"[A-Z][A-Za-z&.-]+(?:\s+[A-Z][A-Za-z&.-]+){0,5})\s+"
+    r"(?:Revised\s+)?(?:GHG\s+)?(?:Strategy|Standard|Framework|Initiative|"
+    r"Guidance|Principles?)\b|"
+    r"^(?:and\s+)?\((?:i{1,3}|iv|v|vi|vii|viii|ix|x)\)\s*|"
+    r"(?:国际海事组织|欧盟|联合国).{0,40}(?:战略|标准|框架|倡议)",
+    re.IGNORECASE,
+)
+EXTERNAL_SECTOR_TARGET_RE = re.compile(
+    r"\bfor\s+the\s+(?:energy|steel|transport|building|agriculture)\s+sector\b|"
+    r"\b(?:NDC|Nationally\s+Determined\s+Contribution)\b.{0,120}"
+    r"\b(?:target|goal|renewable|emission)\b|"
+    r"(?:能源行业|钢铁行业|交通行业).{0,80}(?:目标|可再生|排放)",
+    re.IGNORECASE,
+)
+EXTERNAL_INITIATIVE_REPORTING_RE = re.compile(
+    r"\breport\s+against\b.{0,160}\b(?:EITI|VPSHR|UN\s+Global\s+Compact|"
+    r"Extractive\s+Industries\s+Transparency\s+Initiative)\b|"
+    r"\bmake\s+an\s+annual\s+submission\s+under\b|"
+    r"(?:依据|按照).{0,80}(?:全球契约|透明度倡议).{0,60}(?:报告|提交)",
+    re.IGNORECASE,
+)
+SDG_TARGET_RE = re.compile(
+    r"\b(?:global\s+energy\s+mix|all\s+sectors|number\s+of\s+people\s+suffering|"
+    r"global\s+ambition|developing\s+countries|least\s+developed\s+countries)\b"
+    r".{0,160}\b\d{1,2}\.\d{1,2}[.;]?\s*$|"
+    r"^(?:by\s+2030,?\s+)?(?:substantially|significantly|increase|reduce|ensure)\b"
+    r".{0,220}\b\d{1,2}\.\d{1,2}[.;]?\s*$|"
+    r"(?:全球能源结构|所有部门|全球目标).{0,100}\d{1,2}\.\d{1,2}[.;]?\s*$",
+    re.IGNORECASE,
+)
+GOVERNANCE_PROCESS_RE = re.compile(
+    r"\b(?:feedback\s+is\s+iterated|management\s+reviews?|steering\s+committee|"
+    r"report\s+back\s+to\s+the\s+Board|code\s+of\s+ethics|conflict\s+of\s+interest|"
+    r"data\s+collection,\s+reporting,\s+and\s+disclosure|plan\s+do\s+check\s+act|"
+    r"review\s+and\s+refine|performance\s+and\s+compensation\s+framework|"
+    r"sustainability\s+and\s+climate\s+risk\s+management\s+framework|"
+    r"Group\s+Risk\s+Report|Executive\s+Board\s+members\s+received|"
+    r"Governance\s+considerations|performance\s+scorecards?|"
+    r"compensation\s+process|quarterly\s+report\s+included|"
+    r"divisional\s+and\s+legal\s+entity\s+breakdowns|"
+    r"regulatory\s+developments)\b|"
+    r"(?:反馈迭代|管理评审|指导委员会|向董事会报告|道德准则|利益冲突|计划执行检查处理)",
+    re.IGNORECASE,
+)
+PATHWAY_DESCRIPTION_RE = re.compile(
+    r"^(?:the\s+)?(?:elimination|reduction|transition|investment|procurement|"
+    r"adoption|use)\b.{0,120}\bwill\s+"
+    r"(?:contribute|support|help|enable|accelerate|drive)\b|"
+    r"^(?:消除|减少|转型|投资|采购|采用).{0,80}(?:将|会)(?:支持|帮助|促进|推动)",
+    re.IGNORECASE,
+)
+PROJECT_DESCRIPTION_RE = re.compile(
+    r"^Additionally,\s+it\s+will\b|"
+    r"^(?:此外|另外)，?(?:该|此)(?:项目|设施).{0,40}(?:将|会)",
+    re.IGNORECASE,
+)
+PROJECT_MANAGEMENT_DESCRIPTION_RE = re.compile(
+    r"\b(?:assessment|management\s+plan|review)\b.{0,120}"
+    r"\bwill\s+be\s+followed\s+up\s+with\b|"
+    r"^(?:at|in)\s+[A-Z][A-Za-z0-9 .-]{2,40},\s+a\s+biodiversity\s+assessment\b|"
+    r"(?:评估|管理计划|复核).{0,80}(?:随后|后续).{0,40}(?:年度审查|跟踪)",
+    re.IGNORECASE,
+)
+REFERENCE_NAV_RE = re.compile(
+    r"^for\s+an\s+overview\b.{0,120}\bsee\s+(?:our|the)\s+Annual\s+Report\b|"
+    r"\bmore\s+information\b.{0,120}\b(?:Annual\s+Report|20-F|10-K)\b|"
+    r"^(?:详见|参见).{0,40}(?:年度报告|年报)",
+    re.IGNORECASE,
+)
+REPORTING_INDEX_RE = re.compile(
+    r"^(?:GRI\s+\d|AR:|SR:|SASB:)|"
+    r"\bGRI\s+\d+.{0,160}\bassurance\s+engagement\b|"
+    r"\bAnnual\s+remuneration\s+report\b.{0,120}\bGRI\b|"
+    r"(?:GRI|SASB).{0,80}(?:索引|保证业务)",
+    re.IGNORECASE,
+)
+PIPELINE_DESCRIPTION_RE = re.compile(
+    r"\b(?:pipeline\s+of\s+initiatives?|initiatives?\s+are\s+being\s+tracked|"
+    r"tracked\s+to\s+help\s+ensure\s+successful\s+implementation)\b|"
+    r"(?:项目管线|举措清单).{0,80}(?:跟踪|监测)",
+    re.IGNORECASE,
+)
+METHOD_STATEMENT_RE = re.compile(
+    r"\bwe\s+will\s+rely\s+on\b.{0,120}\b(?:approach|method|methodology)\b"
+    r".{0,80}\breporting\b|"
+    r"\b(?:time\s+lag|as-of\s+date|can\s+be\s+explained\s+by)\b|"
+    r"(?:我们将|公司).{0,40}(?:采用|依赖).{0,60}(?:方法|口径).{0,40}(?:报告|披露)",
+    re.IGNORECASE,
+)
+REPORTING_PROCEDURE_RE = re.compile(
+    r"\bwill\s+publish\b.{0,180}\b(?:required|pursuant|in\s+line\s+with|"
+    r"publication\s+timeline|supplement)\b|"
+    r"(?:将|会).{0,40}(?:发布|披露).{0,80}(?:依据|按照|补充|时间表)",
+    re.IGNORECASE,
+)
+TARGET_REVIEW_RE = re.compile(
+    r"\bwe\s+will\s+be\s+reviewing\b.{0,120}\b(?:target|goal)\b|"
+    r"(?:我们将|公司将在).{0,60}(?:审查|复核|评估).{0,60}(?:目标|承诺)",
+    re.IGNORECASE,
+)
+TARGET_DEVELOPMENT_RE = re.compile(
+    r"\b(?:aim|plan|intend)s?\s+to\s+develop\b.{0,100}\b(?:targets?|goals?)\b|"
+    r"(?:计划|拟|将).{0,40}(?:制定|开发).{0,40}(?:目标|承诺)",
+    re.IGNORECASE,
+)
+ASSESSMENT_DESCRIPTION_RE = re.compile(
+    r"^[\-–—]\s*(?:assessing|reviewing|evaluating|monitoring|measuring)\b|"
+    r"^[\-–—]\s*(?:评估|审查|复核|监测|测量)",
+    re.IGNORECASE,
+)
+BASELINE_YEAR_RE = re.compile(
+    r"\b(?:compared\s+(?:with|to)|against|versus|relative\s+to|from)\b"
+    r"[^.]{0,70}?((?:19|20)\d{2})[^.]{0,30}?"
+    r"\b(?:baseline|base\s+year|carbon\s+footprint)\b|"
+    r"\b(?:compared\s+(?:with|to)|against|versus|relative\s+to)\s+"
+    r"(?:(?:our|the|fiscal|calendar|year)\s+){0,4}((?:19|20)\d{2})\b|"
+    r"\b((?:19|20)\d{2})\s+(?:baseline|base\s+year)\b|"
+    r"\b(?:baseline|base\s+year)\s*[:=-]\s*((?:19|20)\d{2})\b",
+    re.IGNORECASE,
+)
 PROGRESS_START_RE = re.compile(
     r"^(?:in\s+(?:fy)?\d{2,4}|as\s+of\b|\d{4}\s+progress|"
     r"截至|报告期内|202\d\s*年|20\d{2}\s*年|"
@@ -183,7 +490,8 @@ EXTERNAL_TARGET_RE = re.compile(
 )
 PAGE_NAV_RE = re.compile(
     r"(?:about\s+this\s+report|contents|introduction|appendix|later sections|"
-    r"关于本报告|董事长寄语|走进|附录)",
+    r"^for\s+more\s+information|^read\s+(?:our|the)\b|"
+    r"^details?\b|关于本报告|董事长寄语|走进|附录)",
     re.IGNORECASE,
 )
 RUNNING_HEADER_RE = re.compile(
@@ -193,7 +501,8 @@ RUNNING_HEADER_RE = re.compile(
 )
 ADVOCACY_RE = re.compile(
     r"^(?:encourage|urge|called?\s+on|advocate|support\s+polic(?:y|ies)|"
-    r"鼓励|呼吁|倡导政府|支持政策)",
+    r"support\s+for|climate\s+advocate|energy\s+encourage|"
+    r"鼓励|呼吁|倡导政府|支持政策|支持全球)",
     re.IGNORECASE,
 )
 GOAL_OUTCOME_RE = re.compile(
@@ -554,11 +863,234 @@ def _classify_statement(
 ) -> bool:
     clean = " ".join(text.split())
     clean = re.sub(r"(?<=\d)\s+(?=\d\s*[%％])", "", clean)
+    hard_future = bool(FUTURE_HARD_RE.search(clean))
+    ongoing = bool(ONGOING_RE.search(clean))
+    live_progress_target = bool(LIVE_PROGRESS_TARGET_RE.search(clean))
+    target_context_years = {
+        int(year_match.group(1))
+        for target_match in TARGET_YEAR_CONTEXT_RE.finditer(clean)
+        for year_match in YEAR_RE.finditer(target_match.group(0))
+    }
+    has_live_future_target = any(
+        year >= datetime.now(UTC).year for year in target_context_years
+    )
     if len(clean) > 1500 or CITATION_RE.search(clean):
         return False
     if RUNNING_HEADER_RE.search(clean):
         return False
     if PAGE_NAV_RE.search(clean) and len(clean) > 120:
+        return False
+    if CONTENTS_FRAGMENT_RE.search(clean):
+        return False
+    if CONSUMER_ACTION_RE.search(clean):
+        return False
+    if THIRD_PARTY_STATISTIC_RE.search(clean):
+        return False
+    if (
+        PAST_PERIOD_RE.search(clean)
+        and COMPLETED_ACTION_RE.search(clean)
+        and not live_progress_target
+    ):
+        return False
+    if (
+        PAST_LEAD_ACTION_RE.search(clean)
+        and not live_progress_target
+    ):
+        return False
+    if (
+        COMPLETED_ACTION_RE.search(clean)
+        and not live_progress_target
+        and not hard_future
+    ):
+        return False
+    if METHOD_ACTIVITY_RE.search(clean) and not hard_future:
+        return False
+    if METHOD_STATEMENT_RE.search(clean) and not PERCENT_RE.search(
+        clean
+    ) and not QUANTITY_RE.search(clean):
+        return False
+    if REPORTING_PROCEDURE_RE.search(clean) and not PERCENT_RE.search(clean):
+        return False
+    if TARGET_REVIEW_RE.search(clean) and not PERCENT_RE.search(clean):
+        return False
+    if TARGET_DEVELOPMENT_RE.search(clean) and not PERCENT_RE.search(clean):
+        return False
+    if ASSESSMENT_DESCRIPTION_RE.search(clean):
+        return False
+    if PROGRESS_LABEL_RE.search(clean) and not live_progress_target:
+        return False
+    if TARGET_DESCRIPTION_RE.search(clean) and not hard_future:
+        return False
+    if QUOTE_CASE_RE.search(clean):
+        return False
+    if section and EXTERNAL_SECTION_RE.search(section):
+        return False
+    if EXTERNAL_INSTRUMENT_RE.search(clean):
+        return False
+    if EXTERNAL_STRATEGY_RE.search(clean):
+        return False
+    if EXTERNAL_SECTOR_TARGET_RE.search(clean) and not re.search(
+        r"\b(?:Ternium|company|we|our)\b.{0,60}\b(?:aim|target|commit|goal)\b|"
+        r"(?:公司|我们).{0,40}(?:目标|承诺)",
+        clean,
+        re.IGNORECASE,
+    ):
+        return False
+    if PROJECT_DESCRIPTION_RE.search(clean):
+        return False
+    if PROJECT_MANAGEMENT_DESCRIPTION_RE.search(clean):
+        return False
+    if REFERENCE_NAV_RE.search(clean):
+        return False
+    if REPORTING_INDEX_RE.search(clean) and not PERCENT_RE.search(clean):
+        return False
+    if EXTERNAL_INITIATIVE_REPORTING_RE.search(clean) and not PERCENT_RE.search(clean):
+        return False
+    if PIPELINE_DESCRIPTION_RE.search(clean) and not PERCENT_RE.search(clean):
+        return False
+    if re.search(r"\bglobal\s+energy\s+mix\b", clean, re.IGNORECASE) and not re.search(
+        r"\b(?:we|our|company|Ternium)\b",
+        clean,
+        re.IGNORECASE,
+    ):
+        return False
+    if SDG_TARGET_RE.search(clean):
+        return False
+    if (
+        GOVERNANCE_PROCESS_RE.search(clean)
+        and not has_live_future_target
+        and not PERCENT_RE.search(clean)
+        and not QUANTITY_RE.search(clean)
+    ):
+        return False
+    if PATHWAY_DESCRIPTION_RE.search(clean) and not re.search(
+        r"\b(?:we|our|company)\b.{0,40}\b(?:commit|aim|target|goal|will\s+reduce)\b|"
+        r"(?:我们|公司).{0,30}(?:承诺|目标|将减少)",
+        clean,
+        re.IGNORECASE,
+    ):
+        return False
+    if _is_toc_or_running_header(clean):
+        return False
+    if _looks_serialized_table_dump(
+        clean,
+        source_type=source_type,
+        table_role=table_role,
+    ):
+        return False
+    if (
+        NOMINAL_DESCRIPTIVE_RE.search(clean)
+        and not hard_future
+        and not live_progress_target
+        and not has_live_future_target
+        and not PERCENT_RE.search(clean)
+        and not QUANTITY_RE.search(clean)
+    ):
+        return False
+    if (
+        VAGUE_PROGRAM_DESCRIPTION_RE.search(clean)
+        and not live_progress_target
+        and not has_live_future_target
+        and not PERCENT_RE.search(clean)
+        and not QUANTITY_RE.search(clean)
+    ):
+        return False
+    if (
+        target_context_years
+        and max(target_context_years) < datetime.now(UTC).year
+        and not re.search(r"\b(?:every\s+year\s+after|annual|annually)\b|每年", clean)
+    ):
+        return False
+    if (
+        DEFINITION_METHOD_RE.search(clean)
+        and not hard_future
+        and not ongoing
+        and table_role != "target"
+    ):
+        return False
+    if (
+        re.search(
+            r"\b(?:consistent\s+with|reported\s+performance\s+includes|"
+            r"performance\s+includes)\b|(?:与实际业绩口径一致|业绩包括)",
+            clean,
+            re.IGNORECASE,
+        )
+        and not hard_future
+        and table_role != "target"
+    ):
+        return False
+    if (
+        SUMMARY_TARGET_REFERENCE_RE.search(clean)
+        and not PERCENT_RE.search(clean)
+        and not QUANTITY_RE.search(clean)
+        and not hard_future
+    ):
+        return False
+    if (
+        DESCRIPTIVE_ACTIVITY_UNANCHORED_RE.search(clean)
+        and not has_live_future_target
+        and not live_progress_target
+        and not PERCENT_RE.search(clean)
+        and not QUANTITY_RE.search(clean)
+    ):
+        return False
+    if (
+        DESCRIPTIVE_ACTIVITY_RE.search(clean)
+        and not hard_future
+        and not ongoing
+        and not live_progress_target
+    ):
+        return False
+    if (
+        GERUND_ACTIVITY_RE.search(clean)
+        and not hard_future
+        and not ongoing
+        and not live_progress_target
+    ):
+        return False
+    if (
+        re.search(
+            r"\b(?:in|during|throughout)\s+(?:fy|fiscal\s+year\s+)?"
+            r"(?:\d{2}|20\d{2})\b",
+            clean,
+            re.IGNORECASE,
+        )
+        and COMPLETED_ACTION_RE.search(clean)
+        and not hard_future
+        and not ongoing
+    ):
+        return False
+    if (
+        re.search(
+            r"\b(?:launched|announced|introduced|set|sets)\b.{0,100}"
+            r"\b(?:commitments?|targets?|goals?)\b",
+            clean,
+            re.IGNORECASE,
+        )
+        and not hard_future
+        and not PROGRESS_START_RE.search(clean)
+        and (
+            not (years := [int(match.group(1)) for match in YEAR_RE.finditer(clean)])
+            or max(years) < datetime.now(UTC).year
+        )
+    ):
+        return False
+    if (
+        PROGRESS_START_RE.search(clean)
+        and not hard_future
+        and not ongoing
+        and table_role != "target"
+        and not TARGET_YEAR_CONTEXT_RE.search(clean)
+        and not (
+            TARGET_REFERENCE_RE.search(clean)
+            and (PERCENT_RE.search(clean) or QUANTITY_RE.search(clean))
+            and re.search(
+                r"\b(?:progressing\s+toward|toward|towards)\b",
+                clean,
+                re.IGNORECASE,
+            )
+        )
+    ):
         return False
     if ADVOCACY_RE.search(clean) and not re.search(
         r"\b(?:we|our company|company)\b|(?:公司|我们)",
@@ -580,8 +1112,6 @@ def _classify_statement(
     ):
         return False
 
-    hard_future = bool(FUTURE_HARD_RE.search(clean))
-    ongoing = bool(ONGOING_RE.search(clean))
     target_reference = bool(TARGET_REFERENCE_RE.search(clean))
     completed = bool(COMPLETED_ACTION_RE.search(clean))
     historical = bool(HISTORICAL_RE.search(clean))
@@ -691,6 +1221,11 @@ def _classify_statement(
         and len(clean) >= 20
         and not historical_result
         and not completed_result
+        and (
+            goal_outcome
+            or CONCRETE_FUTURE_ACTION_RE.search(clean)
+            or IMPERATIVE_GOAL_RE.search(clean)
+        )
     ):
         return True
     if TARGET_LIST_RE.search(clean) and goal_outcome:
@@ -758,6 +1293,73 @@ def _classify_statement(
         return True
     return bool(
         weak and re.search(r"未来|future", clean, re.IGNORECASE) and explicit_reduction
+    )
+
+
+def _is_toc_or_running_header(text: str) -> bool:
+    if len(text) < 180:
+        return False
+    page_tokens = len(re.findall(r"(?<![\d.])\d{1,3}(?![\d.%])", text))
+    section_cues = len(
+        re.findall(
+            r"\b(?:introduction|vision|goals?|progress|environmental|social|"
+            r"governance|people|places|appendix|contents|renewable|water|"
+            r"waste|results|management|development)\b|"
+            r"(?:目录|引言|目标|进展|环境|社会|治理|附录)",
+            text,
+            re.IGNORECASE,
+        )
+    )
+    running_header_hits = len(
+        re.findall(
+            r"\b(?:sustainability|corporate responsibility|esg)\s+report\s+"
+            r"(?:19|20)\d{2}\b|(?:可持续发展报告|社会责任报告)\s*(?:19|20)\d{2}",
+            text,
+            re.IGNORECASE,
+        )
+    )
+    return (
+        page_tokens >= 10
+        and section_cues >= 6
+        and running_header_hits >= 1
+    ) or (
+        running_header_hits >= 3
+        and page_tokens >= 15
+        and section_cues >= 4
+    )
+
+
+def _looks_serialized_table_dump(
+    text: str,
+    *,
+    source_type: str,
+    table_role: str | None,
+) -> bool:
+    if source_type == "table" and table_role == "target":
+        return False
+    if len(text) < 220:
+        return False
+    numeric_tokens = re.findall(
+        r"(?<![\d.])\d[\d,]*(?:\.\d+)?\s*(?:%|％|mwh|gwh|kwh|mtco2e|sf)?",
+        text,
+        re.IGNORECASE,
+    )
+    progress_labels = len(
+        re.findall(
+            r"\b(?:goal|target|progress|achieved)\b|(?:目标|进展|已达成)",
+            text,
+            re.IGNORECASE,
+        )
+    )
+    years = set(YEAR_RE.findall(text))
+    percent_count = len(PERCENT_RE.findall(text))
+    return (
+        len(numeric_tokens) >= 12
+        or (
+            progress_labels >= 2
+            and len(numeric_tokens) >= 4
+            and (len(years) >= 2 or percent_count >= 2)
+        )
     )
 
 
@@ -1021,11 +1623,43 @@ def _extract_facts(
 ) -> tuple[CommitmentFacts, dict[str, list[EvidenceSpan]]]:
     pack = load_rule_pack()
     years = [int(match.group(1)) for match in YEAR_RE.finditer(text)]
-    baseline_year = _find_nearby_year(
-        text,
-        ("baseline", "base year", "基准年", "基准线", "以", "compared with", "较"),
+    baseline_match = BASELINE_YEAR_RE.search(text)
+    baseline_is_explicit = baseline_match is not None
+    baseline_year = (
+        next(
+            (
+                int(value)
+                for value in baseline_match.groups()
+                if value is not None
+            ),
+            None,
+        )
+        if baseline_match
+        else _find_nearby_year(
+            text,
+            ("baseline", "base year", "基准年", "基准线", "以", "compared with", "较"),
+        )
     )
-    if baseline_year not in years:
+    if baseline_year is None:
+        baseline_contexts = [
+            *([primary_block_text] if primary_block_text and primary_block_text != text else []),
+            *(block.text for block in context_blocks),
+        ]
+        for baseline_context in baseline_contexts:
+            context_baseline = BASELINE_YEAR_RE.search(baseline_context)
+            if context_baseline:
+                baseline_is_explicit = True
+                baseline_year = next(
+                    (
+                        int(value)
+                        for value in context_baseline.groups()
+                        if value is not None
+                    ),
+                    None,
+                )
+                if baseline_year is not None:
+                    break
+    if baseline_year not in years and not baseline_is_explicit:
         baseline_year = None
 
     target_year_matches = list(TARGET_YEAR_CONTEXT_RE.finditer(text))
@@ -1050,7 +1684,11 @@ def _extract_facts(
         }
     )
     if not target_years:
-        target_years = [year for year in years if year != baseline_year]
+        target_years = [
+            year
+            for year in years
+            if year != baseline_year and year >= datetime.now(UTC).year
+        ]
     target_year = max(target_years) if target_years else None
 
     target_percentages = _target_percentages(text)
@@ -1291,7 +1929,19 @@ def _reading_order_corruption(text: str) -> bool:
 def _goal_keys(text: str) -> set[str]:
     patterns = {
         "net_zero": r"net[\s-]+zero|净零",
+        "carbon_neutral": r"carbon[\s-]+neutral|碳中和",
+        "emissions_reduction": (
+            r"\b(?:reduce|reducing|reduction|cut|lower)\b[^.]{0,100}"
+            r"\b(?:emissions?|carbon\s+footprint)\b|"
+            r"\b(?:emissions?|carbon\s+footprint)\b[^.]{0,100}"
+            r"\b(?:reduce|reducing|reduction|cut|lower)\b"
+        ),
         "sustainable_choices": r"sustainable choices?",
+        "one_gigaton": r"\b1\s*gigaton\b|\b1\s*GT\b",
+        "absolute_emissions_reduction": (
+            r"\babsolute\b.{0,100}\bemissions?\b.{0,100}\b(?:reduction|reduce)\b|"
+            r"\b(?:reduction|reduce)\b.{0,100}\babsolute\b.{0,80}\bemissions?\b"
+        ),
         "carbon_free_247": (
             r"(?:carbon-free energy[^.]{0,100}(?:24/7|24 hours a day|365 days)|"
             r"(?:24/7|24 hours a day|365 days)[^.]{0,100}carbon-free energy)"
@@ -1301,6 +1951,28 @@ def _goal_keys(text: str) -> set[str]:
         "water_replenishment": (r"replenish[^.]{0,100}water|water[^.]{0,100}replenish"),
         "water_efficiency_target": r"water usage effectiveness|\bWUE\b",
         "zero_waste": r"zero[\s-]+waste|零废弃",
+        "food_waste_landfill": r"food\s+waste.{0,80}landfill|landfill.{0,80}food\s+waste",
+        "hot_rolling_emission_intensity": (
+            r"(?:emission|decarboni[sz]ation)?\s*intensity.{0,120}"
+            r"(?:hot[\s-]+rolled|hot[\s-]+rolling)|"
+            r"(?:hot[\s-]+rolled|hot[\s-]+rolling).{0,120}"
+            r"(?:emission|decarboni[sz]ation)?\s*intensity"
+        ),
+        "scope12_30pct_2021": (
+            r"30\s*(?:%|percent)\s+(?:reduction|reduce).{0,120}"
+            r"scope\s*1.{0,40}scope\s*2.{0,120}2021|"
+            r"scope\s*1.{0,40}scope\s*2.{0,120}30\s*(?:%|percent)"
+        ),
+        "hot_rolling_renewable_electricity": (
+            r"renewable\s+(?:energy|electricity).{0,120}"
+            r"(?:hot[\s-]+rolling|hot[\s-]+rolled)|"
+            r"(?:hot[\s-]+rolling|hot[\s-]+rolled).{0,120}"
+            r"renewable\s+(?:energy|electricity)"
+        ),
+        "new_steelmaking_renewable_electricity": (
+            r"(?:new\s+steelmaking\s+facility|new\s+steel\s+plant).{0,100}"
+            r"renewable|renewable.{0,100}new\s+steelmaking\s+facility"
+        ),
         "operational_waste_diversion": (
             r"operational waste diversion|waste across campuses|"
             r"construction and demolition waste"
@@ -1316,12 +1988,41 @@ def _goal_keys(text: str) -> set[str]:
         ),
         "circular_rack_packaging": r"(?:rack|server)[^.]{0,80}packaging|packaging[^.]{0,80}(?:rack|server)",
         "recycled_device_content": r"devices?[^.]{0,100}recycled|recycled[^.]{0,100}devices?",
+        "plastic_free_packaging": (
+            r"plastic[-\s]+free.{0,80}packaging|"
+            r"remove\s+plastics?.{0,80}packaging"
+        ),
+        "supplier_clean_energy": (
+            r"supplier.{0,100}(?:clean\s+electricity|renewable\s+electricity)|"
+            r"clean\s+electricity.{0,100}supplier"
+        ),
+        "supplier_net_zero_engagement": (
+            r"(?:vendors?|suppliers?).{0,120}(?:declare|set).{0,60}"
+            r"net[\s-]+zero.{0,80}\b(?:2026|2035)\b|"
+            r"100\s*(?:%|percent)\s+of\s+(?:them|vendors?|suppliers?).{0,100}"
+            r"net[\s-]+zero"
+        ),
+        "supplier_water_reuse": (
+            r"supplier.{0,100}water.{0,100}reuse|water\s+reuse\s+rate"
+        ),
+        "aws_standard": r"aws\s+standard|alliance\s+for\s+water\s+stewardship",
+        "true_certification": r"\bTRUE\s+certification\b",
+        "five_gigawatt_cfe": r"\b5\s*(?:GW|gigawatts?)\b.{0,80}carbon-free energy",
+        "product_clean_energy_match": (
+            r"(?:match\s+(?:100\s*(?:%|percent)\s+of\s+)?(?:our\s+)?"
+            r"product\s+energy\s+use.{0,80}clean\s+energy|"
+            r"generate\s+enough\s+clean\s+energy\s+to\s+match.{0,100}"
+            r"(?:electricity\s+consumption|product\s+energy))"
+        ),
     }
-    return {
+    keys = {
         key
         for key, pattern in patterns.items()
         if re.search(pattern, text, re.IGNORECASE)
     }
+    if re.search(r"\bnew\s+steelmaking\s+facility\b", text, re.IGNORECASE):
+        keys.discard("hot_rolling_renewable_electricity")
+    return keys
 
 
 def _scope_tokens(text: str) -> set[str]:
@@ -1348,14 +2049,13 @@ def _is_duplicate(left: CommitmentRecord, right: CommitmentRecord) -> bool:
         return False
     left_scopes = set(left.facts.scopes_covered)
     right_scopes = set(right.facts.scopes_covered)
-    if left_scopes and right_scopes and left_scopes != right_scopes:
-        return False
-    left_percentages = set(left.facts.target_percentages)
-    right_percentages = set(right.facts.target_percentages)
-    if left_percentages and right_percentages and left_percentages != right_percentages:
+    if left_scopes and right_scopes and left_scopes.isdisjoint(right_scopes):
         return False
     normalized_left = _normalized(left.text)
     normalized_right = _normalized(right.text)
+    shared_goals = _goal_keys(left.text) & _goal_keys(right.text)
+    left_percentages = set(left.facts.target_percentages)
+    right_percentages = set(right.facts.target_percentages)
     similarity = SequenceMatcher(None, normalized_left, normalized_right).ratio()
     left_scopes_text = _scope_tokens(left.text)
     right_scopes_text = _scope_tokens(right.text)
@@ -1365,14 +2065,65 @@ def _is_duplicate(left: CommitmentRecord, right: CommitmentRecord) -> bool:
         and not left_scopes_text & right_scopes_text
     ):
         return False
-    shared_goals = _goal_keys(left.text) & _goal_keys(right.text)
-    if (
-        shared_goals
-        and (
-            left.facts.target_year == right.facts.target_year
-            or left.facts.target_year is None
-            or right.facts.target_year is None
+    common_themes = _themes(left.text) & _themes(right.text)
+    common_years = set(left.facts.all_years) & set(right.facts.all_years)
+    left_target_years = {
+        year
+        for year in (left.facts.target_year, *left.facts.milestone_years)
+        if year is not None
+    }
+    right_target_years = {
+        year
+        for year in (right.facts.target_year, *right.facts.milestone_years)
+        if year is not None
+    }
+    timeline_compatible = (
+        left.facts.target_year == right.facts.target_year
+        or bool(left_target_years & right_target_years)
+        or left.facts.target_year is None
+        or right.facts.target_year is None
+        or any(year >= datetime.now(UTC).year for year in common_years)
+        or (
+            left.facts.target_year is None
+            and right.facts.target_year is None
+            and similarity >= 0.65
         )
+    )
+    strong_shared_goal = any(
+        goal.startswith(
+            (
+                "supplier_",
+                "water_",
+                "product_",
+                "plastic_",
+                "recycled_",
+                "circular_",
+                "five_",
+                "aws_",
+                "true_",
+                "food_",
+                "hot_rolling_",
+                "new_steelmaking_",
+                "scope12_",
+            )
+        )
+        for goal in shared_goals
+    )
+    percentages_compatible = (
+        not (left_percentages and right_percentages)
+        or bool(left_percentages & right_percentages)
+        or strong_shared_goal
+    )
+    timeline_compatible = timeline_compatible or (
+        strong_shared_goal
+        and bool(left_percentages & right_percentages)
+    )
+    if left_percentages and right_percentages and not percentages_compatible:
+        return False
+    if (
+        bool(shared_goals)
+        and timeline_compatible
+        and percentages_compatible
         and (shared_goals != {"zero_waste"} or similarity >= 0.45)
     ):
         return True
@@ -1385,16 +2136,17 @@ def _is_duplicate(left: CommitmentRecord, right: CommitmentRecord) -> bool:
             return True
 
     if (
-        left_percentages
-        and left_percentages == right_percentages
-        and left.facts.target_year is not None
-        and (left.facts.target_year == right.facts.target_year)
-        and bool(_themes(left.text) & _themes(right.text))
+        percentages_compatible
+        and timeline_compatible
+        and (
+            bool(shared_goals)
+            or bool(common_themes)
+            or similarity >= 0.62
+        )
+        and bool(left_percentages and right_percentages)
     ):
         return True
 
-    common_themes = _themes(left.text) & _themes(right.text)
-    common_years = set(left.facts.all_years) & set(right.facts.all_years)
     if (
         {"plastics_removal", "zero_waste"} & common_themes
         and left.facts.target_year is not None
@@ -1410,6 +2162,10 @@ def _is_duplicate(left: CommitmentRecord, right: CommitmentRecord) -> bool:
     ):
         return True
     if common_themes and common_years and similarity >= 0.55:
+        return True
+    if shared_goals and timeline_compatible and similarity >= 0.72:
+        return True
+    if common_themes and timeline_compatible and similarity >= 0.78:
         return True
     return similarity >= 0.90
 
@@ -1540,6 +2296,21 @@ def extract_commitments(document: IngestedDocument) -> list[CommitmentRecord]:
     for block_index, block in enumerate(document.blocks):
         if block.is_heading or block.table_role == "progress":
             continue
+        block_target_years = {
+            int(year_match.group(1))
+            for target_match in TARGET_YEAR_CONTEXT_RE.finditer(block.text)
+            for year_match in YEAR_RE.finditer(target_match.group(0))
+        }
+        if (
+            block_target_years
+            and max(block_target_years) < datetime.now(UTC).year
+            and not re.search(
+                r"\b(?:every\s+year\s+after|annual|annually)\b|每年",
+                block.text,
+                re.IGNORECASE,
+            )
+        ):
+            continue
         for unit_index, unit in enumerate(_commitment_units(block.text), start=1):
             unit = _clean_candidate_unit(unit)
             if re.match(r"^(?:目标进展|进展\s*[：:])", unit):
@@ -1605,6 +2376,11 @@ def extract_commitments(document: IngestedDocument) -> list[CommitmentRecord]:
             )
 
     commitments = _deduplicate(records)
+    for _ in range(3):
+        deduplicated = _deduplicate(commitments)
+        if len(deduplicated) == len(commitments):
+            break
+        commitments = deduplicated
     for record in commitments:
         record.candidate_key = _candidate_key(document, record)
     return commitments

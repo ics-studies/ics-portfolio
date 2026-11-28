@@ -149,7 +149,14 @@ async def audit(
     if mode == "ai-revisability":
         payload = with_core_record(payload, revisability_to_core(report))
     elif mode == "commitment":
-        payload = with_core_record(payload, commitment_to_core(report))
+        if report.commitments:
+            payload = with_core_record(payload, commitment_to_core(report))
+        else:
+            payload["audit_outcome"] = "no_commitments_found"
+            payload["message"] = (
+                "No forward-looking ESG commitments were found. This does not "
+                "prove that the source contains no commitments."
+            )
     return JSONResponse(payload)
 
 

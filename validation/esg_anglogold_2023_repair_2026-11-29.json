@@ -1,0 +1,35 @@
+{
+  "gate": "AngloGold Ashanti 2023 repair calibration",
+  "frozen_at": "2026-11-29",
+  "role": "development_after_failed_holdout",
+  "source": {
+    "company": "AngloGold Ashanti plc",
+    "document": "Sustainability Report 2023",
+    "url": "https://www.sec.gov/Archives/edgar/data/1973832/000162828024015550/anglogoldashantiplcsustain.pdf",
+    "filing": "6-K filed 2024-04-10",
+    "source_sha256": "b4a3fcf772f42ba5f5db2b73887c58781ed6f3c1451bdba51545b45d9e40cdb5",
+    "report_sha256": "d2771d53bcf76e4b0cd6b7220cd6428c818ed4687f2cd74359e028c6b3f4ad53"
+  },
+  "claim_boundary": "AngloGold Ashanti 2023 was initially used as a holdout, failed, and became development calibration. It is not the final unseen holdout.",
+  "thresholds": {
+    "minimum_unique_candidate_precision": 0.9,
+    "maximum_duplicate_rate": 0.05,
+    "minimum_structure_bands": 1
+  },
+  "samples": [
+    {
+      "id": "anglogold-sustainability-2023-repaired",
+      "scope": "Full SEC-filed PDF report",
+      "decisions": [
+        {
+          "id": "c001",
+          "page": 9,
+          "evidence_ref": "b00108:p9",
+          "verdict": "valid",
+          "structure_band": "high",
+          "text": "These projects will assist us in meeting our 2030, medium- term emission reduction commitments and are important milestones on our journey to net zero Scope 1 and 2 GHG emissions by 2050."
+        }
+      ]
+    }
+  ]
+}
