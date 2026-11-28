@@ -34,6 +34,10 @@ It is an evidence product, not an AI-safety certificate.
 The general review covers 28 written controls. Five industry profiles add two
 dedicated safeguards and return 30 controls.
 
+Version 0.6.4 identifies whether the source is a policy, model card,
+constitution, regulation or governance framework, then selects section-aware
+evidence instead of treating every keyword as an adopted control.
+
 ## Output
 
 Each supported finding includes a control status, source location, rationale,

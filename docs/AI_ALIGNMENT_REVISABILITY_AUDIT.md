@@ -1,10 +1,11 @@
 # AI Alignment Revisability Audit
 
-Local release: `0.6.3`
+Local release: `0.6.4`
 
-Hosted founding release: `0.6.3`. The coordinated `0.6.3` release updates the
-shared audit runtime and ESG extraction pipeline. AI policy controls and the
-report schema are unchanged.
+Hosted founding release: `0.6.4`. This release upgrades the AI document method
+to `RFP-AI-revisability-document-v0.3.0`. It adds document-kind awareness,
+section-aware evidence roles and stronger separation between general assertions
+and specific written controls. The report schema remains `0.6.0`.
 
 The installable Python distribution is `esg-commitment-audit`. The user-facing
 command for this product is `ai-revisability-audit`.
@@ -25,7 +26,7 @@ ai-revisability-audit audit examples\revisability_strong_policy.md --format html
 ai-revisability-audit compare examples\revisability_policy_v1.md examples\revisability_policy_v2.md
 ai-revisability-audit evidence-pack-seal examples\evidence-pack\manifest.yaml --output examples\evidence-pack\manifest.sealed.yaml
 ai-revisability-audit evidence-pack examples\evidence-pack\manifest.sealed.yaml --format html --output audit-output\evidence-pack.html
-ai-revisability-audit benchmark benchmarks\ai_revisability_2026_11_23\dataset.yaml --sources C:\path\to\frozen-sources --strict
+ai-revisability-audit benchmark benchmarks\ai_revisability_external_2026_11_28\dataset.yaml --sources benchmarks\ai_revisability_external_2026_11_28 --strict
 ai-revisability-audit serve
 ```
 
@@ -98,7 +99,24 @@ Every E3/E4 proposal requires human confirmation. The workflow is documented in
 [EVIDENCE_PACK_WORKFLOW.md](EVIDENCE_PACK_WORKFLOW.md). See the
 [generated evidence-pack sample](AI_REVISABILITY_EVIDENCE_PACK_SAMPLE.md).
 
-## Real-policy benchmark
+## External multi-format gate
+
+Version 0.6.4 adds a frozen 112-decision gate covering:
+
+- NIST AI Risk Management Framework 1.0;
+- a formal policy fixture with all 28 controls;
+- the Meta Llama 3.2 model card; and
+- the held-out Mistral 7B Instruct v0.3 model card.
+
+The gate requires at least 90% exact-grade accuracy, 90% positive precision,
+85% positive recall and complete evidence coverage in both the combined and
+held-out evaluation results. The current result is 100% on every gate metric.
+See the [external validation summary](EXTERNAL_AI_VALIDATION_V064.md).
+
+The report now records `document_kind`; each evidence span records
+`evidence_role`, `match_score` and `match_reason`.
+
+## Historical real-policy benchmark
 
 The frozen 2026-11-23 benchmark covers 21 documents and 588 control decisions.
 It includes the EU AI Act, the UK Data (Use and Access) Act 2025 and 2026 AI code
@@ -111,9 +129,9 @@ The runnable dataset, source hashes, split assignment and claim boundary are in
 The generated machine-readable result is
 [`validation/ai_revisability_benchmark_2026-11-23.json`](../validation/ai_revisability_benchmark_2026-11-23.json).
 
-Frozen result: 588/588 exact control grades, 100% positive precision, 100%
-positive recall, and 100% evidence coverage for predicted positives. This is a
-single-reviewer written adjudication, not a blinded independent holdout.
+Its frozen result was 588/588 exact control grades under methodology
+`v0.2`. It remains a historical calibration record and is not the current
+0.6.4 release gate.
 
 ## Review profiles
 
@@ -166,11 +184,11 @@ artifacts and human review.
 
 ## Current limitation
 
-This remains a rule-based product. The 2026-11-23 benchmark has a
-calibration/evaluation split, but all documents were visible to the developer
-while rules were refined. It is not an independent third-party holdout,
-external methodological review, or organization-level operational-evidence
-test.
+This remains a rule-based product. The 0.6.4 external gate contains a held-out
+model card, but the developer exposed the NIST, Meta and formal-policy examples
+while refining the rules. The gate prevents known regressions; it is not an
+independent third-party methodological review or an organization-level
+operational-evidence test.
 
 Hosted evidence-pack intake is implemented. Customer-confirmed operational
 promotion and a persistent cross-organisation source-change registry are not yet

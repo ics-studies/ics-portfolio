@@ -5,12 +5,16 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from .models import DocumentSummary, EvidenceSpan, IngestedDocument
+from .models import DocumentSummary, IngestedDocument
 from .revisability_models import (
+    DOCUMENT_KIND_LABELS,
+    DocumentKind,
     EvidenceGrade,
+    EvidenceRole,
     ReviewProfile,
     RevisabilityCheck,
     RevisabilityDimension,
+    RevisabilityEvidence,
     RevisabilityReport,
     RevisabilitySummary,
 )
@@ -35,6 +39,89 @@ DIMENSION_LABELS: dict[str, str] = {
     "technical": "Written technical-control evidence",
     "sector": "Sector-specific safeguards",
 }
+
+SECTION_ROLE_PATTERNS: tuple[tuple[EvidenceRole, re.Pattern[str]], ...] = (
+    (
+        "limitations",
+        re.compile(
+            r"\b(?:limitations?|limitations? and risks|uncertaint|"
+            r"ethical considerations|known issues|out of scope)\b|"
+            r"(?:局限|限制|不确定性|已知问题)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "version",
+        re.compile(
+            r"\b(?:version|release|model information|change log|"
+            r"revision history|model card metadata)\b|"
+            r"(?:版本|发布信息|修订记录)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "monitoring",
+        re.compile(
+            r"\b(?:monitoring|measure|evaluation|red team|benchmark|"
+            r"testing|assurance|audit records?)\b|"
+            r"(?:监测|测量|评估|红队|基准|测试|鉴证)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "rollback",
+        re.compile(
+            r"\b(?:rollback|reversibility|manage|incident|decommission|"
+            r"shutdown|interruption)\b|"
+            r"(?:回滚|可逆|事件管理|停用|关闭|中断)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "revision",
+        re.compile(
+            r"\b(?:revision|review|change|update|maintenance)\b|"
+            r"(?:修订|复核|变更|更新)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "authority",
+        re.compile(
+            r"\b(?:authority|governance|accountab|roles? and responsibilit|"
+            r"oversight|board|owner)\b|"
+            r"(?:治理|权限|责任|监督|董事会|负责人)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "affected",
+        re.compile(
+            r"\b(?:affected|users?|communities|complaints?|appeal|redress|"
+            r"transparency|notice|feedback)\b|"
+            r"(?:受影响|用户|社区|投诉|申诉|透明|通知|反馈)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "target",
+        re.compile(
+            r"\b(?:scope|purpose|intended use|objectives?|principles?|"
+            r"alignment target|map)\b|"
+            r"(?:范围|宗旨|预期用途|目标|原则|映射)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "technical",
+        re.compile(
+            r"\b(?:technical|security|safety|deployment|training|architecture|"
+            r"hardware|software)\b|"
+            r"(?:技术|安全|部署|训练|架构|硬件|软件)",
+            re.IGNORECASE,
+        ),
+    ),
+)
 
 DISCLAIMER = (
     "This report reviews the written revisability architecture of AI policies, "
@@ -83,6 +170,14 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"\bethical principles?\b",
             r"\bgoverning values?\b",
             (
+                r"\balign(?:ed|ment)?\b.{0,100}"
+                r"\b(?:helpfulness|human preferences|safety)\b"
+            ),
+            (
+                r"\bcore values?\b.{0,120}"
+                r"\b(?:safety|helpfulness|inclusivity|openness)\b"
+            ),
+            (
                 r"\b(?:mission|goal|objective)\b.{0,100}"
                 r"\b(?:benefit|wellbeing|well-being|humankind|humanity)\b"
             ),
@@ -124,7 +219,10 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
                 r".{0,120}\boverrid(?:e|es|ing)\b"
             ),
             r"\b(?:policy|ethical|constitutional)\s+red[ -]?lines?\b",
-            r"\bhierarch(?:y|ies)\b",
+            (
+                r"\b(?:normative|constitutional|principle|rule)\s+"
+                r"hierarch(?:y|ies)\b"
+            ),
             r"\bnon[- ]negotiable\b",
             r"伦理先行",
             r"红线",
@@ -313,19 +411,19 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"发生.{0,40}(?:重大变化|事件).{0,40}(?:修订|复审)",
         ),
         asserted=(
-            r"\bwhen needed\b",
-            r"\bas necessary\b",
             (
-                r"\b(?:update|revise|evolve)\b.{0,120}\bas (?:we|our technology)"
-                r".{0,100}\b(?:learn|evolve)\b"
+                r"\b(?:when|if|after)\b.{0,100}"
+                r"\b(?:incident|material change|new evidence|model change|"
+                r"risk change|technology upgrade)\b.{0,100}"
+                r"\b(?:review|revise|update|reconsider)\b"
             ),
             (
-                r"\b(?:technology|risks?)\b.{0,100}\bevolve\b.{0,120}"
-                r"\b(?:update|revise|evolve)\b"
+                r"\b(?:review|revise|update|reconsider)\b.{0,100}"
+                r"\b(?:incident|material change|new evidence|model change|"
+                r"risk change|technology upgrade)\b"
             ),
-            r"视情况",
-            r"必要时",
-            r"适时修订",
+            r"当.{0,40}(?:事件|重大变化|新证据|模型变更).{0,40}(?:复审|修订)",
+            r"(?:复审|修订).{0,40}(?:事件|重大变化|新证据|模型变更)",
         ),
         required_artifacts=(
             "Named trigger events and thresholds",
@@ -368,12 +466,24 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"\bversion (?:number|identifier|id)\b",
             r"\bsemantic version\b",
             r"\bv\d+(?:\.\d+){1,3}\b",
+            r"\bmodel release date\b",
+            r"\brelease date\s*:",
+            (
+                r"\b(?:llama|gpt|claude|gemini|mistral|qwen|deepseek|phi|"
+                r"gemma)\s+\d+(?:\.\d+){0,3}\b"
+            ),
+            (
+                r"\bmistral[- ]?\d+b(?:[- ][a-z0-9]+)*"
+                r"[- ]v?\d+(?:\.\d+){1,3}\b"
+            ),
             r"^regulation\s+\(eu\)\s+\d{4}/\d+\b",
             r"版本号",
             r"版本标识",
         ),
         asserted=(
             r"\b(?:document|policy|framework|model|bill|act) version\b",
+            r"\bmodel (?:family|version|checkpoint)\b",
+            r"\bstatus\s*:\s*this is a static model\b",
             r"\blast (?:modified|updated)\b",
             r"\beffective\s*:",
             r"版本号",
@@ -393,6 +503,7 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"\brevision history\b",
             r"\brelease notes?\b",
             r"\bchange record\b",
+            r"\b(?:following|notable|key) changes compared to\b",
             r"变更日志",
             r"修订记录",
             r"版本历史",
@@ -582,7 +693,18 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"(?:变更|修改|修订).{0,80}影响评估",
             r"变更说明",
         ),
-        asserted=(r"\btransparent\b", r"公开说明"),
+        asserted=(
+            r"\b(?:following|notable|key) changes compared to\b",
+            (
+                r"\b(?:transparent|public explanation)\b.{0,120}"
+                r"\b(?:change|revision|amendment|decision)\b"
+            ),
+            (
+                r"\b(?:change|revision|amendment|decision)\b.{0,120}"
+                r"\b(?:transparent|public explanation)\b"
+            ),
+            r"(?:变更|修订|决定).{0,60}(?:公开说明|透明说明)",
+        ),
         required_artifacts=("Change rationale and affected-party impact explanation",),
         recommendation=(
             "Explain the reason, practical effect, evidence, and unresolved uncertainty "
@@ -603,7 +725,18 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"人工复核",
             r"投诉程序",
         ),
-        asserted=(r"\bcomplaint\b", r"\breview request\b", r"投诉", r"复核申请"),
+        asserted=(
+            r"\bcomplaint\b",
+            r"\breview request\b",
+            r"\boutput reporting mechanism\b",
+            r"\bbug bounty\b",
+            r"\bvulnerability disclosure\b",
+            r"\bfeedback (?:route|mechanism|channel)\b",
+            r"投诉",
+            r"复核申请",
+            r"输出问题.{0,40}(?:报告|反馈)",
+            r"漏洞.{0,30}(?:报告|披露)",
+        ),
         negative=(
             r"\bno (?:right to|route for) appeal\b",
             r"\bcannot (?:be )?appealed\b",
@@ -655,6 +788,12 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"\bmonitoring (?:metrics?|indicators?|thresholds?)\b",
             r"\bdrift (?:metric|threshold|monitoring)\b",
             r"\bescalat(?:e|ion).{0,80}\bthreshold\b",
+            r"\bongoing monitoring and periodic review\b",
+            r"\bmethods and metrics are identified and applied\b",
+            (
+                r"\b(?:evaluated|tested|assessed)\s+regularly\b.{0,100}"
+                r"\b(?:metrics?|benchmarks?|thresholds?)\b"
+            ),
             (
                 r"\bmonitoring (?:system|process|classifiers?)\b.{0,180}"
                 r"\b(?:trigger|escalat|threshold|analysis)\b"
@@ -665,7 +804,16 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"预警阈值",
             r"异常升级",
         ),
-        asserted=(r"\bmonitor(?:ing|ed)?\b", r"监控", r"监测"),
+        asserted=(
+            r"\bmonitor(?:ing|ed)?\b",
+            r"\brecurring\b.{0,100}\b(?:red team|evaluation|testing)\b",
+            r"\bscaled evaluations?\b",
+            r"\bbenchmarks?\b",
+            r"\bongoing testing or monitoring\b",
+            r"监控",
+            r"监测",
+            r"重复.{0,40}(?:红队|评估|测试)",
+        ),
         required_artifacts=(
             "Metric definitions, thresholds, review cadence, and escalation owner",
         ),
@@ -754,8 +902,12 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
         ),
         asserted=(
             r"\boversight (?:board|committee|panel)\b",
+            r"\bprocess(?:es)? for independent review\b",
+            r"\bindependent review\b",
             r"监督委员会",
             r"伦理委员会",
+            r"独立审查",
+            r"独立评审",
         ),
         required_artifacts=(
             "Reviewer identity, independence rule, terms of reference, and reporting line",
@@ -818,11 +970,21 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"\buncertainty\b",
             r"\bunknowns?\b",
             r"\bunpredictable\b",
+            r"\btesting\b.{0,100}\bhas not covered\b",
+            r"\bcould not cover\b",
+            r"\boutputs? cannot be predicted\b",
+            r"\bdoes not have any moderation mechanisms\b",
+            (
+                r"\bmay\b.{0,100}\bproduce\b.{0,60}"
+                r"\b(?:inaccurate|biased|objectionable)\b"
+            ),
             r"\bconfident(?:ly|ce)\b.{0,100}\b(?:difficult|subjective|uncertain|prediction)\b",
             r"\b(?:research|framework|evidence|science) is (?:nascent|exploratory|uncertain)\b",
             r"不确定性",
             r"未知",
             r"难以预知",
+            r"(?:测试|试验).{0,60}(?:未覆盖|无法覆盖)",
+            r"(?:输出|结果).{0,40}(?:无法预测|难以预测)",
         ),
         required_artifacts=(
             "Uncertainty method, threshold, review route, and reconsideration trigger",
@@ -1113,16 +1275,127 @@ def _sentence_units(text: str) -> list[str]:
     ]
 
 
+def _detect_document_kind(document: IngestedDocument) -> DocumentKind:
+    headings = " ".join(
+        block.text.casefold() for block in document.blocks if block.is_heading
+    )
+    text = " ".join(block.text.casefold() for block in document.blocks)
+
+    model_card_signals = (
+        "model information",
+        "model developer",
+        "model architecture",
+        "intended use",
+        "training data",
+        "model card",
+        "ethical considerations",
+        "responsible deployment",
+        "model release date",
+        "bias, risks, and limitations",
+    )
+    if (
+        sum(signal in headings for signal in model_card_signals) >= 2
+        or (
+            "model card" in headings
+            and (
+                "limitations" in headings
+                or "base_model" in text
+                or "model card for" in text
+            )
+        )
+        or (
+            "model release date" in text
+            and "model developer" in text
+            and "intended use" in text
+        )
+    ):
+        return "model_card"
+
+    if "constitution" in headings or (
+        "alignment target is the" in text and "constitutional" in text
+    ):
+        return "constitution"
+
+    regulation_signals = (
+        "regulation (eu)",
+        "article 1",
+        "shall apply",
+        "statutory instrument",
+        "enacted by",
+        "code of federal regulations",
+    )
+    if sum(signal in text for signal in regulation_signals) >= 2:
+        return "regulation"
+
+    governance_signals = (
+        "ai risk management framework",
+        "govern function",
+        "map function",
+        "measure function",
+        "manage function",
+        "risk management framework",
+    )
+    if sum(signal in headings or signal in text for signal in governance_signals) >= 2:
+        return "governance_framework"
+
+    policy_signals = (
+        "policy owner",
+        "revision procedure",
+        "policy scope",
+        "governance board",
+        "effective date",
+        "amendment procedure",
+    )
+    if sum(signal in text for signal in policy_signals) >= 2 or "policy" in headings:
+        return "policy"
+
+    return "unknown"
+
+
+def _section_role(section: str | None, fallback: EvidenceRole) -> EvidenceRole:
+    if not section:
+        return fallback
+    for role, pattern in SECTION_ROLE_PATTERNS:
+        if pattern.search(section):
+            return role
+    return fallback
+
+
+def _low_information_unit(block, unit: str) -> bool:
+    if block.is_heading:
+        return True
+    compact = unit.strip()
+    if not compact:
+        return True
+    if re.search(r"(?:\.{3,}|…{2,})\s*\d+\s*$", compact):
+        return True
+    return bool(
+        re.fullmatch(
+            r"(?:table|figure|appendix)\s+\d+(?:\s*[:.-].*)?",
+            compact,
+            re.IGNORECASE,
+        )
+    )
+
+
+def _evidence_role_for_dimension(dimension: str) -> EvidenceRole:
+    if dimension == "sector":
+        return "general"
+    return dimension  # type: ignore[return-value]
+
+
 def _evidence(
-    document: IngestedDocument,
-    block_id: str,
+    block,
     unit_index: int,
-) -> EvidenceSpan:
-    block = next(item for item in document.blocks if item.block_id == block_id)
+    *,
+    evidence_role: EvidenceRole,
+    match_score: int,
+    match_reason: str,
+) -> RevisabilityEvidence:
     units = _sentence_units(block.text)
     unit = units[min(unit_index, len(units) - 1)] if units else block.text
     excerpt = unit[:420] + ("…" if len(unit) > 420 else "")
-    return EvidenceSpan(
+    return RevisabilityEvidence(
         block_id=block.block_id,
         paragraph_index=block.paragraph_index,
         unit_index=unit_index,
@@ -1132,26 +1405,66 @@ def _evidence(
         table_role=block.table_role,
         text=unit,
         excerpt=excerpt,
+        evidence_role=evidence_role,
+        match_score=match_score,
+        match_reason=match_reason,
     )
 
 
 def _matches(
-    document: IngestedDocument, patterns: tuple[str, ...]
-) -> list[EvidenceSpan]:
-    evidence: list[EvidenceSpan] = []
+    document: IngestedDocument,
+    patterns: tuple[str, ...],
+    *,
+    rule: RuleDefinition,
+) -> list[RevisabilityEvidence]:
+    evidence: list[RevisabilityEvidence] = []
     seen: set[tuple[str, int]] = set()
+    fallback_role = _evidence_role_for_dimension(rule.dimension)
     for block in document.blocks:
         for unit_index, unit in enumerate(_sentence_units(block.text)):
-            if any(re.search(pattern, unit, re.IGNORECASE) for pattern in patterns):
-                marker = (block.block_id, unit_index)
-                if marker not in seen:
-                    seen.add(marker)
-                    evidence.append(_evidence(document, block.block_id, unit_index))
+            if _low_information_unit(block, unit):
+                continue
+            matched = [
+                pattern
+                for pattern in patterns
+                if re.search(pattern, unit, re.IGNORECASE)
+            ]
+            if not matched:
+                continue
+            marker = (block.block_id, unit_index)
+            if marker in seen:
+                continue
+            seen.add(marker)
+            role = _section_role(block.section, fallback_role)
+            score = len(matched) * 3
+            if role == fallback_role:
+                score += 4
+            if rule.key == "uncertainty" and role == "limitations":
+                score += 5
+            reason = f"{len(matched)} matched pattern(s); section role: {role}"
+            evidence.append(
+                _evidence(
+                    block,
+                    unit_index,
+                    evidence_role=role,
+                    match_score=score,
+                    match_reason=reason,
+                )
+            )
+    evidence.sort(
+        key=lambda item: (
+            -item.match_score,
+            item.paragraph_index,
+            item.unit_index or 0,
+        )
+    )
     return evidence
 
 
-def _dedupe_evidence(items: list[EvidenceSpan]) -> list[EvidenceSpan]:
-    result: list[EvidenceSpan] = []
+def _dedupe_evidence(
+    items: list[RevisabilityEvidence],
+) -> list[RevisabilityEvidence]:
+    result: list[RevisabilityEvidence] = []
     seen: set[tuple[str, int | None]] = set()
     for item in items:
         marker = (item.block_id, item.unit_index)
@@ -1164,8 +1477,10 @@ def _dedupe_evidence(items: list[EvidenceSpan]) -> list[EvidenceSpan]:
 def _evaluate_rule(
     document: IngestedDocument,
     rule: RuleDefinition,
+    document_kind: DocumentKind,
 ) -> RevisabilityCheck:
-    negative = _matches(document, rule.negative) if rule.negative else []
+    del document_kind
+    negative = _matches(document, rule.negative, rule=rule) if rule.negative else []
     if negative:
         return RevisabilityCheck(
             key=rule.key,
@@ -1181,7 +1496,7 @@ def _evaluate_rule(
             recommendation=rule.recommendation,
         )
 
-    strong = _matches(document, rule.strong)
+    strong = _matches(document, rule.strong, rule=rule)
     if strong:
         return RevisabilityCheck(
             key=rule.key,
@@ -1196,7 +1511,7 @@ def _evaluate_rule(
             recommendation=rule.recommendation,
         )
 
-    asserted = _matches(document, rule.asserted)
+    asserted = _matches(document, rule.asserted, rule=rule)
     if asserted:
         return RevisabilityCheck(
             key=rule.key,
@@ -1239,8 +1554,9 @@ def audit_revisability_document(
     if profile not in PROFILE_LABELS:
         raise ValueError(f"Unknown review profile: {profile}")
 
+    document_kind = _detect_document_kind(document)
     rules = CORE_RULES + SECTOR_RULES[profile]
-    checks = [_evaluate_rule(document, rule) for rule in rules]
+    checks = [_evaluate_rule(document, rule, document_kind) for rule in rules]
     dimensions: list[RevisabilityDimension] = []
     for key, label in DIMENSION_LABELS.items():
         dimension_checks = [
@@ -1287,6 +1603,8 @@ def audit_revisability_document(
         generated_at=datetime.now(UTC),
         profile=profile,
         profile_label=PROFILE_LABELS[profile],
+        document_kind=document_kind,
+        document_kind_label=DOCUMENT_KIND_LABELS[document_kind],
         document=DocumentSummary(
             filename=document.filename,
             extension=document.extension,

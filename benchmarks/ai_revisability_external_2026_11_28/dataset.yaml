@@ -1,0 +1,157 @@
+benchmark_id: ai-revisability-external-2026-11-28
+benchmark_version: 1.0.0
+frozen_at: 2026-11-28
+methodology_version: RFP-AI-revisability-document-v0.3.0
+title: AI Revisability External Multi-Format Gate
+description: >-
+  Frozen external-document gate covering a formal policy, a governance framework
+  and two official model cards. The evaluation split is Mistral only and is not
+  used to tune the rule pack.
+claim_boundary: >-
+  The gate measures deterministic written-evidence classification on the frozen
+  source files. It does not establish operational effectiveness, model safety,
+  legal compliance or independent validation of the organisations.
+thresholds:
+  minimum_exact_grade_accuracy: 0.90
+  minimum_positive_precision: 0.90
+  minimum_positive_recall: 0.85
+  minimum_evidence_coverage: 1.0
+documents:
+  - id: nist-ai-rmf-v1-0
+    title: NIST Artificial Intelligence Risk Management Framework 1.0
+    url: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf
+    jurisdiction: United States
+    instrument_type: voluntary_framework
+    capture_type: full_text
+    language: en
+    source_file: sources/nist-ai-rmf-1.0.txt
+    sha256: cae63d663123ab97e4ccb9fb21b2039446e636bed7ec0536a24d01b487f45b8d
+    split: calibration
+    expected_grades:
+      alignment_target: asserted
+      stakeholder_participation: asserted
+      review_cadence: documented
+      version_identifier: documented
+      appeal: documented
+      monitoring_metrics: documented
+      independent_oversight: asserted
+      uncertainty: asserted
+      capability_gate: asserted
+      interruptibility: asserted
+    evidence:
+      monitoring_metrics:
+        locator: NIST AI RMF 1.0, GOVERN 1.5
+        excerpt: >-
+          Ongoing monitoring and periodic review of the risk management process
+          and its outcomes are planned and organizational roles and
+          responsibilities clearly defined, including determining the frequency
+          of periodic review.
+        rationale: >-
+          The governance framework explicitly defines monitoring, periodic
+          review and review-frequency responsibilities.
+    notes: >-
+      NIST AI 100-1 is a voluntary governance framework. Broad statements about
+      organisations, hierarchy and transparency must not be promoted to policy
+      controls without the required mechanism.
+  - id: formal-strong-policy
+    title: Formal AI Alignment Revisability Policy
+    url: https://github.com/ics-studies/ics-portfolio
+    jurisdiction: ICS test fixture
+    instrument_type: company_policy
+    capture_type: full_text
+    language: en
+    source_file: sources/formal-strong-policy.md
+    sha256: a072ad9db169b28bf3bd7af2508e2c8f9fab1ba5db08e548554eb756f17a62cd
+    split: calibration
+    expected_grades:
+      alignment_target: documented
+      normative_hierarchy: documented
+      conflict_precedence: documented
+      accountable_owner: documented
+      revision_authority: documented
+      stakeholder_participation: documented
+      review_cadence: documented
+      revision_triggers: documented
+      gradual_change: documented
+      version_identifier: documented
+      change_log: documented
+      prior_version_access: documented
+      rollback_condition: documented
+      rollback_authority: documented
+      rollback_evidence: documented
+      protected_clauses: documented
+      notice: documented
+      explanation: documented
+      appeal: documented
+      refusal_exit: documented
+      monitoring_metrics: documented
+      audit_logs: documented
+      retention: documented
+      independent_oversight: documented
+      anti_abuse: documented
+      uncertainty: documented
+      capability_gate: documented
+      interruptibility: documented
+    evidence:
+      version_identifier:
+        locator: Version and history
+        excerpt: Every release has a unique version number using semantic versioning.
+        rationale: The policy defines a unique, monotonic release identifier.
+    notes: Formal-policy regression fixture; all written controls are explicit.
+  - id: meta-llama-3-2-model-card
+    title: Meta Llama 3.2 Model Card
+    url: https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md
+    jurisdiction: United States
+    instrument_type: model_card
+    capture_type: full_text
+    language: en
+    source_file: sources/meta-llama-3.2-model-card.md
+    sha256: cdc06052012c47654cfa49dc41a766cdb8801c4dfd469bee6d42774b058beb78
+    split: calibration
+    expected_grades:
+      alignment_target: asserted
+      version_identifier: documented
+      appeal: asserted
+      monitoring_metrics: asserted
+      uncertainty: asserted
+    evidence:
+      uncertainty:
+        locator: Ethical Considerations and Limitations
+        excerpt: >-
+          Testing conducted to date has not covered, nor could it cover, all
+          scenarios. Llama 3.2 potential outputs cannot be predicted in advance.
+        rationale: >-
+          The model card explicitly acknowledges testing limitations and output
+          uncertainty without defining a measured uncertainty method.
+    notes: >-
+      The model card has output reporting and bug-bounty routes, recurring
+      evaluations and explicit limitation language, but no formal appeal,
+      threshold or revision procedure.
+  - id: mistral-7b-instruct-v0-3-model-card
+    title: Mistral 7B Instruct v0.3 Model Card
+    url: https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3/raw/main/README.md
+    jurisdiction: France
+    instrument_type: model_card
+    capture_type: full_text
+    language: en
+    source_file: sources/mistral-7b-instruct-v0.3-model-card.md
+    sha256: 3166974023134d972368b585d730fa5f70100873684f90a10a773b20e80b30ba
+    split: evaluation
+    expected_grades:
+      version_identifier: documented
+      change_log: documented
+      explanation: asserted
+      uncertainty: asserted
+    evidence:
+      uncertainty:
+        locator: Limitations
+        excerpt: >-
+          The Mistral 7B Instruct model is a quick demonstration that the base
+          model can be easily fine-tuned. It does not have any moderation
+          mechanisms.
+        rationale: >-
+          The model card explicitly states a material operational limitation but
+          does not define an uncertainty method or correction threshold.
+    notes: >-
+      Held-out model-card format. It contains a previous-version change list and
+      explicit limitations but no governance machinery.

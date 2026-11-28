@@ -27,12 +27,19 @@ def test_strong_policy_establishes_documented_text_controls() -> None:
     report = audit_revisability_text(text)
 
     assert report.profile == "general"
+    assert report.document_kind == "policy"
+    assert report.document_kind_label == "Organisational AI policy"
     assert report.summary.check_count == 28
     assert report.summary.documented_count == 28
     assert report.summary.absent_count == 0
     assert report.summary.asserted_count == 0
     assert report.summary.contradicted_count == 0
     assert all(check.evidence for check in _all_checks(report))
+    assert all(
+        evidence.evidence_role
+        for check in _all_checks(report)
+        for evidence in check.evidence
+    )
 
 
 def test_generic_responsible_ai_language_is_asserted_not_documented() -> None:
@@ -144,6 +151,7 @@ def test_report_renderers_distinguish_text_evidence_and_claim_boundary() -> None
     assert "Claim boundary" in html
     assert payload["report_type"] == "ai-alignment-revisability"
     assert payload["profile"] == "general"
+    assert payload["document_kind"] in {"policy", "unknown"}
 
 
 def test_revisability_web_page_and_text_endpoint() -> None:

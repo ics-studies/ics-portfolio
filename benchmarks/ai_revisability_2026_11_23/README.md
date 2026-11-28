@@ -1,5 +1,10 @@
 # AI Revisability Policy Baseline 2026-11-23
 
+Historical calibration record for
+`RFP-AI-revisability-document-v0.2`. It is retained for provenance and is not
+the current 0.6.4 release gate. The current multi-format gate is
+`benchmarks/ai_revisability_external_2026_11_28`.
+
 This benchmark evaluates the 28 core written controls in
 `RFP-AI-revisability-document-v0.2` against 21 frozen documents:
 

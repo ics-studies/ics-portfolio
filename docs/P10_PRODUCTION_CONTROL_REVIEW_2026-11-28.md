@@ -9,11 +9,11 @@ Status: PASS
 | Component | Current identity |
 |---|---|
 | API Worker | `esg-commitment-audit-api` |
-| API Worker version | `b60a8185-cbfd-4eeb-862c-b0e3a2dcc348` |
+| API Worker version | `20535272-a171-4065-990c-aceb7afa30c4` |
 | MCP Worker | `esg-commitment-audit-mcp` |
-| MCP Worker version | `53da401a-4e1b-4faa-b1c1-ae9934164e69` |
+| MCP Worker version | `4cefeee5-50b0-44ea-9e85-ed4d4085c7ff` |
 | Container application | `esg-commitment-audit-api-auditcontainer` |
-| Container image | `0.6.3-release-2026-11-28` |
+| Container image | `0.6.4-release-2026-11-28` |
 | D1 database | unchanged |
 | Gumroad prices, quotas, seats and refund terms | unchanged |
 
@@ -37,9 +37,10 @@ The following routes returned HTTP 200 from production:
 canonical AI-audit pages.
 
 The remote MCP `/mcp/ai` initialize handshake returned HTTP 200 and version
-`0.6.3`. A local instance of the production container audited the Microsoft 2026
-report and returned 12 commitments, methodology
-`CRV-ESG-structure-v0.2` and all six rotated-text warnings.
+`0.6.4`. A local instance of the production container classified the Meta Llama
+3.2 card as a model card and returned the five expected positive findings under
+methodology `RFP-AI-revisability-document-v0.3.0`. A real hosted production job
+then returned the same result; the job and temporary account were removed.
 
 Production browser checks at 1440x900 and 390x844 found no page-level horizontal
 overflow and no interactive button below 44 pixels. Production screenshots and

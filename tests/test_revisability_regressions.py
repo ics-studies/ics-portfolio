@@ -96,3 +96,67 @@ def test_conflicts_of_interest_for_auditors_support_anti_abuse() -> None:
 
     assert checks["independent_oversight"] == EvidenceGrade.DOCUMENTED
     assert checks["anti_abuse"] == EvidenceGrade.DOCUMENTED
+
+
+def test_governance_framework_language_does_not_create_policy_controls() -> None:
+    report = audit_revisability_text(
+        """
+        # AI Risk Management Framework
+
+        ## Govern
+        Attention to governance is required over an AI system's lifespan and the
+        organization's hierarchy.
+
+        ## Map
+        Functions may be performed in any order across the AI lifecycle.
+
+        ## Accountable and Transparent
+        The framework should be applied transparently.
+        """,
+        filename="governance-framework.md",
+    )
+    checks = {
+        check.key: check.grade
+        for dimension in report.dimensions
+        for check in dimension.checks
+    }
+
+    assert report.document_kind == "governance_framework"
+    assert checks["normative_hierarchy"] == EvidenceGrade.ABSENT
+    assert checks["revision_triggers"] == EvidenceGrade.ABSENT
+    assert checks["explanation"] == EvidenceGrade.ABSENT
+
+
+def test_model_card_version_feedback_monitoring_and_uncertainty_are_found() -> None:
+    report = audit_revisability_text(
+        """
+        ## Model Information
+        **Model Developer:** Example AI Lab
+        **Model Release Date:** 24 October 2024
+        The Example-7B-Instruct-v1.2 model is aligned with human preferences for
+        helpfulness and safety.
+
+        ## Evaluations
+        We conducted recurring red teaming exercises and benchmark evaluations.
+
+        ## Ethical Considerations and Limitations
+        Testing has not covered all scenarios, and model outputs cannot be
+        predicted in advance.
+
+        ## Reporting
+        An output reporting mechanism and bug bounty are available.
+        """,
+        filename="model-card.md",
+    )
+    checks = {
+        check.key: check.grade
+        for dimension in report.dimensions
+        for check in dimension.checks
+    }
+
+    assert report.document_kind == "model_card"
+    assert checks["alignment_target"] == EvidenceGrade.ASSERTED
+    assert checks["version_identifier"] == EvidenceGrade.DOCUMENTED
+    assert checks["appeal"] == EvidenceGrade.ASSERTED
+    assert checks["monitoring_metrics"] == EvidenceGrade.ASSERTED
+    assert checks["uncertainty"] == EvidenceGrade.ASSERTED

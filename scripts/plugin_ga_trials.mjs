@@ -195,17 +195,17 @@ async function runAuditPersona({
 const esgServer = path.join(
   cacheRoot,
   "esg-commitment-audit",
-  "0.6.3",
+  "0.6.4",
   "server.mjs",
 );
 const aiServer = path.join(
   cacheRoot,
   "ai-alignment-revisability-audit",
-  "0.6.3",
+  "0.6.4",
   "server.mjs",
 );
-const esgKey = await credential("plugin-esg-0.6.3-smoke.json");
-const aiKey = await credential("plugin-ai-0.6.3-smoke.json");
+const esgKey = await credential("plugin-esg-0.6.4-smoke.json");
+const aiKey = await credential("plugin-ai-0.6.4-smoke.json");
 
 const results = [];
 results.push(

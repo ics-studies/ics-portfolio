@@ -1,6 +1,6 @@
 # Codex plugin GA
 
-Plugin release: `0.6.3`
+Plugin release: `0.6.4`
 
 ## Product entries
 

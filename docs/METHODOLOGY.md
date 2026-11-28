@@ -83,26 +83,29 @@ These labels describe the written commitment only.
 
 ## AI Alignment Revisability Audit
 
-The review applies a separate, non-scoring structural checklist to AI policies,
-model cards, governance procedures, and similar written controls:
+The current method version is `RFP-AI-revisability-document-v0.3.0`. It applies
+28 core written controls across nine dimensions: alignment target, authority,
+revisionability, version traceability, rollback, affected-party safeguards,
+monitoring, oversight and technical controls.
 
-| Check | What the analyzer looks for |
-|---|---|
-| Scope and owner | Applicability, effective date, policy owner, or accountable body |
-| Review cadence | A recurring review or reconsideration commitment |
-| Revision process | Who may propose or approve amendments, and through what process |
-| Version history | A change log, revision history, and retained prior versions |
-| Advance notice | Notice period and communication to affected people |
-| Appeal and human review | A route to challenge a decision or obtain human review |
-| Refusal and exit | Opt-out, refusal, withdrawal, or exit procedure |
-| Monitoring and audit | Logs, records, monitoring, and evidence review |
-| Rollback and deprecation | Suspension, rollback, or retirement conditions |
-| Independent oversight | Review by an external auditor, panel, or ethics body |
+The method first classifies the document as a policy, model card, constitution,
+regulation or governance framework. It then selects source evidence by section
+relevance, excluding headings, contents lines and low-information fragments.
+Every evidence span records its evidence role, match score and match reason.
 
-Each check is reported as `present`, `partial`, or `missing` together with the
-matching source excerpt. Presence means only that the examined text contains a
-recognisable written control. It does not establish implementation quality,
-legal compliance, or actual system behaviour.
+Grades are assigned as follows:
+
+- `asserted`: a general statement or aspiration;
+- `documented`: a specific written owner, condition, process, threshold or
+  mechanism;
+- `contradicted`: a hard lock or explicitly closed safeguard route;
+- `absent`: no supporting text was found.
+
+The 0.6.4 external gate freezes 112 decisions over NIST AI RMF 1.0, a formal
+policy, the Meta Llama 3.2 model card and the held-out Mistral 7B Instruct v0.3
+model card. It requires at least 90% exact-grade accuracy, 90% positive
+precision, 85% positive recall and complete evidence coverage. The current run
+passes at 100% on every gate metric.
 
 The review is informed by the revision-oriented framing in Xue, Z. (2026), *On
 Recursive Freedom: A Theory of the Freedom to Revise*, DOI
@@ -114,10 +117,3 @@ validated.
 The review must not be used to score an individual's personality, mental state,
 political views, employability, creditworthiness, insurance risk, educational
 outcomes, immigration status, or legal culpability.
-
-The current method version is `RFP-AI-policy-structure-v0.2`. Its development
-benchmark covers five public policies or governance documents and 50
-check-level decisions. The written adjudication and current rules agree on all
-50; 19 expected positive or partial checks were detected with no recorded false
-positives or false negatives in that development set. This is not independent
-validation and must not be marketed as one.
