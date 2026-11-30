@@ -2,7 +2,7 @@
 
 Date: 2026-11-29 (Asia/Shanghai)
 
-Status: release gates passed; production publication in progress.
+Status: fully published and validated.
 
 ## Versions and artifacts
 
@@ -55,6 +55,19 @@ target/progress tables and stable cross-section deduplication.
   organisation was deactivated immediately after verification.
 - The four healthy container instances and the v0.6.5 image are registered in
   the correct Cloudflare account.
+
+## Publication checks
+
+| Destination | Verified result |
+|---|---|
+| Portfolio GitHub Release | `portfolio-v1.0.4`, published |
+| AI GitHub Release | `v0.6.5`, plugin ZIP uploaded with the expected SHA-256 |
+| ESG GitHub Release | `v0.6.5`, plugin ZIP uploaded with the expected SHA-256 |
+| AI Gumroad page | `VERSION 0.6.5` visible; US$99/month and refund terms unchanged |
+| ESG Gumroad page | `VERSION 0.6.5` visible; US$29/month and refund terms unchanged |
+| GitHub pull requests | Portfolio #5, AI #1 and ESG #1 merged |
+
+The GitHub, Cloudflare and Gumroad releases were verified after publication.
 
 ## Compatibility and rollback
 
