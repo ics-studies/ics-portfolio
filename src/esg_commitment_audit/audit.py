@@ -332,13 +332,13 @@ def _reversibility(record: CommitmentRecord) -> DimensionResult:
 
 
 def _grade(score: float) -> str:
-    if score < 0.30:
+    if score < 0.15:
         return "低结构完整性"
-    if score < 0.50:
+    if score < 0.30:
         return "有限结构完整性"
-    if score < 0.70:
+    if score < 0.45:
         return "中等结构完整性"
-    if score < 0.85:
+    if score < 0.60:
         return "高结构完整性"
     return "很高结构完整性"
 
@@ -479,12 +479,15 @@ def audit_document(
         summary=ReportSummary(
             commitment_count=len(commitments),
             average_crv=average,
-            high_structure_count=sum(item.crv_score >= 0.70 for item in commitments),
+            high_structure_count=sum(item.crv_score >= 0.45 for item in commitments),
             moderate_structure_count=sum(
-                0.50 <= item.crv_score < 0.70 for item in commitments
+                0.30 <= item.crv_score < 0.45 for item in commitments
             ),
-            limited_structure_count=sum(item.crv_score < 0.50 for item in commitments),
+            limited_structure_count=sum(item.crv_score < 0.30 for item in commitments),
             document_warnings=document_warnings,
+        ),
+        audit_outcome=(
+            "commitments_found" if commitments else "no_commitments_found"
         ),
         commitments=commitments,
         disclaimer=DISCLAIMER,

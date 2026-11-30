@@ -35,6 +35,15 @@ source-derived field that supports it. For example:
 Missing evidence is shown as missing. The analyzer does not fill gaps with
 plausible assumptions.
 
+## Report structure and tables
+
+The ingester preserves headings and section boundaries for HTML reports. HTML
+and DOCX tables are split into target and progress columns before sentence
+classification. PDF tables are reconstructed from page geometry. Contents
+pages, repeated running headers, quote attributions, historical cases,
+governance procedures, legal requirements and external SDG text are excluded
+before a company commitment is created.
+
 ## Dimension checks
 
 ### Observability — total 1.00
@@ -73,11 +82,11 @@ plausible assumptions.
 
 | Score | Label | Meaning |
 |---:|---|---|
-| 0.00–0.30 | Low structure | Core evidence is mostly absent. |
-| 0.30–0.50 | Limited structure | Some elements exist, but major gaps remain. |
-| 0.50–0.70 | Moderate structure | Reviewable with substantial clarification. |
-| 0.70–0.85 | High structure | Most requested elements are explicit. |
-| 0.85–1.00 | Very high structure | The text is unusually complete on the implemented checks. |
+| 0.00–0.15 | Low structure | Core evidence is mostly absent. |
+| 0.15–0.30 | Limited structure | Some elements exist, but major gaps remain. |
+| 0.30–0.45 | Moderate structure | Reviewable with substantial clarification. |
+| 0.45–0.60 | High structure | Most requested elements are explicit. |
+| 0.60–1.00 | Very high structure | The text is unusually complete on the implemented checks. |
 
 These labels describe the written commitment only.
 

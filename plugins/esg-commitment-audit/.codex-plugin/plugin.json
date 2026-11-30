@@ -1,6 +1,6 @@
 {
   "name": "esg-commitment-audit",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "description": "Audit ESG and climate commitments with source-linked evidence through the ICS hosted API.",
   "author": {
     "name": "Xue Zhi Xin (ICS-TEC)",
@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "ESG Commitment Audit",
     "shortDescription": "Audit ESG and climate commitments with source evidence",
-    "longDescription": "A dedicated sustainability plugin for written ESG and climate commitments. It extracts targets and management details, traces findings to page or paragraph evidence, and tests observability, enforceability, and revisability under the ICS CRV structure. The plugin is free; hosted audits require a matching ESG API key.",
+    "longDescription": "A dedicated sustainability plugin for written ESG and climate commitments. It accepts PDF, DOCX, TXT, Markdown and HTML reports, reconstructs target tables and report sections, traces findings to page or paragraph evidence, and tests observability, enforceability and revisability under the ICS CRV structure. The plugin is free; hosted audits require a matching ESG API key.",
     "developerName": "Xue Zhi Xin (ICS-TEC)",
     "category": "Productivity",
     "capabilities": [

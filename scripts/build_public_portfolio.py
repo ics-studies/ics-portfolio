@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "build/github-portfolio-public-2026-11-28-v064-release"
+OUTPUT = ROOT / "build/github-portfolio-public-2026-11-29-v065"
 
 ROOT_FILES = (
     ".gitignore",
@@ -42,10 +42,14 @@ PUBLIC_DOCS = (
     "METHODOLOGY.md",
     "EXTERNAL_AI_VALIDATION_V064.md",
     "PLUGIN_RELEASE_NOTES_V064.md",
+    "PLUGIN_RELEASE_NOTES_AI_V065.md",
+    "PLUGIN_RELEASE_NOTES_ESG_V065.md",
+    "PLUGIN_RELEASE_NOTES_V065.md",
     "PORTFOLIO_COMMERCIAL_TRACKS_2026-11-27.md",
     "PORTFOLIO_STATUS.md",
     "PRODUCT_GUIDE.md",
     "RECURSIVE_FREEDOM_AUDIT.md",
+    "RELEASE_CHECK_V065.md",
 )
 PUBLIC_MANUALS = tuple(
     f"{index:02d}_{name}_EN_v2.pdf"
@@ -138,7 +142,7 @@ def main() -> int:
         raise RuntimeError(f"Forbidden public files: {sorted(forbidden)}")
 
     manifest = {
-        "date": "2026-11-28",
+        "date": "2026-11-29",
         "status": "sanitized_public_subset",
         "public_language": "English",
         "included_products": [

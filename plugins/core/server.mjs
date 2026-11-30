@@ -3,7 +3,7 @@ import path from "node:path";
 import readline from "node:readline";
 import { pathToFileURL } from "node:url";
 
-const SERVER_VERSION = "0.6.4";
+const SERVER_VERSION = "0.6.5";
 const PROTOCOL_VERSION = "2025-06-18";
 const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
 const MAX_EVIDENCE_PACK_BYTES = 100 * 1024 * 1024;
@@ -22,6 +22,8 @@ const documentContentTypes = {
   ".txt": "text/plain; charset=utf-8",
   ".md": "text/markdown; charset=utf-8",
   ".markdown": "text/markdown; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".htm": "text/html; charset=utf-8",
 };
 
 const PRODUCTS = {
@@ -123,8 +125,8 @@ function toolDefinitions(product) {
       name: "audit_document",
       description:
         product.id === "ai"
-          ? "Upload a PDF, DOCX, TXT, or Markdown AI policy to the authorized ICS hosted API and create a revisability audit job."
-          : "Upload a PDF, DOCX, TXT, or Markdown ESG report to the authorized ICS hosted API and create a commitment audit job.",
+          ? "Upload a PDF, DOCX, TXT, Markdown, or HTML AI policy to the authorized ICS hosted API and create a revisability audit job."
+          : "Upload a PDF, DOCX, TXT, Markdown, or HTML ESG report to the authorized ICS hosted API and create a commitment audit job.",
       inputSchema: {
         type: "object",
         properties: auditProperties,
@@ -435,7 +437,7 @@ async function submitDocument(args, product) {
   const contentType = documentContentTypes[extension];
   if (!contentType) {
     throw new Error(
-      `Unsupported file type '${extension || "(none)"}'. Use PDF, DOCX, TXT, or Markdown.`,
+      `Unsupported file type '${extension || "(none)"}'. Use PDF, DOCX, TXT, Markdown, or HTML.`,
     );
   }
   const info = await stat(resolved);
@@ -474,7 +476,7 @@ async function submitText(args, product) {
     : `${requestedName}.txt`;
   const extension = path.extname(filename).toLowerCase();
   if (!documentContentTypes[extension]) {
-    throw new Error("Pasted text filename must use TXT or Markdown");
+    throw new Error("Pasted text filename must use TXT, Markdown, or HTML");
   }
   const mode =
     product.id === "ai" ? product.defaultMode : cleanMode(product, args.mode);

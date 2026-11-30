@@ -1,6 +1,6 @@
 # Commercial deployment
 
-Status updated: 2026-11-28
+Status updated: 2026-11-29
 
 ## Current state
 
@@ -14,8 +14,11 @@ The renamed ESG Commitment Audit service is deployed on Cloudflare:
 - Dead-letter queue: `esg-commitment-audit-jobs-dlq`
 - Private R2 bucket: `esg-commitment-audit-reports`
 - Container application: `esg-commitment-audit-api-auditcontainer`
-- Runtime image: `0.6.4-release-2026-11-28`
-- Worker and remote MCP release: `0.6.4`
+- Runtime image: `0.6.5-release-2026-11-29`
+- Worker and remote MCP release: `0.6.5`
+
+The release-specific deployment IDs, quality gates and live audit result are
+recorded in `docs/RELEASE_CHECK_V065.md`.
 
 The previous Worker name remains as a 308 redirect to the new Worker. Previous
 D1, R2 and queue resources are retained temporarily as a rollback path and are
