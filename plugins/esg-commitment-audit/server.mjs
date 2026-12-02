@@ -133,7 +133,12 @@ function toolDefinitions(product) {
         required: ["path"],
         additionalProperties: false,
       },
-      annotations: { destructiveHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
     {
       name: "audit_text",
@@ -147,7 +152,12 @@ function toolDefinitions(product) {
         required: ["text"],
         additionalProperties: false,
       },
-      annotations: { destructiveHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
   ];
   if (product.id === "ai") {

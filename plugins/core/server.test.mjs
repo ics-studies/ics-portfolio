@@ -71,6 +71,27 @@ test("ESG and AI products expose distinct tool schemas", async () => {
   );
 });
 
+test("hosted audit tools declare complete interaction annotations", async () => {
+  setProduct("esg");
+  const response = await handleMessage({
+    jsonrpc: "2.0",
+    id: 4,
+    method: "tools/list",
+  });
+  const hostedAudits = response.result.tools.filter((tool) =>
+    ["audit_document", "audit_text"].includes(tool.name),
+  );
+  assert.equal(hostedAudits.length, 2);
+  for (const tool of hostedAudits) {
+    assert.deepEqual(tool.annotations, {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    });
+  }
+});
+
 test("missing API key produces activation guidance", async () => {
   process.env.ICS_PRODUCT = "ai";
   delete process.env.ICS_AUDIT_API_KEY;

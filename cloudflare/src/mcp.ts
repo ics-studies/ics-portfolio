@@ -175,7 +175,12 @@ function toolDefinitions(product: ProductDefinition): Record<string, unknown>[] 
         required: ["text"],
         additionalProperties: false,
       },
-      annotations: { destructiveHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
     {
       name: "audit_document",
@@ -207,7 +212,12 @@ function toolDefinitions(product: ProductDefinition): Record<string, unknown>[] 
         required: ["filename", "content_base64", "content_type"],
         additionalProperties: false,
       },
-      annotations: { destructiveHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
   ];
   if (product.id === "ai") {
