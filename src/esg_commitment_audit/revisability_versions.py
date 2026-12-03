@@ -12,6 +12,7 @@ from .models import EvidenceSpan, IngestedDocument
 from .revisability import audit_revisability_document
 from .revisability_models import (
     EvidenceGrade,
+    GovernanceScope,
     ReviewProfile,
     RevisabilityCheck,
     RevisabilityReport,
@@ -48,7 +49,7 @@ class VersionTraceSummary(BaseModel):
 
 
 class VersionTraceReport(BaseModel):
-    report_version: str = "0.6.0"
+    report_version: str = "0.7.0"
     report_type: Literal["ai-revisability-version-trace"] = (
         "ai-revisability-version-trace"
     )
@@ -263,9 +264,18 @@ def audit_revisability_version_documents(
     previous_document: IngestedDocument,
     current_document: IngestedDocument,
     profile: ReviewProfile = "general",
+    scope: GovernanceScope = "single_system",
 ) -> VersionTraceReport:
-    previous_report = audit_revisability_document(previous_document, profile=profile)
-    current_report = audit_revisability_document(current_document, profile=profile)
+    previous_report = audit_revisability_document(
+        previous_document,
+        profile=profile,
+        scope=scope,
+    )
+    current_report = audit_revisability_document(
+        current_document,
+        profile=profile,
+        scope=scope,
+    )
     check_changes = _compare_checks(previous_report, current_report)
     counts = Counter(change.direction for change in check_changes)
     statement_changes = _compare_statements(previous_document, current_document)

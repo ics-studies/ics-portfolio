@@ -8,9 +8,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BRAND_ROOT = ROOT / "brand/github/repositories"
-OUTPUT_ROOT = ROOT / "build/github-repositories-2026-11-29-v065"
-WHEEL_ROOT = ROOT / "dist-independent-2026-11-29-v065/wheels"
-PLUGIN_ROOT = ROOT / "dist-independent-2026-11-29-v065/plugins"
+RELEASE_DATE = "2026-12-04"
+RELEASE_SLUG = f"{RELEASE_DATE}-v070"
+OUTPUT_ROOT = ROOT / f"build/github-repositories-{RELEASE_SLUG}"
+DIST_ROOT = ROOT / f"dist-independent-{RELEASE_DATE}-release-final3"
+WHEEL_ROOT = DIST_ROOT / "wheels"
+PLUGIN_ROOT = DIST_ROOT / "plugins"
 
 
 @dataclass(frozen=True)
@@ -31,9 +34,9 @@ SPECS = (
             "examples/revisability_policy_v1.md",
             "examples/revisability_policy_v2.md",
         ),
-        artifacts=(PLUGIN_ROOT / "ai-alignment-revisability-audit-0.6.5-plugin.zip",),
+        artifacts=(PLUGIN_ROOT / "ai-alignment-revisability-audit-0.7.0-plugin.zip",),
         support_docs=(
-            ("docs/PLUGIN_RELEASE_NOTES_AI_V065.md", "docs/release-notes.md"),
+            ("docs/PLUGIN_RELEASE_NOTES_AI_V070.md", "docs/release-notes.md"),
             ("docs/COMMERCIAL_REFUND_POLICY_2026-11-27.md", "docs/refund-policy.md"),
         ),
     ),
@@ -45,17 +48,17 @@ SPECS = (
             "examples/vague_statement.txt",
             "examples/conflicting_commitments.txt",
         ),
-        artifacts=(PLUGIN_ROOT / "esg-commitment-audit-0.6.5-plugin.zip",),
+        artifacts=(PLUGIN_ROOT / "esg-commitment-audit-0.7.0-plugin.zip",),
         support_docs=(
             ("docs/PRODUCT_GUIDE.md", "docs/customer-guide.md"),
-            ("docs/PLUGIN_RELEASE_NOTES_ESG_V065.md", "docs/release-notes.md"),
+            ("docs/PLUGIN_RELEASE_NOTES_ESG_V070.md", "docs/release-notes.md"),
             ("docs/COMMERCIAL_REFUND_POLICY_2026-11-27.md", "docs/refund-policy.md"),
         ),
     ),
     RepositorySpec(
         name="cre-os",
         examples=("examples/ndss_decision.json",),
-        artifacts=(WHEEL_ROOT / "ics_cre_os-1.0.1-py3-none-any.whl",),
+        artifacts=(WHEEL_ROOT / "ics_cre_os-1.1.0-py3-none-any.whl",),
         support_docs=(
             ("docs/CRE_OS_COMPLETION.md", "docs/completion.md"),
             ("docs/CRE_OS_CORE.md", "docs/core-contract.md"),
@@ -64,7 +67,7 @@ SPECS = (
     RepositorySpec(
         name="ds-eos",
         examples=("examples/pp_grader_mars_sample.json",),
-        artifacts=(WHEEL_ROOT / "ics_ds_eos-0.2.1-py3-none-any.whl",),
+        artifacts=(WHEEL_ROOT / "ics_ds_eos-0.3.0-py3-none-any.whl",),
         support_docs=(
             ("docs/DS_EOS_SYSTEM.md", "docs/system-contract.md"),
             ("docs/DS_EOS_PP_GRADER.md", "docs/pp-grader.md"),
@@ -73,7 +76,7 @@ SPECS = (
     RepositorySpec(
         name="fcp-stack",
         examples=("examples/event.json",),
-        artifacts=(WHEEL_ROOT / "ics_fcp_stack-0.1.1-py3-none-any.whl",),
+        artifacts=(WHEEL_ROOT / "ics_fcp_stack-0.2.0-py3-none-any.whl",),
         support_docs=(),
     ),
 )
@@ -161,9 +164,11 @@ def main() -> int:
         )
     OUTPUT_ROOT.mkdir(parents=True)
     manifest = {
-        "date": "2026-11-29",
+        "date": RELEASE_DATE,
         "organization": "ics-studies",
-        "public_language": "English only",
+        "public_language": (
+            "English manuals only; source-language test examples may be retained"
+        ),
         "repositories": [build_repository(spec) for spec in SPECS],
     }
     (OUTPUT_ROOT / "MANIFEST.json").write_text(

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "esg-commitment-audit"
-version = "0.6.5"
-description = "Local-first commitment and AI-revisability audit workbench"
+version = "0.7.0"
+description = "Local-first ESG and AI reversibility audit workbench"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
@@ -85,3 +85,6 @@ pythonpath = ["src"]
 [tool.ruff]
 target-version = "py311"
 line-length = 88
+extend-exclude = [
+  "validation/real_scenarios_v1/samples/inputs",
+]

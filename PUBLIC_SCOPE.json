@@ -1,7 +1,7 @@
 {
-  "date": "2026-11-29",
+  "date": "2026-12-04",
   "status": "sanitized_public_subset",
-  "public_language": "English",
+  "public_language": "English manuals; source-language test excerpts may be retained where required for methodological fidelity",
   "included_products": [
     "ai-alignment-revisability-audit",
     "esg-commitment-audit",
@@ -16,5 +16,5 @@
     "internal legal, commercial and release-review notes",
     "customer data, credentials and unpublished manuscripts"
   ],
-  "file_count": 219
+  "file_count": 253
 }

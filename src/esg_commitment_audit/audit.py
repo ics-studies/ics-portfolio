@@ -486,9 +486,7 @@ def audit_document(
             limited_structure_count=sum(item.crv_score < 0.30 for item in commitments),
             document_warnings=document_warnings,
         ),
-        audit_outcome=(
-            "commitments_found" if commitments else "no_commitments_found"
-        ),
+        audit_outcome=("commitments_found" if commitments else "no_commitments_found"),
         commitments=commitments,
         disclaimer=DISCLAIMER,
     )

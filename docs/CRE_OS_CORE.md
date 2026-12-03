@@ -1,6 +1,6 @@
 # CRE-OS Shared Core
 
-Status: local CRE-OS v1.0.1 structural reference rewired on 2026-11-25 and
+Status: local CRE-OS v1.1.0 structural reference rewired on 2026-11-25 and
 revalidated on 2026-11-26. The canonical evidence gate, portable audit record,
 measurement kernel, uncertainty engine, six metric contracts, CR-CSP, NDSS, SSTP
 and VGT are present and pass the seventeen-check platform gate. All six metrics
@@ -64,6 +64,27 @@ without losing their product boundaries.
 - an `ics-cre-os status` command and a seventeen-check platform completion gate
   that distinguishes structural completion from scientific and commercial
   completion.
+
+## MIT-Arbiter shared module
+
+MIT-Arbiter is a shared governance module, not a separate product or AI Audit
+mode. The CRE-OS product context is **Shared governance-record reference
+platform**. It evaluates governance records and does not prove intent or
+operational safety.
+
+CRE-OS contains the single deterministic implementation for authority graphs,
+collaboration protocols, handoff envelopes, responsibility chains and control
+events. The product adapter registry controls labels, supported scopes, record
+examples, claim boundaries and commercial routes. AI Audit, ESG Audit, DS-EOS
+and FCP-Stack consume these functions through their own package and CLI
+surfaces; an unknown adapter fails closed.
+
+```powershell
+ics-cre-os mit-arbiter assess examples\mit-arbiter\bundle.yaml --format json
+ics-cre-os mit-arbiter compare previous.yaml current.yaml --format json
+ics-cre-os mit-arbiter pressure-test examples\mit-arbiter\bundle.yaml
+ics-cre-os mit-arbiter seal examples\mit-arbiter\bundle.yaml
+```
 
 ## Metric boundaries
 

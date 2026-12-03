@@ -1,0 +1,25 @@
+manifest_version: "1.0"
+organization: Example AI Company
+vendor: Example Agent Platform
+service: Multi-Agent Service
+reviewed_at: 2026-12-03
+scope: multi_agent
+documents:
+  - path: agent-contract.md
+    document_type: service_terms
+artifacts:
+  - path: export-test.txt
+    artifact_type: agent_state_export
+    issued_at: 2026-12-01
+    issuer: AI Data Platform Team
+    supports:
+      - agent_state_trace_export
+  - path: takeover-drill.txt
+    artifact_type: agent_takeover_drill
+    issued_at: 2026-12-02
+    issuer: AI Operations
+    supports:
+      - multi_agent_human_takeover
+      - per_agent_shutdown
+      - agent_tool_credential_revocation
+      - agent_graph_rollback

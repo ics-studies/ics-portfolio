@@ -1,6 +1,6 @@
 """FCP-Stack open First Contact protocol reference implementation."""
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 from .protocol import (
     BiosignatureAssessment,

@@ -1,6 +1,6 @@
 # Cross-client distribution
 
-Version: `0.6.5`
+Version: `0.7.0`
 
 Public description: **ICS Audit Tools for MCP-compatible AI agents**
 
@@ -105,12 +105,14 @@ The client must complete:
 2. tools/list;
 3. `get_purchase_options`;
 4. `get_account`;
-5. one document review;
+5. one AI Review or ESG commitment review;
 6. one evidence-pack review for AI;
-7. report retrieval;
-8. deletion;
-9. wrong-product key rejection;
-10. upgrade and uninstall.
+7. one Monitor comparison and affected-control report;
+8. one Exit Assurance pack;
+9. report retrieval;
+10. deletion;
+11. wrong-product key rejection;
+12. upgrade and uninstall.
 
 Only then may its row be changed to Supported.
 

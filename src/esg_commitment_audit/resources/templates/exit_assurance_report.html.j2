@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Exit Assurance</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem; color: #17202a; }
+    main { max-width: 1200px; margin: 0 auto; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0 2rem; }
+    th, td { border: 1px solid #ccd6df; padding: .55rem; text-align: left; vertical-align: top; }
+    th { background: #eef5f8; }
+    .operationally_evidenced, .independently_verified { color: #0f6b45; font-weight: 700; }
+    .absent, .contradicted { color: #9f1d20; font-weight: 700; }
+    .muted { color: #52616b; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>AI Exit Assurance</h1>
+  <p><strong>{{ report.vendor }}</strong> — {{ report.service }}<br>
+     Organization: {{ report.organization }}<br>
+     Reviewed: {{ report.reviewed_at }}<br>
+     Scope: {{ report.scope_label }} (<code>{{ report.scope }}</code>)</p>
+
+  <h2>Evidence summary</h2>
+  <ul>
+    <li>Controls: {{ report.summary.control_count }}</li>
+    <li>Operationally evidenced: {{ report.summary.operationally_evidenced_count }}</li>
+    <li>Independently verified: {{ report.summary.independently_verified_count }}</li>
+    <li>Written only or weaker: {{ report.summary.written_only_high_priority_count }} high-priority controls</li>
+  </ul>
+
+  <h2>Dimension coverage</h2>
+  <table>
+    <thead><tr><th>Dimension</th><th>Controls</th><th>Operational</th><th>Independent</th><th>Written only</th><th>Absent</th></tr></thead>
+    <tbody>
+    {% for item in report.dimensions %}
+      <tr><td>{{ item.label }}</td><td>{{ item.control_count }}</td><td>{{ item.operationally_evidenced_count }}</td><td>{{ item.independently_verified_count }}</td><td>{{ item.documented_only_count }}</td><td>{{ item.absent_count }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Exit controls</h2>
+  <table>
+    <thead><tr><th>Dimension</th><th>Control</th><th>Grade</th><th>Rationale</th><th>Artifacts</th></tr></thead>
+    <tbody>
+    {% for item in report.controls %}
+      <tr>
+        <td>{{ item.dimension }}</td>
+        <td>{{ item.label }}</td>
+        <td class="{{ item.grade.value }}"><code>{{ item.grade.value }}</code></td>
+        <td>{{ item.rationale }}{% if item.requires_human_confirmation %}<br><strong>Human confirmation required.</strong>{% endif %}</td>
+        <td>{% for artifact in item.supporting_artifacts %}<code>{{ artifact }}</code>{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% if report.warnings %}
+  <h2>Warnings</h2>
+  <ul>{% for item in report.warnings %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if report.evidence_requests %}
+  <h2>Evidence requests</h2>
+  <ul>{% for item in report.evidence_requests %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <h2>Claim boundary</h2>
+  <p class="muted">{{ report.disclaimer }}</p>
+</main>
+</body>
+</html>

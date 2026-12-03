@@ -157,7 +157,7 @@ REQUIRED_SUBSYSTEMS = (
 )
 CALIBRATED_STATUSES = {"calibrated", "externally_validated"}
 PROVISIONAL_STATUSES = {"provisional_source_adjudicated_20_case"}
-PLATFORM_VERSION = "1.0.1"
+PLATFORM_VERSION = "1.1.0"
 
 
 def evaluate_platform_status() -> PlatformStatus:

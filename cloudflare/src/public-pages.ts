@@ -102,13 +102,13 @@ export const landingPage = page(
     <h2>Five products, one evidence architecture</h2>
     <div class="grid">
       <div class="card product-card">
-        <p class="product-meta">Hosted audit · v0.6.5 · US$99/month</p>
+        <p class="product-meta">Review · Monitor · Exit · v0.7.0 · from US$99/month</p>
         <h3>AI Alignment Revisability Audit</h3>
         <p>Review revision authority, rollback, oversight, affected-party safeguards and operating evidence across 28 written AI-governance controls.</p>
         <p class="card-actions"><a href="/ai-revisability-audit">See the AI audit</a></p>
       </div>
       <div class="card product-card">
-        <p class="product-meta">Hosted audit · v0.6.5 · US$29/month</p>
+        <p class="product-meta">Hosted audit · v0.7.0 · US$29/month</p>
         <h3>ESG Commitment Audit</h3>
         <p>Extract sustainability and climate commitments with page evidence, then test whether they are observable, enforceable and revisable.</p>
         <p class="card-actions"><a href="/esg-commitment-audit">See the ESG audit</a></p>
@@ -116,19 +116,19 @@ export const landingPage = page(
     </div>
     <div class="grid">
       <div class="card product-card">
-        <p class="product-meta">Open foundation · v1.0.1</p>
+        <p class="product-meta">Open foundation · v1.1.0</p>
         <h3>CRE-OS</h3>
         <p>Keep evidence, uncertainty, six ICS metrics, constraints, decisions and version history in one reproducible Python contract.</p>
         <p class="card-actions"><a href="/cre-os">See the CRE-OS platform</a></p>
       </div>
       <div class="card product-card">
-        <p class="product-meta">Institutional platform · v0.2.1</p>
+        <p class="product-meta">Institutional platform · v0.3.0</p>
         <h3>DS-EOS</h3>
         <p>Structure planetary-protection, cosmic-impact, reversibility, fairness and review evidence before a deep-space action becomes irreversible.</p>
         <p class="card-actions"><a href="/ds-eos">See the DS-EOS platform</a></p>
       </div>
       <div class="card product-card">
-        <p class="product-meta">Open protocol · v0.1.1</p>
+        <p class="product-meta">Open protocol · v0.2.0</p>
         <h3>FCP-Stack</h3>
         <p>Organise signal review, biosignature assessment, translation uncertainty, public response and international coordination.</p>
         <p class="card-actions"><a href="/fcp-stack">See the FCP-Stack protocol</a></p>
@@ -139,7 +139,7 @@ export const landingPage = page(
       <table class="data-table responsive">
         <thead><tr><th>Product</th><th>Product type</th><th>Commercial route</th></tr></thead>
         <tbody>
-          <tr><td data-label="Product">AI Alignment Revisability Audit</td><td data-label="Product type">Hosted audit and Codex/Claude MCP plugin</td><td data-label="Commercial route">US$99/month founding subscription</td></tr>
+          <tr><td data-label="Product">AI Alignment Revisability Audit</td><td data-label="Product type">Review, continuous Monitor, Exit Assurance and Codex/Claude MCP plugin</td><td data-label="Commercial route">From US$99/month</td></tr>
           <tr><td data-label="Product">ESG Commitment Audit</td><td data-label="Product type">Hosted audit and Codex/Claude MCP plugin</td><td data-label="Commercial route">US$29/month founding subscription</td></tr>
           <tr><td data-label="Product">CRE-OS</td><td data-label="Product type">Open Python foundation</td><td data-label="Commercial route">Integration, connectors, certification, SLA and OEM support</td></tr>
           <tr><td data-label="Product">DS-EOS</td><td data-label="Product type">Institutional decision platform</td><td data-label="Commercial route">Paid pilot, annual licence and expert review</td></tr>
@@ -147,7 +147,7 @@ export const landingPage = page(
         </tbody>
       </table>
     </div>
-    <p>Each hosted audit plan provides one organisation and one shared API key. Policy documents may be up to 100 pages and 50 MB. Evidence-pack ZIPs may be up to 100 MB with at most 200 MB of uncompressed content. Raw uploads are deleted after success or final failure; hosted reports are retained for seven days. The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started.</p>
+    <p>Each hosted audit plan provides one organisation and one shared API key. Review documents may be up to 100 pages and 50 MB. Evidence and exit-assurance ZIPs may be up to 100 MB with at most 200 MB of uncompressed content. Monitor requests are limited to two 10 MB snapshots in a 30 MB request. Raw uploads are deleted after success or final failure; hosted reports are retained for seven days. The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started.</p>
     <h2>How to start</h2>
     <ol>
       <li>Choose the AI or ESG product on Gumroad and keep the license key from the receipt.</li>
@@ -183,7 +183,8 @@ export const esgCommitmentPage = page(
       <a class="button secondary" href="/activate">Activate a purchased licence</a>
       <a class="button secondary" href="/workspace?mode=commitment">Open the workbench</a>
     </div>
-    <p class="notice"><strong>Product type:</strong> hosted audit service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.6.5.</p>
+    <p class="notice"><strong>Product type:</strong> hosted audit service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.7.0.</p>
+    <p><strong>Product context for MIT-Arbiter:</strong> ESG evidence collection and assurance preparation. MIT-Arbiter is a shared governance module, not a separate product or AI Audit mode. It evaluates governance records and does not prove intent or operational safety.</p>
     <h2>What the audit produces</h2>
     <div class="grid">
       <div class="card product-card">
@@ -225,11 +226,12 @@ export const creOsPage = page(
     <h1>An evidence kernel for decisions that remain open to revision.</h1>
     <p>CRE-OS keeps evidence, six ICS metrics, uncertainty, constraints, decisions and version history in one reproducible Python contract.</p>
     <div class="actions">
-      <a class="button" href="https://github.com/ics-studies/cre-os/releases/tag/v1.0.1" rel="noopener">Download CRE-OS 1.0.1</a>
+      <a class="button" href="https://github.com/ics-studies/cre-os/releases/tag/v1.1.0" rel="noopener">Download CRE-OS 1.1.0</a>
       <a class="button secondary" href="https://github.com/ics-studies/cre-os/blob/main/docs/manual-en.pdf" rel="noopener">Read the English manual</a>
       <a class="button secondary" href="mailto:members@ics-studies.org?subject=CRE-OS%20integration">Discuss integration</a>
     </div>
-    <p class="notice"><strong>Product type:</strong> open Python foundation and commercial integration layer. <strong>Version:</strong> 1.0.1.</p>
+    <p class="notice"><strong>Product type:</strong> open Python foundation and commercial integration layer. <strong>Version:</strong> 1.1.0.</p>
+    <p><strong>Product context for MIT-Arbiter:</strong> Shared governance-record reference platform. MIT-Arbiter is a shared governance module, not a separate product or AI Audit mode. It evaluates governance records and does not prove intent or operational safety.</p>
     <h2>Platform components</h2>
     <div class="grid">
       <div class="card product-card">
@@ -246,7 +248,7 @@ export const creOsPage = page(
       </div>
     </div>
     <h2>Install the reference core</h2>
-    <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl"
+    <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
 ics-cre-os status</code></pre>
     <h2>Commercial route</h2>
     <p>CRE-OS is not a retail subscription. The reference implementation is open. Commercial work covers enterprise connectors, private extensions, certification, service levels and OEM support.</p>
@@ -267,11 +269,12 @@ export const dsEosPage = page(
     <h1>Deep-space decision support before an action becomes irreversible.</h1>
     <p>DS-EOS structures planetary-protection, cosmic-scale impact, reversibility, resource-fairness and institutional-review evidence in five interoperable modules.</p>
     <div class="actions">
-      <a class="button" href="https://github.com/ics-studies/ds-eos/releases/tag/v0.2.1" rel="noopener">Download DS-EOS 0.2.1</a>
+      <a class="button" href="https://github.com/ics-studies/ds-eos/releases/tag/v0.3.0" rel="noopener">Download DS-EOS 0.3.0</a>
       <a class="button secondary" href="https://github.com/ics-studies/ds-eos/blob/main/docs/manual-en.pdf" rel="noopener">Read the English manual</a>
       <a class="button secondary" href="mailto:members@ics-studies.org?subject=DS-EOS%20pilot">Request a pilot</a>
     </div>
-    <p class="notice"><strong>Product type:</strong> institutional deep-space decision platform. <strong>Version:</strong> 0.2.1 reference release.</p>
+    <p class="notice"><strong>Product type:</strong> institutional deep-space decision platform. <strong>Version:</strong> 0.3.0 reference release.</p>
+    <p><strong>Product context for MIT-Arbiter:</strong> Decision support under deep uncertainty. MIT-Arbiter is a shared governance module, not a separate product or AI Audit mode. It evaluates governance records and does not prove intent or operational safety.</p>
     <h2>Review modules</h2>
     <div class="table-wrap">
       <table class="data-table">
@@ -286,8 +289,8 @@ export const dsEosPage = page(
       </table>
     </div>
     <h2>Install the reference release</h2>
-    <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl"
-python -m pip install --no-deps "https://github.com/ics-studies/ds-eos/releases/download/v0.2.1/ics_ds_eos-0.2.1-py3-none-any.whl"
+    <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/ds-eos/releases/download/v0.3.0/ics_ds_eos-0.3.0-py3-none-any.whl"
 ds-eos status</code></pre>
     <h2>Commercial route</h2>
     <p>Institutional pilots, annual licences, mission or project assessment, expert review and professional services are available by written agreement.</p>
@@ -308,11 +311,12 @@ export const fcpStackPage = page(
     <h1>An open protocol for acting under first-contact uncertainty.</h1>
     <p>FCP-Stack links signal assessment, biosignature review, cross-species translation, institutional response and international coordination without declaring that contact occurred.</p>
     <div class="actions">
-      <a class="button" href="https://github.com/ics-studies/fcp-stack/releases/tag/v0.1.1" rel="noopener">Download FCP-Stack 0.1.1</a>
+      <a class="button" href="https://github.com/ics-studies/fcp-stack/releases/tag/v0.2.0" rel="noopener">Download FCP-Stack 0.2.0</a>
       <a class="button secondary" href="https://github.com/ics-studies/fcp-stack/blob/main/docs/manual-en.pdf" rel="noopener">Read the English manual</a>
       <a class="button secondary" href="mailto:members@ics-studies.org?subject=FCP-Stack%20exercise">Discuss an exercise</a>
     </div>
-    <p class="notice"><strong>Product type:</strong> open protocol and paid exercise infrastructure. <strong>Version:</strong> 0.1.1.</p>
+    <p class="notice"><strong>Product type:</strong> open protocol and paid exercise infrastructure. <strong>Version:</strong> 0.2.0.</p>
+    <p><strong>Product context for MIT-Arbiter:</strong> First-contact signal review and response coordination. MIT-Arbiter is a shared governance module, not a separate product or AI Audit mode. It evaluates governance records and does not prove intent or operational safety.</p>
     <h2>Protocol modules</h2>
     <div class="grid">
       <div class="card product-card">
@@ -329,8 +333,8 @@ export const fcpStackPage = page(
       </div>
     </div>
     <h2>Install the reference protocol</h2>
-    <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl"
-python -m pip install --no-deps "https://github.com/ics-studies/fcp-stack/releases/download/v0.1.1/ics_fcp_stack-0.1.1-py3-none-any.whl"
+    <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/fcp-stack/releases/download/v0.2.0/ics_fcp_stack-0.2.0-py3-none-any.whl"
 fcp-stack status</code></pre>
     <h2>Commercial route</h2>
     <p>Simulation, tabletop exercises, training, certification, institutional support and custom implementation are available separately from the open protocol.</p>
@@ -349,7 +353,7 @@ export const aiRevisabilityPage = page(
   `<article>
     <p class="eyebrow">ICS-TEC / AI ALIGNMENT REVISABILITY</p>
     <h1>Can an AI system's rules be changed, challenged, and reversed?</h1>
-    <p>AI Alignment Revisability Audit reviews the written authorities, revision routes, version history, rollback controls, oversight, and affected-party safeguards around an AI policy, constitution, model card, or governance framework. Version 0.6.5 identifies the document type and gives source evidence different roles by section.</p>
+    <p>AI Alignment Revisability Audit reviews written authority and rollback controls, monitors material policy or model changes, and tests whether supplier exit, suspension, takeover and recovery can be evidenced. One product supports single systems, vendor portfolios and multi-agent systems through the MIT-Arbiter governance module.</p>
     <div class="actions">
       <a class="button" href="https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit" rel="noopener">View the founding plan on Gumroad</a>
       <a class="button secondary" href="/ai-revisability-audit/activate">Activate a purchased license</a>
@@ -357,7 +361,8 @@ export const aiRevisabilityPage = page(
       <a class="button secondary" href="/ai-revisability-audit/sample">Open a public sample</a>
       <a class="button secondary" href="https://github.com/ics-studies/ai-alignment-revisability-audit/blob/main/docs/manual-en.pdf" rel="noopener">Read the English manual</a>
     </div>
-    <p class="notice"><strong>Product type:</strong> hosted audit service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.6.5. <strong>Scope boundary:</strong> this is a document and evidence review, not a model safety test, legal-compliance finding, certification, measurement of hidden intent, or proof that an AI system is aligned.</p>
+    <p class="notice"><strong>Product type:</strong> hosted review service and Codex/Claude MCP plugin. <strong>Version:</strong> 0.7.0. <strong>Scope boundary:</strong> the product reviews documents and evidence; it does not certify model safety, legal compliance, audit assurance, supplier exit, or successful rollback.</p>
+    <p><strong>Product context for MIT-Arbiter:</strong> AI alignment, oversight and exit assurance. MIT-Arbiter is a shared governance module, not a separate product or AI Audit mode. It evaluates governance records and does not prove intent or operational safety.</p>
 
     <h2>What the audit reviews</h2>
     <div class="grid">
@@ -367,12 +372,20 @@ export const aiRevisabilityPage = page(
       <div class="card"><strong>Document-aware evidence</strong><p>Headings and contents are excluded; model-card version, feedback, evaluation and limitation language is read with the correct section context.</p></div>
     </div>
 
+    <h2>Three connected modes</h2>
+    <div class="grid">
+      <div class="card"><strong>Review</strong><p>Check written authority, revision, appeal, version history, rollback, oversight and submitted evidence.</p></div>
+      <div class="card"><strong>Monitor</strong><p>Compare approved snapshots and map material changes to affected controls and evidence requests.</p></div>
+      <div class="card"><strong>Exit Assurance</strong><p>Distinguish written rights from tested export, deletion, substitution, shutdown, human takeover and rollback evidence.</p></div>
+      <div class="card"><strong>MIT-Arbiter module</strong><p>Apply multi-agent scope across all three modes for authority graphs, delegation, responsibility, tool permissions and graph rollback.</p></div>
+    </div>
+
     <h2>Industry profiles</h2>
     <div class="table-wrap">
       <table class="data-table">
         <thead><tr><th>Profile</th><th>Additional controls</th></tr></thead>
         <tbody>
-          <tr><td>General AI governance</td><td>28 core written controls.</td></tr>
+          <tr><td>General AI governance</td><td>28 core written controls; 38 with the MIT-Arbiter multi-agent scope.</td></tr>
           <tr><td>News media</td><td>Content provenance and editorial correction or retraction.</td></tr>
           <tr><td>Advertising</td><td>Client disclosure and rights, consent, and usage evidence.</td></tr>
           <tr><td>Insurance</td><td>Adverse-action explanation and independent human review.</td></tr>
@@ -385,14 +398,14 @@ export const aiRevisabilityPage = page(
     <p>The review distinguishes <strong>absent</strong>, <strong>asserted only</strong>, <strong>documented</strong>, <strong>contradicted</strong>, <strong>operationally evidenced</strong>, and <strong>independently verified</strong> controls. The hosted text engine currently establishes text evidence; operation records and independent verification require separate artifacts and human review.</p>
 
     <h2>Continuous review</h2>
-    <p>Single documents can be compared with a previous version and a sealed evidence pack can be uploaded to verify dates, issuers, hashes, artifact compatibility, and proposed E2/E3/E4 grade upgrades. Every operational or independent grade proposal requires human confirmation.</p>
+    <p>Review documents and versions, compare policy or model-card snapshots, and assess sealed evidence packs or exit-assurance packages. Operational and independent evidence proposals always require human confirmation.</p>
 
     <h2>Commercial plan</h2>
-    <p>The AI Alignment Revisability Audit is a separate <strong>US$99/month</strong> founding subscription supplied through Gumroad. It includes one organization, one shared API key, up to 100 audited policy or evidence-pack jobs per month, 100 pages and 50 MB per policy document, a 100 MB evidence-pack ZIP containing at most 200 MB of uncompressed content, and seven-day hosted report retention. The founding price is limited to the first 20 customer organizations. The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started.</p>
+    <p>The Founding Review subscription remains <strong>US$99/month</strong> for the first 20 customer organizations and preserves the original 100-job allowance. The approved product ladder is Professional at US$249/month for Review and Monitor, Assurance at US$499/month for Review, Monitor, operational evidence and multi-agent Exit Assurance, and Enterprise from US$1,500/month for connectors and private deployment. Only currently published checkout plans may be purchased; additional plans are activated after release and entitlement verification.</p>
     <p>The local CLI, benchmark and evidence-pack implementation remain open source under the repository licences.</p>
 
     <h2>Validation</h2>
-    <p>The v0.6.4 frozen gate remains the AI-document baseline: 112 decisions across NIST AI RMF 1.0, a formal policy, Meta Llama 3.2 and the held-out Mistral 7B Instruct v0.3 model card. It passes at 100% exact-grade accuracy, positive precision, positive recall and evidence coverage. This deterministic external-document gate is not an independent audit opinion.</p>
+    <p>The v0.6.4 frozen document gate remains the AI Review baseline: 112 decisions across NIST AI RMF 1.0, a formal policy, Meta Llama 3.2 and the held-out Mistral 7B Instruct v0.3 model card. Monitor and Exit Assurance use separate deterministic regression fixtures. None of these tests is an independent audit opinion.</p>
 
     <nav>
       <a href="/">Home</a>
@@ -518,6 +531,15 @@ export const workspacePage = page(
           <option value="industrial_design">Industrial design</option>
         </select>
       </p>
+      <p id="scope-field" hidden>
+        <label for="governance-scope">AI governance scope</label>
+        <select id="governance-scope">
+          <option value="single_system">Single AI system</option>
+          <option value="vendor_portfolio">Vendor or model portfolio</option>
+          <option value="multi_agent">Multi-agent system · MIT-Arbiter</option>
+        </select>
+      </p>
+      <p class="muted">Monitor and Exit Assurance are available through the AI plugin and hosted API in this local implementation checkpoint. Choose a governance scope inside the selected AI workflow; MIT-Arbiter is not a fourth mode.</p>
     </section>
 
     <section aria-labelledby="upload-heading">
@@ -579,6 +601,8 @@ export const workspacePage = page(
     const weightField = $("weight-field");
     const profileField = $("profile-field");
     const reviewProfile = $("review-profile");
+    const scopeField = $("scope-field");
+    const governanceScope = $("governance-scope");
     const modeNote = $("mode-note");
     let apiKey = sessionStorage.getItem(STORAGE_KEY) || "";
     let selectedFile = null;
@@ -755,6 +779,7 @@ export const workspacePage = page(
       const evidencePack = mode === "evidence-pack";
       weightField.hidden = mode !== "commitment";
       profileField.hidden = mode !== "ai-revisability";
+      scopeField.hidden = mode !== "ai-revisability";
       fileInput.accept = evidencePack ? ".zip" : ".pdf,.docx,.txt,.md,.markdown,.html,.htm";
       fileHelp.textContent = evidencePack
         ? "ZIP containing one manifest.yaml plus policy and evidence files · maximum 100 MB compressed and 200 MB uncompressed"
@@ -797,7 +822,9 @@ export const workspacePage = page(
         escapeHtml(reportLabel) +
         '</p><h2>' + escapeHtml(report.document.filename) + '</h2>' +
         '<p class="muted">Generated ' + escapeHtml(report.generated_at) +
-        ' · SHA-256 ' + escapeHtml(report.document.sha256) + '</p></div>';
+        ' · SHA-256 ' + escapeHtml(report.document.sha256) +
+        (report.scope ? ' · Scope ' + escapeHtml(report.scope) : '') +
+        '</p></div>';
     }
 
     function renderGovernanceReport(report) {
@@ -1048,7 +1075,8 @@ export const workspacePage = page(
             "X-ESG-Filename": encodeURIComponent(selectedFile.name),
             "X-ESG-Weights": mode === "commitment" ? $("weights").value : "default",
             "X-ESG-Mode": mode,
-            "X-ESG-Profile": mode === "ai-revisability" ? reviewProfile.value : "general"
+            "X-ESG-Profile": mode === "ai-revisability" ? reviewProfile.value : "general",
+            "X-ESG-Scope": mode === "ai-revisability" ? governanceScope.value : "single_system"
           },
           body: selectedFile
         });
@@ -1243,7 +1271,7 @@ export const privacyPage = page(
     <h2>3. Information we process</h2>
     <ul>
       <li>Account and activation data: organization name, plan, license status, usage period, API-key prefix and an irreversible API-key hash.</li>
-      <li>Submitted content: uploaded PDF, DOCX, TXT, Markdown, HTML or evidence-pack ZIP files; file metadata; extracted text; evidence locations; generated reports and job status.</li>
+      <li>Submitted content: uploaded PDF, DOCX, TXT, Markdown, HTML, Monitor JSON or evidence/exit-assurance ZIP files; file metadata; extracted text; evidence locations; generated reports and job status.</li>
       <li>Billing identifiers: Gumroad customer, sale, subscription, refund, cancellation and webhook identifiers. License keys are encrypted before storage when needed for status checks.</li>
       <li>Technical data: request time, coarse region, error and performance logs, security events, IP-derived network information and device/browser information made available by the network or browser.</li>
       <li>Support communications that you send to us.</li>
@@ -1306,7 +1334,7 @@ export const termsPage = page(
     <p>By purchasing, activating or using the service, you agree to these terms. You must be at least 18 and, when acting for an organisation, authorised to bind that organisation. If you do not agree, do not use the service.</p>
 
     <h2>3. Service scope</h2>
-    <p>AI Alignment Revisability Audit reviews written AI policies, governance documents, model or system documentation and submitted evidence packs. ESG Commitment Audit extracts sustainability or climate commitments and assesses their observable, enforceable and revisable structure. Outputs may be incomplete, uncertain or wrong and must be reviewed against the source.</p>
+    <p>AI Alignment Revisability Audit reviews written AI governance, compares approved snapshots, and assesses submitted evidence or exit-assurance packs. Monitor output identifies textual change and evidence prompts; Exit Assurance distinguishes written rights from tested operating evidence. ESG Commitment Audit extracts sustainability or climate commitments and assesses their observable, enforceable and revisable structure. Outputs may be incomplete, uncertain or wrong and must be reviewed against the source.</p>
     <p>The service is document-analysis and decision-support software. It is not a statutory audit, assurance engagement, model-safety evaluation, legal opinion, tax or investment advice, compliance certificate, due-diligence conclusion or finding of misconduct.</p>
 
     <h2>4. Account, license and API key</h2>
@@ -1328,7 +1356,7 @@ export const termsPage = page(
     <h2 id="refunds">9. Prices, renewals, cancellation and refunds</h2>
     <p>Current public founding prices are US$99 per month for AI Alignment Revisability Audit and US$29 per month for ESG Commitment Audit, each limited to the first 20 customer organisations while capacity remains. Each plan includes up to 100 jobs per month and the limits stated on the product page. Taxes are displayed or collected according to the checkout process.</p>
     <p>Subscriptions renew monthly until cancelled. Cancel future renewal through the Gumroad purchase or library page. Cancellation stops the next renewal; access continues through the end of the paid billing period unless the account is separately suspended for misuse, security or legal reasons.</p>
-    <p>The first paid subscription includes a 14-day fair-use refund guarantee. A full refund is available when the request is made within 14 days of the initial purchase, no more than two non-failed audit jobs have been accepted for processing, and no evidence-pack review has started. Acceptance of a third non-failed audit job, or acceptance of an evidence-pack review, ends refund eligibility. Jobs that fail because of an ICS system error do not count toward the limit and restore the used quota. Uploaded customer content and completed reports are not a basis for withholding a refund that is otherwise eligible under this policy.</p>
+    <p>The first paid subscription includes a 14-day fair-use refund guarantee. A full refund is available when the request is made within 14 days of the initial purchase, no more than two non-failed audit jobs have been accepted for processing, and no evidence-pack, Monitor or Exit Assurance review has started. Acceptance of a third non-failed audit job, or acceptance of an evidence, Monitor or Exit review, ends refund eligibility. Jobs that fail because of an ICS system error do not count toward the limit and restore the used quota. Uploaded customer content and completed reports are not a basis for withholding a refund that is otherwise eligible under this policy.</p>
     <p>Evidence-pack reviews, bespoke professional services and separately signed work may have different written acceptance and cancellation terms. Nothing in these terms removes a refund, cancellation, conformity, withdrawal or other right that applicable consumer law does not allow us to exclude.</p>
 
     <h2>10. Availability, changes and termination</h2>
@@ -1399,7 +1427,7 @@ export function activationPageFor(product: "esg" | "ai"): string {
     </form>
     <div id="result" aria-live="polite" style="margin-top:24px"></div>
     <noscript><p class="notice">JavaScript is required for secure activation.</p></noscript>
-    <p class="muted">The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started. Read the <a href="${offer.productPath}">product scope</a> and <a href="/terms#refunds">refund terms</a> before purchase.</p>
+    <p class="muted">The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence, Monitor or Exit Assurance review has started. Read the <a href="${offer.productPath}">product scope</a> and <a href="/terms#refunds">refund terms</a> before purchase.</p>
     <nav><a href="${offer.productPath}">Return to product</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav>
   </article>
   <script>

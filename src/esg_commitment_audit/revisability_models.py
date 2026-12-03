@@ -1,14 +1,15 @@
 from __future__ import annotations
 
 from datetime import datetime
-from enum import Enum
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from ics_cre_os.models import EvidenceGrade
+
 from .models import DocumentSummary, EvidenceSpan
 
-REVISABILITY_REPORT_VERSION = "0.6.0"
+REVISABILITY_REPORT_VERSION = "0.7.0"
 REVISABILITY_METHODOLOGY_VERSION = "RFP-AI-revisability-document-v0.3.0"
 
 ReviewProfile = Literal[
@@ -18,6 +19,18 @@ ReviewProfile = Literal[
     "insurance",
     "industrial_design",
 ]
+
+GovernanceScope = Literal[
+    "single_system",
+    "vendor_portfolio",
+    "multi_agent",
+]
+
+GOVERNANCE_SCOPE_LABELS: dict[GovernanceScope, str] = {
+    "single_system": "Single AI system",
+    "vendor_portfolio": "Vendor or model portfolio",
+    "multi_agent": "Multi-agent system",
+}
 
 DocumentKind = Literal[
     "policy",
@@ -58,16 +71,6 @@ class RevisabilityEvidence(EvidenceSpan):
     evidence_role: EvidenceRole = "general"
     match_score: int = 0
     match_reason: str | None = None
-
-
-class EvidenceGrade(str, Enum):
-    ABSENT = "absent"
-    ASSERTED = "asserted"
-    DOCUMENTED = "documented"
-    OPERATIONALLY_EVIDENCED = "operationally_evidenced"
-    INDEPENDENTLY_VERIFIED = "independently_verified"
-    CONTRADICTED = "contradicted"
-    NOT_ASSESSABLE = "not_assessable"
 
 
 class RevisabilityCheck(BaseModel):
@@ -113,4 +116,6 @@ class RevisabilityReport(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     recommendations: list[str] = Field(default_factory=list)
     evidence_requests: list[str] = Field(default_factory=list)
+    scope: GovernanceScope = "single_system"
+    scope_label: str = "Single AI system"
     disclaimer: str

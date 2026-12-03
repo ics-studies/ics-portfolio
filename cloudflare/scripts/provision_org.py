@@ -19,6 +19,8 @@ def main() -> int:
             "starter",
             "founding-team",
             "ai-founding-team",
+            "ai-professional",
+            "ai-assurance",
             "pro",
             "enterprise",
         ),
@@ -59,7 +61,7 @@ def main() -> int:
         headers={
             "Content-Type": "application/json",
             "X-ESG-Admin-Token": admin_token,
-            "User-Agent": "esg-commitment-audit-provisioner/0.6.4",
+            "User-Agent": "esg-commitment-audit-provisioner/0.7.0",
         },
     )
     with urllib.request.urlopen(request, timeout=60) as response:

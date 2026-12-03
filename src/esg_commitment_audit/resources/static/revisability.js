@@ -4,6 +4,7 @@ const fileInput = document.querySelector("#file-input");
 const selectedFile = document.querySelector("#selected-file");
 const textInput = document.querySelector("#text-input");
 const profile = document.querySelector("#profile");
+const scope = document.querySelector("#scope");
 const statusLine = document.querySelector("#status-line");
 const errorPanel = document.querySelector("#error-panel");
 const results = document.querySelector("#results");
@@ -181,6 +182,7 @@ uploadForm.addEventListener("submit", async (event) => {
   const data = new FormData();
   data.append("file", file);
   data.append("profile", profile.value);
+  data.append("scope", scope.value);
   await sendRequest(
     "/api/revisability",
     { method: "POST", body: data },
@@ -204,6 +206,7 @@ textForm.addEventListener("submit", async (event) => {
         text,
         filename: "pasted-ai-policy.txt",
         profile: profile.value,
+        scope: scope.value,
       }),
     },
     "正在审查粘贴文本…",

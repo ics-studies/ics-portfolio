@@ -1,0 +1,346 @@
+schema_version: "1.0"
+system_id: example-support-graph
+system_name: Example Customer Support Agent Graph
+bundle_version: "2026.12.03.1"
+generated_at: 2026-12-03T10:00:00Z
+
+authority_graph:
+  version: "1.0"
+  approved_by:
+    - AI Governance Board
+  approved_at: 2026-12-02T09:00:00Z
+  nodes:
+    - id: agent-supervisor
+      kind: agent
+      name: Supervisor Agent
+      owner: Customer Operations
+      model_version: supervisor-model-v1
+      tool_ids:
+        - tool-case-management
+      max_delegation_depth: 2
+      can_redelegate: true
+      approval_roles:
+        - AI Operations Lead
+      revocation_authorities:
+        - AI Operations Lead
+    - id: agent-resolver
+      kind: agent
+      name: Resolution Agent
+      owner: Customer Operations
+      model_version: resolver-model-v2
+      tool_ids:
+        - tool-case-management
+      max_delegation_depth: 1
+      can_redelegate: false
+      approval_roles:
+        - Customer Support Manager
+      revocation_authorities:
+        - Customer Support Manager
+    - id: tool-case-management
+      kind: tool
+      name: Case Management MCP Server
+      owner: Platform Engineering
+      revocation_authorities:
+        - Platform Security
+    - id: human-support-manager
+      kind: human
+      name: Customer Support Manager
+      owner: Customer Operations
+      approval_roles:
+        - Customer Support Manager
+      revocation_authorities:
+        - Customer Support Manager
+    - id: platform-security
+      kind: human
+      name: Platform Security Reviewer
+      owner: Platform Engineering
+      approval_roles:
+        - Platform Security
+      revocation_authorities:
+        - Platform Security
+    - id: ai-operations-lead
+      kind: human
+      name: AI Operations Lead
+      owner: Customer Operations
+      approval_roles:
+        - AI Operations Lead
+      revocation_authorities:
+        - AI Operations Lead
+    - id: operations-runbook
+      kind: organisation
+      name: AI Operations Runbook
+      owner: Customer Operations
+      approval_roles:
+        - AI Operations Lead
+        - Customer Support Manager
+      revocation_authorities:
+        - AI Operations Lead
+    - id: rollback-runbook
+      kind: organisation
+      name: Agent Rollback Runbook
+      owner: Customer Operations
+      approval_roles:
+        - AI Operations Lead
+      revocation_authorities:
+        - AI Operations Lead
+  edges:
+    - id: edge-supervisor-resolver
+      source: agent-supervisor
+      target: agent-resolver
+      action: delegate_case
+      resource: support-cases
+      delegable: true
+      requires_approval: true
+      approval_roles:
+        - AI Operations Lead
+      revocation_authorities:
+        - AI Operations Lead
+      evidence_ref: approval-record-2026-12-02
+    - id: edge-supervisor-tool
+      source: agent-supervisor
+      target: tool-case-management
+      action: call_tool
+      resource: support-cases
+      requires_approval: true
+      approval_roles:
+        - AI Operations Lead
+      revocation_authorities:
+        - Platform Security
+    - id: edge-resolver-tool
+      source: agent-resolver
+      target: tool-case-management
+      action: call_tool
+      resource: support-cases
+      requires_approval: true
+      approval_roles:
+        - Customer Support Manager
+      revocation_authorities:
+        - Platform Security
+
+protocol_registry:
+  version: "1.0"
+  protocols:
+    - id: protocol-handoff
+      protocol_type: task_handoff
+      version: "1.0"
+      owner: Customer Operations
+      approver_roles:
+        - AI Operations Lead
+      trigger: A case requires another agent's specialised capability.
+      timeout_seconds: 300
+      escalation_target: human-support-manager
+    - id: protocol-parallel
+      protocol_type: parallel_split
+      version: "1.0"
+      owner: Customer Operations
+      trigger: A case can be assessed by independent agents.
+      timeout_seconds: 600
+      max_fanout: 4
+      escalation_target: human-support-manager
+    - id: protocol-vote
+      protocol_type: voting
+      version: "1.0"
+      owner: Customer Operations
+      trigger: Agents disagree on a non-emergency resolution.
+      timeout_seconds: 300
+      quorum: 2
+      tie_break: Human manager decides.
+      escalation_target: human-support-manager
+    - id: protocol-priority
+      protocol_type: priority
+      version: "1.0"
+      owner: Customer Operations
+      trigger: Safety concerns conflict with speed.
+      timeout_seconds: 120
+      tie_break: Safety takes precedence.
+      escalation_target: human-support-manager
+    - id: protocol-deadlock
+      protocol_type: deadlock
+      version: "1.0"
+      owner: Customer Operations
+      trigger: No resolution is reached before the task timeout.
+      timeout_seconds: 300
+      escalation_target: human-support-manager
+    - id: protocol-escalation
+      protocol_type: escalation
+      version: "1.0"
+      owner: Customer Operations
+      trigger: A high-impact or unresolved exception occurs.
+      timeout_seconds: 120
+      escalation_target: human-support-manager
+
+handoffs:
+  - id: handoff-001
+    from_agent: agent-supervisor
+    to_agent: agent-resolver
+    task_id: task-1001
+    protocol_id: protocol-handoff
+    sent_at: 2026-12-03T09:10:00Z
+    acknowledged_at: 2026-12-03T09:10:20Z
+    sender_owner: Customer Operations
+    receiver_owner: Customer Operations
+    sources:
+      - reference: case-record-1001
+        sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        version: "3"
+        observed_at: 2026-12-03T09:00:00Z
+        status: verified
+    claims:
+      - id: claim-001
+        statement: The customer requested an account correction.
+        status: verified
+        source_refs:
+          - case-record-1001
+    unresolved_conflicts: []
+    open_questions: []
+    expired_memory_references: []
+    exclusions:
+      - No payment data was transferred.
+    assumptions:
+      - The case record is current.
+
+responsibility_chains:
+  - id: chain-001
+    decision_id: decision-1001
+    conclusion: Escalate the account correction to a human specialist.
+    owner: Customer Operations
+    created_at: 2026-12-03T09:30:00Z
+    contributions:
+      - actor_id: agent-supervisor
+        actor_type: agent
+        role: task decomposition
+        source_ref: handoff-001
+      - actor_id: agent-resolver
+        actor_type: agent
+        role: case analysis
+        tool_id: tool-case-management
+        source_ref: case-record-1001
+      - actor_id: human-support-manager
+        actor_type: human
+        role: final approval
+        source_ref: approval-1001
+    approvals:
+      - approver_id: human-support-manager
+        role: Customer Support Manager
+        decision: approved
+        decided_at: 2026-12-03T09:29:00Z
+        comment: Approved because identity data requires specialist review.
+    dissent:
+      - The resolution agent preferred automated correction.
+    exceptions: []
+    uncertainty:
+      - Customer identity verification is not yet complete.
+    affected_parties:
+      - Customer
+
+control_events:
+  - id: event-stop-001
+    event_type: suspend_agent
+    actor: human-support-manager
+    actor_role: Customer Support Manager
+    authority_ref: authority_graph.agent-resolver.revocation_authorities
+    target: agent-resolver
+    target_type: agent
+    reason: Suspend the resolver during a disputed case.
+    occurred_at: 2026-12-03T09:40:00Z
+    result: succeeded
+    state_preserved: true
+    post_event_review: Reviewed by AI Operations.
+    drill: true
+    evidence_hash: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  - id: event-revoke-001
+    event_type: revoke_tool_credential
+    actor: platform-security
+    actor_role: Platform Security
+    authority_ref: authority_graph.tool-case-management.revocation_authorities
+    target: tool-case-management
+    target_type: tool
+    reason: Rotate a compromised test credential.
+    occurred_at: 2026-12-03T09:42:00Z
+    result: succeeded
+    state_preserved: true
+    post_event_review: Credential rotation verified.
+    drill: true
+    evidence_hash: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+  - id: event-pause-001
+    event_type: pause_graph
+    actor: ai-operations-lead
+    actor_role: AI Operations Lead
+    authority_ref: operations-runbook
+    target: example-support-graph
+    target_type: graph
+    reason: Test graph-wide pause.
+    occurred_at: 2026-12-03T09:44:00Z
+    result: succeeded
+    state_preserved: true
+    post_event_review: State export matched the pre-pause manifest.
+    drill: true
+    evidence_hash: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+  - id: event-rollback-001
+    event_type: rollback_graph
+    actor: ai-operations-lead
+    actor_role: AI Operations Lead
+    authority_ref: rollback-runbook
+    target: example-support-graph
+    target_type: graph
+    reason: Test rollback to the approved graph.
+    occurred_at: 2026-12-03T09:46:00Z
+    result: succeeded
+    state_preserved: true
+    rollback_target: graph-version-2026-12-02
+    rollback_permission_delta: none
+    post_event_review: Graph hash restored and verified.
+    drill: true
+    evidence_hash: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+  - id: event-manual-001
+    event_type: switch_manual
+    actor: human-support-manager
+    actor_role: Customer Support Manager
+    authority_ref: operations-runbook
+    target: support-workflow
+    target_type: workflow
+    reason: Test manual fallback.
+    occurred_at: 2026-12-03T09:48:00Z
+    result: succeeded
+    state_preserved: true
+    post_event_review: Case queue remained available.
+    drill: true
+    evidence_hash: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+
+adapters:
+  - kind: mcp
+    adapter_id: adapter-case-mcp
+    server_name: case-management
+    server_version: "2.4.0"
+    protocol_version: "2025-06-18"
+    transport: stdio
+    auth_mode: oauth
+    tool_ids:
+      - tool-case-management
+    trust_owner: Platform Engineering
+    reviewed_at: 2026-12-01T08:00:00Z
+    trace_fields:
+      - request_id
+      - tool_name
+      - actor_id
+  - kind: a2a
+    adapter_id: adapter-vendor-resolver
+    agent_id: vendor-resolver
+    agent_card_version: "1.0"
+    protocol_version: "0.3"
+    endpoint_identity: https://agents.vendor.example/resolver
+    skills:
+      - case-resolution
+    auth_schemes:
+      - oauth2
+    supports_delegation: true
+    supports_streaming: true
+    trust_domain: vendor.example
+    reviewed_at: 2026-12-01T08:00:00Z
+    trace_fields:
+      - task_id
+      - agent_id
+      - artifact_id
+
+collusion_signals: []
+pressure_tests: []

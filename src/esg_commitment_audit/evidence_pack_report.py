@@ -23,6 +23,7 @@ def render_evidence_pack_markdown(report: EvidencePackReport) -> str:
         f"- Organization: **{report.organization}**",
         f"- Review date: {report.reviewed_at.isoformat()}",
         f"- Profile: `{report.profile}`",
+        f"- Scope: `{report.scope}` ({report.scope_label})",
         f"- Base document: `{report.base_document}`",
         f"- Base SHA-256: `{report.base_document_sha256}`",
         "",

@@ -6,6 +6,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from ics_cre_os.mit_arbiter_cli import (
+    add_mit_arbiter_commands,
+    run_mit_arbiter_command,
+)
 from ics_cre_os.serialization import to_json
 
 from .cirb_space import (
@@ -49,7 +53,13 @@ from .status import evaluate_ds_eos_status
 
 
 def _load(path: str) -> dict[str, Any]:
-    raw = sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
+    if path == "-":
+        raw = sys.stdin.read()
+    else:
+        source = Path(path)
+        if not source.is_file():
+            raise ValueError(f"Input file not found: {source}")
+        raw = source.read_text(encoding="utf-8")
     value = json.loads(raw)
     if not isinstance(value, dict):
         raise TypeError("input JSON must be an object")
@@ -200,7 +210,10 @@ def main(argv: list[str] | None = None) -> int:
         command = commands.add_parser(name)
         command.add_argument("--input", required=True)
     commands.add_parser("status")
+    add_mit_arbiter_commands(commands, "ds-eos")
     args = parser.parse_args(argv)
+    if args.command == "mit-arbiter":
+        return run_mit_arbiter_command(args, "ds-eos")
     try:
         if args.command == "status":
             _render(evaluate_ds_eos_status())

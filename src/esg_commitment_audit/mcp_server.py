@@ -17,6 +17,8 @@ from .api import (
     audit_revisability_version_bytes,
     audit_text,
 )
+from .change_monitor import monitor_document_versions
+from .change_monitor_state import run_monitor_config
 from .core_bridge import (
     commitment_to_core,
     revisability_to_core,
@@ -24,10 +26,12 @@ from .core_bridge import (
     with_revisability_version_core,
 )
 from .evidence_pack import audit_evidence_pack_bundle
+from .exit_assurance import audit_exit_bundle
 from .ingest import SUPPORTED_EXTENSIONS
 from .report import report_to_dict
 from .revisability_report import revisability_report_to_dict
 from .revisability_version_report import version_trace_report_to_dict
+from .suite_models import suite_capabilities
 
 SERVER_NAME = "esg-commitment-audit"
 PROTOCOL_VERSION = "2025-06-18"
@@ -99,6 +103,15 @@ TOOLS = [
                     ],
                     "default": "general",
                 },
+                "scope": {
+                    "type": "string",
+                    "enum": [
+                        "single_system",
+                        "vendor_portfolio",
+                        "multi_agent",
+                    ],
+                    "default": "single_system",
+                },
             },
             "required": ["path"],
             "additionalProperties": False,
@@ -126,6 +139,15 @@ TOOLS = [
                         "industrial_design",
                     ],
                     "default": "general",
+                },
+                "scope": {
+                    "type": "string",
+                    "enum": [
+                        "single_system",
+                        "vendor_portfolio",
+                        "multi_agent",
+                    ],
+                    "default": "single_system",
                 },
             },
             "required": ["text"],
@@ -155,6 +177,15 @@ TOOLS = [
                     ],
                     "default": "general",
                 },
+                "scope": {
+                    "type": "string",
+                    "enum": [
+                        "single_system",
+                        "vendor_portfolio",
+                        "multi_agent",
+                    ],
+                    "default": "single_system",
+                },
             },
             "required": ["previous_path", "current_path"],
             "additionalProperties": False,
@@ -176,6 +207,99 @@ TOOLS = [
                 },
             },
             "required": ["path"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True},
+    },
+    {
+        "name": "monitor_source_snapshot",
+        "description": (
+            "Compare two local policy, model-card, contract or regulatory "
+            "snapshots and map textual changes to review controls."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "previous_path": {"type": "string"},
+                "current_path": {"type": "string"},
+                "source_id": {"type": "string", "default": "local-source"},
+                "source_label": {"type": "string", "default": "Local source"},
+                "profile": {
+                    "type": "string",
+                    "enum": [
+                        "general",
+                        "news_media",
+                        "advertising",
+                        "insurance",
+                        "industrial_design",
+                    ],
+                    "default": "general",
+                },
+                "scope": {
+                    "type": "string",
+                    "enum": [
+                        "single_system",
+                        "vendor_portfolio",
+                        "multi_agent",
+                    ],
+                    "default": "single_system",
+                },
+            },
+            "required": ["previous_path", "current_path"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True},
+    },
+    {
+        "name": "monitor_source_run",
+        "description": (
+            "Collect configured local or public HTTPS snapshots, persist local "
+            "monitor state, and create change reports."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "config_path": {"type": "string"},
+                "state_directory": {"type": "string"},
+            },
+            "required": ["config_path", "state_directory"],
+            "additionalProperties": False,
+        },
+        "annotations": {
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": False,
+            "openWorldHint": True,
+        },
+    },
+    {
+        "name": "assess_exit_pack",
+        "description": (
+            "Assess a local exit-assurance manifest, directory or ZIP and "
+            "distinguish written exit rights from operating evidence."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "string",
+                    "description": "Absolute path to a manifest, directory or ZIP",
+                }
+            },
+            "required": ["path"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True},
+    },
+    {
+        "name": "get_suite_capabilities",
+        "description": (
+            "Show Review, Monitor and Exit capabilities for the active hosted "
+            "plan, or all local capabilities when no API key is configured."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
             "additionalProperties": False,
         },
         "annotations": {"readOnlyHint": True},
@@ -334,6 +458,7 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             path.read_bytes(),
             path.name,
             profile=str(arguments.get("profile", "general")),
+            scope=str(arguments.get("scope", "single_system")),
         )
         return _tool_result(
             with_core_record(
@@ -349,6 +474,7 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             text,
             filename=str(arguments.get("filename", "ai-policy.txt")),
             profile=str(arguments.get("profile", "general")),
+            scope=str(arguments.get("scope", "single_system")),
         )
         return _tool_result(
             with_core_record(
@@ -368,6 +494,7 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             current_path.read_bytes(),
             current_path.name,
             profile=str(arguments.get("profile", "general")),
+            scope=str(arguments.get("scope", "single_system")),
         )
         return _tool_result(
             with_revisability_version_core(
@@ -382,6 +509,48 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             return _tool_error(f"File not found: {path}")
         report = audit_evidence_pack_bundle(path)
         return _tool_result(report.model_dump(mode="json"))
+    if name == "monitor_source_snapshot":
+        previous_path = Path(arguments["previous_path"])
+        current_path = Path(arguments["current_path"])
+        for path in (previous_path, current_path):
+            if not path.is_file():
+                return _tool_error(f"File not found: {path}")
+        report = monitor_document_versions(
+            previous_path.read_bytes(),
+            previous_path.name,
+            current_path.read_bytes(),
+            current_path.name,
+            source_id=str(arguments.get("source_id", "local-source")),
+            source_label=str(arguments.get("source_label", "Local source")),
+            profile=str(arguments.get("profile", "general")),
+            scope=str(arguments.get("scope", "single_system")),
+        )
+        return _tool_result(report.model_dump(mode="json"))
+    if name == "monitor_source_run":
+        result = run_monitor_config(
+            Path(arguments["config_path"]),
+            Path(arguments["state_directory"]),
+        )
+        return _tool_result(result.model_dump(mode="json"))
+    if name == "assess_exit_pack":
+        report = audit_exit_bundle(Path(arguments["path"]))
+        return _tool_result(report.model_dump(mode="json"))
+    if name == "get_suite_capabilities":
+        if os.environ.get("ESG_AUDIT_API_URL") and os.environ.get("ESG_AUDIT_API_KEY"):
+            account = _cloud_request("GET", "/v1/account")
+            plan = str(account.get("plan", ""))
+            return _tool_result(
+                {
+                    **suite_capabilities(plan).model_dump(mode="json"),
+                    "source": "hosted",
+                }
+            )
+        return _tool_result(
+            {
+                **suite_capabilities("enterprise").model_dump(mode="json"),
+                "source": "local",
+            }
+        )
     if name == "submit_cloud_audit":
         return _tool_result(
             _submit_cloud(

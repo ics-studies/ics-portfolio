@@ -1022,10 +1022,7 @@ def _classify_statement(
         and not live_progress_target
     ):
         return False
-    if (
-        PAST_LEAD_ACTION_RE.search(clean)
-        and not live_progress_target
-    ):
+    if PAST_LEAD_ACTION_RE.search(clean) and not live_progress_target:
         return False
     if (
         COMPLETED_ACTION_RE.search(clean)
@@ -1035,9 +1032,11 @@ def _classify_statement(
         return False
     if METHOD_ACTIVITY_RE.search(clean) and not hard_future:
         return False
-    if METHOD_STATEMENT_RE.search(clean) and not PERCENT_RE.search(
-        clean
-    ) and not QUANTITY_RE.search(clean):
+    if (
+        METHOD_STATEMENT_RE.search(clean)
+        and not PERCENT_RE.search(clean)
+        and not QUANTITY_RE.search(clean)
+    ):
         return False
     if REPORTING_PROCEDURE_RE.search(clean) and not PERCENT_RE.search(clean):
         return False
@@ -1492,14 +1491,8 @@ def _is_toc_or_running_header(text: str) -> bool:
             re.IGNORECASE,
         )
     )
-    return (
-        page_tokens >= 10
-        and section_cues >= 6
-        and running_header_hits >= 1
-    ) or (
-        running_header_hits >= 3
-        and page_tokens >= 15
-        and section_cues >= 4
+    return (page_tokens >= 10 and section_cues >= 6 and running_header_hits >= 1) or (
+        running_header_hits >= 3 and page_tokens >= 15 and section_cues >= 4
     )
 
 
@@ -1527,13 +1520,10 @@ def _looks_serialized_table_dump(
     )
     years = set(YEAR_RE.findall(text))
     percent_count = len(PERCENT_RE.findall(text))
-    return (
-        len(numeric_tokens) >= 12
-        or (
-            progress_labels >= 2
-            and len(numeric_tokens) >= 4
-            and (len(years) >= 2 or percent_count >= 2)
-        )
+    return len(numeric_tokens) >= 12 or (
+        progress_labels >= 2
+        and len(numeric_tokens) >= 4
+        and (len(years) >= 2 or percent_count >= 2)
     )
 
 
@@ -1801,11 +1791,7 @@ def _extract_facts(
     baseline_is_explicit = baseline_match is not None
     baseline_year = (
         next(
-            (
-                int(value)
-                for value in baseline_match.groups()
-                if value is not None
-            ),
+            (int(value) for value in baseline_match.groups() if value is not None),
             None,
         )
         if baseline_match
@@ -1816,7 +1802,11 @@ def _extract_facts(
     )
     if baseline_year is None:
         baseline_contexts = [
-            *([primary_block_text] if primary_block_text and primary_block_text != text else []),
+            *(
+                [primary_block_text]
+                if primary_block_text and primary_block_text != text
+                else []
+            ),
             *(block.text for block in context_blocks),
         ]
         for baseline_context in baseline_contexts:
@@ -2309,8 +2299,7 @@ def _is_duplicate(left: CommitmentRecord, right: CommitmentRecord) -> bool:
         or (strong_shared_goal and strong_timeline_anchored)
     )
     timeline_compatible = timeline_compatible or (
-        strong_shared_goal
-        and bool(left_percentages & right_percentages)
+        strong_shared_goal and bool(left_percentages & right_percentages)
     )
     if left_percentages and right_percentages and not percentages_compatible:
         return False
@@ -2332,11 +2321,7 @@ def _is_duplicate(left: CommitmentRecord, right: CommitmentRecord) -> bool:
     if (
         percentages_compatible
         and timeline_compatible
-        and (
-            bool(shared_goals)
-            or bool(common_themes)
-            or similarity >= 0.62
-        )
+        and (bool(shared_goals) or bool(common_themes) or similarity >= 0.62)
         and bool(left_percentages and right_percentages)
     ):
         return True

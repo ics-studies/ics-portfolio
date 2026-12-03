@@ -1,6 +1,6 @@
 """Reference implementation of the CRE-OS shared audit core."""
 
-__version__ = "1.0.1"
+__version__ = "1.1.0"
 
 from .audit import (
     AuditChangeReport,
@@ -76,6 +76,37 @@ from .metrics import (
     evaluate_ucs_structured,
     information_processing,
     rfd_delta,
+)
+from .mit_arbiter import (
+    canonical_bundle_json,
+    compare_mit_arbiter_bundles,
+    load_mit_arbiter_bundle,
+    load_sealed_or_open_bundle,
+    run_mit_arbiter_pressure_tests,
+    seal_mit_arbiter_bundle,
+)
+from .mit_arbiter_models import (
+    MitArbiterAssessmentReport,
+    MitArbiterBundle,
+    MitArbiterChangeReport,
+    MitArbiterCheck,
+    MitArbiterEvidence,
+    MitArbiterSummary,
+    PressureTestRecord,
+)
+from .mit_arbiter_products import (
+    MitArbiterProductAdapter,
+    MitArbiterScope,
+    get_mit_arbiter_product,
+    get_mit_arbiter_product_context,
+    list_mit_arbiter_products,
+)
+from .mit_arbiter_report import (
+    render_mit_arbiter_change_json,
+    render_mit_arbiter_change_markdown,
+    render_mit_arbiter_json,
+    render_mit_arbiter_markdown,
+    render_pressure_tests_json,
 )
 from .models import (
     EvidenceGrade,
@@ -203,9 +234,18 @@ __all__ = [
     "MetricMethod",
     "MetricResult",
     "MetricSpec",
+    "MitArbiterAssessmentReport",
+    "MitArbiterBundle",
+    "MitArbiterChangeReport",
+    "MitArbiterCheck",
+    "MitArbiterEvidence",
+    "MitArbiterProductAdapter",
+    "MitArbiterScope",
+    "MitArbiterSummary",
     "ObservationRule",
     "PlatformStatus",
     "PortableAuditRecord",
+    "PressureTestRecord",
     "RankingProof",
     "RedlineFinding",
     "RuleDefinition",
@@ -235,8 +275,10 @@ __all__ = [
     "VersionEntry",
     "VersionRegistry",
     "agency_diversity",
+    "canonical_bundle_json",
     "combine_uncertainty_budget",
     "compare_audits",
+    "compare_mit_arbiter_bundles",
     "compute_metric_from_evidence",
     "energy_utilization",
     "enumerate_bounded_cases",
@@ -250,12 +292,24 @@ __all__ = [
     "evaluate_rfd_ratio",
     "evaluate_ucs_research_score",
     "evaluate_ucs_structured",
+    "get_mit_arbiter_product",
+    "get_mit_arbiter_product_context",
     "information_processing",
     "levels_for_interval",
+    "list_mit_arbiter_products",
+    "load_mit_arbiter_bundle",
+    "load_sealed_or_open_bundle",
     "measure",
     "observe_crv",
     "product_envelope",
+    "render_mit_arbiter_change_json",
+    "render_mit_arbiter_change_markdown",
+    "render_mit_arbiter_json",
+    "render_mit_arbiter_markdown",
+    "render_pressure_tests_json",
     "rfd_delta",
+    "run_mit_arbiter_pressure_tests",
+    "seal_mit_arbiter_bundle",
     "standard_scenarios",
     "weighted_sum_envelope",
 ]

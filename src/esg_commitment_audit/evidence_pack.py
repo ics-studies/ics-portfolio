@@ -19,7 +19,10 @@ from .evidence_pack_models import (
     EvidencePackReport,
     UnresolvedControl,
 )
-from .revisability_models import EvidenceGrade
+from .revisability_models import (
+    GOVERNANCE_SCOPE_LABELS,
+    EvidenceGrade,
+)
 
 MAX_ARTIFACT_BYTES = 50 * 1024 * 1024
 MAX_TOTAL_ARTIFACT_BYTES = 200 * 1024 * 1024
@@ -89,6 +92,25 @@ ARTIFACT_CONTROL_MAP: dict[ArtifactType, set[str]] = {
         "independent_oversight",
         "anti_abuse",
         "protected_clauses",
+    },
+    "agent_registry": {
+        "multi_agent_inventory",
+        "multi_agent_goals",
+        "multi_agent_authority_graph",
+        "multi_agent_tool_permissions",
+    },
+    "agent_trace": {
+        "multi_agent_responsibility_chain",
+        "multi_agent_third_party_effect",
+        "multi_agent_takeover_rollback",
+    },
+    "agent_takeover_drill": {
+        "multi_agent_escalation_dissent",
+        "multi_agent_takeover_rollback",
+    },
+    "credential_revocation_test": {
+        "multi_agent_tool_permissions",
+        "multi_agent_takeover_rollback",
     },
     "other": set(),
 }
@@ -303,6 +325,7 @@ def audit_evidence_pack(
         base_data,
         base_path.name,
         profile=manifest.profile,
+        scope=manifest.scope,
     )
     baseline_grades = {
         check.key: check.grade
@@ -414,6 +437,8 @@ def audit_evidence_pack(
         organization=manifest.organization,
         reviewed_at=manifest.reviewed_at,
         profile=manifest.profile,
+        scope=manifest.scope,
+        scope_label=GOVERNANCE_SCOPE_LABELS[manifest.scope],
         base_document=manifest.base_document,
         base_document_sha256=hashlib.sha256(base_data).hexdigest(),
         artifact_inventory=inventory,

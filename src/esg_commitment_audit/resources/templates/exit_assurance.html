@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Exit Assurance</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/revisability.css">
+</head>
+<body>
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">ICS-TEC · REVIEW · MONITOR · EXIT</p>
+      <h1>AI Exit<br>Assurance</h1>
+      <p class="subtitle">Distinguish written exit rights from tested export, deletion, substitution, shutdown, takeover and rollback evidence.</p>
+    </div>
+    <span class="local-badge">Local only</span>
+  </header>
+  <main>
+    <section class="panel input-panel">
+      <div class="panel-heading"><div><p class="step-label">01 · EXIT PACK</p><h2>Upload a sealed exit-assurance ZIP</h2></div></div>
+      <form id="exit-form" class="drop-zone">
+        <input id="exit-file" type="file" accept=".zip" required>
+        <label for="exit-file"><strong>Select an exit-assurance ZIP</strong><span>One manifest, written documents and optional operating artifacts.</span></label>
+        <p id="exit-name" class="selected-file">No file selected</p>
+        <button type="submit" class="primary-button">Assess exit evidence</button>
+      </form>
+      <p id="status-line" class="status-line" role="status"></p>
+    </section>
+    <section id="error-panel" class="error-panel" hidden></section>
+    <section id="results" class="results" hidden>
+      <div class="results-bar">
+        <div><p class="step-label">02 · EXIT REPORT</p><h2>Exit evidence profile</h2></div>
+        <div class="download-group">
+          <button data-download="html" type="button">HTML</button>
+          <button data-download="markdown" type="button">Markdown</button>
+          <button data-download="json" type="button">JSON</button>
+        </div>
+      </div>
+      <section id="summary" class="summary-grid"></section>
+      <section id="controls"></section>
+      <section id="evidence-requests"></section>
+      <section class="disclaimer-box"><h3>Claim boundary</h3><p id="disclaimer"></p></section>
+    </section>
+  </main>
+  <footer><p>v0.7.0 · Apache 2.0 · Copyright 2026 Xue Zhi Xin (ICS-TEC)</p><p><a href="/revisability">Back to Review</a></p></footer>
+  <script src="/static/exit_assurance.js"></script>
+</body>
+</html>

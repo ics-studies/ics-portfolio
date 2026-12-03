@@ -17,7 +17,7 @@ import {
 const CONTAINER_PORT = 8080;
 const INACTIVITY_TIMEOUT_MS = 60 * 1000;
 const MAX_JSON_BODY_BYTES = 64 * 1024;
-const SERVICE_VERSION = "0.6.5";
+const SERVICE_VERSION = "0.7.0";
 const BILLING_SYNC_CRON = "*/15 * * * *";
 const RETENTION_CRON = "17 3 * * *";
 const REFUND_WINDOW_DAYS = 14;
@@ -28,6 +28,8 @@ const AUDIT_MODES = [
   "recursive-freedom",
   "ai-revisability",
   "evidence-pack",
+  "ai-change-monitor",
+  "ai-exit-assurance",
 ] as const;
 type AuditMode = (typeof AUDIT_MODES)[number];
 const REVIEW_PROFILES = [
@@ -38,16 +40,90 @@ const REVIEW_PROFILES = [
   "industrial_design",
 ] as const;
 type ReviewProfile = (typeof REVIEW_PROFILES)[number];
+const GOVERNANCE_SCOPES = [
+  "single_system",
+  "vendor_portfolio",
+  "multi_agent",
+] as const;
+type GovernanceScope = (typeof GOVERNANCE_SCOPES)[number];
 const PLAN_LIMITS = {
   trial: 5,
   starter: 25,
   "founding-team": 100,
   "ai-founding-team": 100,
+  "ai-professional": 300,
+  "ai-assurance": 600,
   pro: 150,
   enterprise: 10_000,
 } as const;
 type Plan = keyof typeof PLAN_LIMITS;
 type ProductKey = "esg" | "ai";
+
+const PLAN_CAPABILITIES = {
+  trial: ["review"],
+  starter: ["review"],
+  "founding-team": ["review"],
+  "ai-founding-team": ["review"],
+  "ai-professional": ["review", "monitor"],
+  "ai-assurance": ["review", "monitor", "exit_assurance"],
+  pro: ["review"],
+  enterprise: ["review", "monitor", "exit_assurance"],
+} as const;
+type Capability = "review" | "monitor" | "exit_assurance";
+const MODE_CAPABILITIES: Record<AuditMode, Capability> = {
+  commitment: "review",
+  "recursive-freedom": "review",
+  "ai-revisability": "review",
+  "evidence-pack": "review",
+  "ai-change-monitor": "monitor",
+  "ai-exit-assurance": "exit_assurance",
+};
+const PLAN_MONITOR_SOURCE_LIMITS = {
+  trial: 0,
+  starter: 0,
+  "founding-team": 0,
+  "ai-founding-team": 0,
+  "ai-professional": 50,
+  "ai-assurance": 150,
+  pro: 0,
+  enterprise: 1000,
+} as const;
+const PLAN_EXIT_ASSESSMENT_LIMITS = {
+  trial: 0,
+  starter: 0,
+  "founding-team": 0,
+  "ai-founding-team": 0,
+  "ai-professional": 0,
+  "ai-assurance": 5,
+  pro: 0,
+  enterprise: 100,
+} as const;
+const PLAN_MODES = {
+  trial: ["commitment", "recursive-freedom"],
+  starter: ["commitment", "recursive-freedom"],
+  "founding-team": ["commitment", "recursive-freedom"],
+  "ai-founding-team": ["ai-revisability", "evidence-pack"],
+  "ai-professional": [
+    "ai-revisability",
+    "evidence-pack",
+    "ai-change-monitor",
+  ],
+  "ai-assurance": [
+    "ai-revisability",
+    "evidence-pack",
+    "ai-change-monitor",
+    "ai-exit-assurance",
+  ],
+  pro: ["commitment", "recursive-freedom"],
+  enterprise: [
+    "commitment",
+    "recursive-freedom",
+    "ai-revisability",
+    "evidence-pack",
+    "ai-change-monitor",
+    "ai-exit-assurance",
+  ],
+} as const;
 
 interface Organization {
   id: string;
@@ -80,6 +156,7 @@ interface AuditJob {
   weights: string;
   audit_mode: AuditMode;
   audit_profile: ReviewProfile;
+  audit_scope: GovernanceScope;
   error: string | null;
   attempts: number;
   created_at: string;
@@ -113,7 +190,11 @@ function currentPeriod(): string {
   return new Date().toISOString().slice(0, 7);
 }
 
-function cleanFilename(raw: string | null, allowZip = false): string | null {
+function cleanFilename(
+  raw: string | null,
+  allowZip = false,
+  allowJson = false,
+): string | null {
   if (!raw) return null;
   let decoded: string;
   try {
@@ -128,7 +209,9 @@ function cleanFilename(raw: string | null, allowZip = false): string | null {
     /[\u0000-\u001f\u007f]/.test(filename) ||
     !(allowZip
       ? /\.zip$/i.test(filename)
-      : /\.(pdf|docx|txt|md|markdown|html|htm)$/i.test(filename))
+      : allowJson
+        ? /\.json$/i.test(filename)
+        : /\.(pdf|docx|txt|md|markdown|html|htm)$/i.test(filename))
   ) {
     return null;
   }
@@ -144,6 +227,13 @@ function cleanReviewProfile(raw: string | null): ReviewProfile | null {
   const value = (raw ?? "general").trim().toLowerCase();
   return REVIEW_PROFILES.includes(value as ReviewProfile)
     ? (value as ReviewProfile)
+    : null;
+}
+
+function cleanGovernanceScope(raw: string | null): GovernanceScope | null {
+  const value = (raw ?? "single_system").trim().toLowerCase();
+  return GOVERNANCE_SCOPES.includes(value as GovernanceScope)
+    ? (value as GovernanceScope)
     : null;
 }
 
@@ -166,15 +256,35 @@ function productGumroadId(env: Env, product: ProductKey): string {
   );
 }
 
-function planAllowsMode(plan: Plan, mode: AuditMode): boolean {
-  if (plan === "ai-founding-team") {
-    return mode === "ai-revisability" || mode === "evidence-pack";
+function isAIPlan(plan: Plan): boolean {
+  return plan.startsWith("ai-");
+}
+
+function billingProduct(
+  env: Env,
+  plan: Plan,
+  billingProductId: string | null,
+): ProductKey | null {
+  if (billingProductId && billingProductId === env.GUMROAD_AI_PRODUCT_ID) {
+    return "ai";
   }
-  return mode === "commitment" || mode === "recursive-freedom";
+  if (billingProductId && billingProductId === env.GUMROAD_PRODUCT_ID) {
+    return "esg";
+  }
+  if (isAIPlan(plan)) return "ai";
+  return plan === "enterprise" ? null : "esg";
+}
+
+function planAllowsMode(plan: Plan, mode: AuditMode): boolean {
+  return (PLAN_MODES[plan] as readonly AuditMode[]).includes(mode);
 }
 
 function allowedModesForPlan(plan: Plan): AuditMode[] {
   return AUDIT_MODES.filter((mode) => planAllowsMode(plan, mode));
+}
+
+function allowedCapabilitiesForPlan(plan: Plan): Capability[] {
+  return [...PLAN_CAPABILITIES[plan]];
 }
 
 function bytesToHex(bytes: Uint8Array): string {
@@ -397,8 +507,19 @@ async function syncGumroadBilling(env: Env): Promise<void> {
         row.gumroad_license_iv,
         secret,
       );
-      const product: ProductKey =
-        row.plan === "ai-founding-team" ? "ai" : "esg";
+      const product = billingProduct(env, row.plan, row.billing_product_id);
+      if (!product) {
+        console.error("gumroad_billing_product_unresolved", {
+          organization_id: row.id,
+          plan: row.plan,
+        });
+        await env.DB.prepare(
+          "UPDATE organizations SET billing_last_checked_at = ? WHERE id = ?",
+        )
+          .bind(nowIso(), row.id)
+          .run();
+        continue;
+      }
       const productId = row.billing_product_id || productGumroadId(env, product);
       const verification = await verifyGumroadLicense(
         env,
@@ -526,6 +647,7 @@ async function reserveJob(
   weights: string,
   auditMode: AuditMode,
   auditProfile: ReviewProfile,
+  auditScope: GovernanceScope,
 ): Promise<boolean> {
   const period = currentPeriod();
   const createdAt = nowIso();
@@ -547,8 +669,8 @@ async function reserveJob(
     env.DB.prepare(
       `INSERT INTO audit_jobs
         (id, organization_id, status, filename, content_type, byte_count,
-         upload_key, weights, audit_mode, audit_profile, created_at)
-       SELECT ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?
+         upload_key, weights, audit_mode, audit_profile, audit_scope, created_at)
+       SELECT ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?
         WHERE changes() = 1`,
     ).bind(
       jobId,
@@ -560,6 +682,7 @@ async function reserveJob(
       weights,
       auditMode,
       auditProfile,
+      auditScope,
       createdAt,
     ),
   ]);
@@ -598,6 +721,7 @@ function jobPayload(job: AuditJob): Record<string, unknown> {
     weights: job.weights,
     audit_mode: job.audit_mode,
     audit_profile: job.audit_profile,
+    audit_scope: job.audit_scope,
     error: job.error,
     attempts: job.attempts,
     created_at: job.created_at,
@@ -615,8 +739,12 @@ async function callContainer(
     throw new Error("ESG_INTERNAL_TOKEN is not configured");
   }
   const container = env.AUDIT_CONTAINER.getByName(job.id);
-  const endpoint =
-    job.audit_mode === "evidence-pack" ? "/evidence-pack" : "/audit";
+  const modeEndpoints: Partial<Record<AuditMode, string>> = {
+    "evidence-pack": "/evidence-pack",
+    "ai-change-monitor": "/change-monitor",
+    "ai-exit-assurance": "/exit-assurance",
+  };
+  const endpoint = modeEndpoints[job.audit_mode] ?? "/audit";
   return container.fetch(
     new Request(`http://container${endpoint}`, {
       method: "POST",
@@ -627,6 +755,7 @@ async function callContainer(
         "x-esg-weights": job.weights,
         "x-esg-mode": job.audit_mode,
         "x-esg-profile": job.audit_profile,
+        "x-esg-scope": job.audit_scope,
         "x-esg-internal-token": env.ESG_INTERNAL_TOKEN,
       },
       body,
@@ -913,7 +1042,7 @@ export default {
         refund_days: REFUND_WINDOW_DAYS,
         refund_max_consumed_jobs: REFUND_MAX_JOBS,
         refund_policy:
-          "Full refund on the first purchase within 14 days if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started.",
+          "Full refund on the first purchase within 14 days if no more than two non-failed audit jobs have been accepted and no evidence, Monitor or Exit Assurance review has started.",
         refund_policy_url: `${publicUrl}/terms#refunds`,
         free_evaluation:
           "Local CLI and local web workflows are available for evaluation before purchase.",
@@ -931,6 +1060,30 @@ export default {
               "https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit",
             activation_url: `${publicUrl}/ai-revisability-audit/activate`,
             product_url: `${publicUrl}/ai-revisability-audit`,
+            capabilities: ["review"],
+            allowed_modes: PLAN_MODES["ai-founding-team"],
+            governance_scopes: GOVERNANCE_SCOPES,
+            multi_agent_module: true,
+            approved_upgrade_plans: [
+              {
+                plan: "ai-professional",
+                price_monthly: 249,
+                capabilities: ["review", "monitor"],
+                status: "pending_checkout",
+              },
+              {
+                plan: "ai-assurance",
+                price_monthly: 499,
+                capabilities: ["review", "monitor", "exit_assurance"],
+                status: "pending_checkout",
+              },
+              {
+                plan: "enterprise",
+                price_monthly: 1500,
+                capabilities: ["review", "monitor", "exit_assurance"],
+                status: "contact_sales",
+              },
+            ],
             privacy_url: `${publicUrl}/privacy`,
             terms_url: `${publicUrl}/terms`,
           },
@@ -974,10 +1127,7 @@ export default {
       const organizationId = `org_${crypto.randomUUID().replaceAll("-", "")}`;
       const keyId = `key_${crypto.randomUUID().replaceAll("-", "")}`;
       const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
-      const apiKey =
-        plan === "ai-founding-team"
-          ? `ai_live_${bytesToBase64Url(tokenBytes)}`
-          : `esg_live_${bytesToBase64Url(tokenBytes)}`;
+      const apiKey = `${productApiPrefix(isAIPlan(plan) ? "ai" : "esg")}${bytesToBase64Url(tokenBytes)}`;
       const keyHash = await sha256Hex(apiKey);
       const createdAt = nowIso();
       await env.DB.batch([
@@ -1052,7 +1202,9 @@ export default {
              AS completed_jobs,
            COALESCE(SUM(
              CASE
-               WHEN audit_mode = 'evidence-pack' AND status <> 'failed' THEN 1
+               WHEN audit_mode IN (
+                 'evidence-pack', 'ai-change-monitor', 'ai-exit-assurance'
+               ) AND status <> 'failed' THEN 1
                ELSE 0
              END
            ), 0) AS evidence_pack_jobs
@@ -1469,7 +1621,11 @@ export default {
         id: organization.id,
         name: organization.name,
         plan: organization.plan,
+        allowed_capabilities: allowedCapabilitiesForPlan(organization.plan),
         allowed_audit_modes: allowedModesForPlan(organization.plan),
+        governance_scopes: GOVERNANCE_SCOPES,
+        multi_agent_module:
+          allowedCapabilitiesForPlan(organization.plan).length > 0,
         active: Boolean(organization.active),
         billing_provider: organization.billing_provider ?? null,
         billing_status: organization.billing_status ?? null,
@@ -1480,6 +1636,9 @@ export default {
           0,
           organization.monthly_document_limit - organization.documents_used,
         ),
+        monitor_source_limit: PLAN_MONITOR_SOURCE_LIMITS[organization.plan],
+        exit_assessment_limit:
+          PLAN_EXIT_ASSESSMENT_LIMITS[organization.plan],
         usage_period: organization.usage_period,
       });
     }
@@ -1556,7 +1715,7 @@ export default {
         return json(
           {
             error:
-              "X-ESG-Mode must be commitment, recursive-freedom, ai-revisability, or evidence-pack",
+              "X-ESG-Mode must be commitment, recursive-freedom, ai-revisability, evidence-pack, ai-change-monitor, or ai-exit-assurance",
           },
           400,
         );
@@ -1564,24 +1723,33 @@ export default {
       if (!planAllowsMode(organization.plan, auditMode)) {
         return json({ error: "This product does not include that audit mode" }, 403);
       }
-      const evidencePack = auditMode === "evidence-pack";
+      const archiveMode =
+        auditMode === "evidence-pack" || auditMode === "ai-exit-assurance";
+      const monitorMode = auditMode === "ai-change-monitor";
       const contentLength = Number(request.headers.get("content-length") ?? "0");
       const maxUpload = Number(
-        evidencePack ? env.MAX_EVIDENCE_PACK_BYTES : env.MAX_UPLOAD_BYTES,
+        archiveMode
+          ? env.MAX_EVIDENCE_PACK_BYTES
+          : monitorMode
+            ? env.MAX_MONITOR_REQUEST_BYTES
+            : env.MAX_UPLOAD_BYTES,
       );
       if (!contentLength) return json({ error: "Content-Length is required" }, 411);
       if (contentLength > maxUpload) return json({ error: "Upload is too large" }, 413);
       if (!request.body) return json({ error: "Upload body is required" }, 400);
       const filename = cleanFilename(
         request.headers.get("x-esg-filename"),
-        evidencePack,
+        archiveMode,
+        monitorMode,
       );
       if (!filename) {
         return json(
           {
-            error: evidencePack
-              ? "X-ESG-Filename must be a ZIP archive for evidence-pack mode"
-              : "X-ESG-Filename must be PDF, DOCX, TXT, Markdown, or HTML",
+            error: archiveMode
+              ? "X-ESG-Filename must be a ZIP archive for this mode"
+              : monitorMode
+                ? "X-ESG-Filename must be a JSON request for monitor mode"
+                : "X-ESG-Filename must be PDF, DOCX, TXT, Markdown, or HTML",
           },
           400,
         );
@@ -1592,6 +1760,12 @@ export default {
           : "general";
       if (!auditProfile) {
         return json({ error: "Unknown AI review profile" }, 400);
+      }
+      const auditScope = cleanGovernanceScope(
+        request.headers.get("x-esg-scope"),
+      );
+      if (!auditScope) {
+        return json({ error: "Unknown governance scope" }, 400);
       }
       const weights = request.headers.get("x-esg-weights") ?? "default";
       if (
@@ -1604,6 +1778,12 @@ export default {
       }
       const contentType =
         request.headers.get("content-type") ?? "application/octet-stream";
+      if (archiveMode && contentType !== "application/zip") {
+        return json({ error: "Archive modes require application/zip" }, 415);
+      }
+      if (monitorMode && !contentType.startsWith("application/json")) {
+        return json({ error: "Monitor mode requires application/json" }, 415);
+      }
       const jobId = `job_${crypto.randomUUID().replaceAll("-", "")}`;
       const uploadKey = `orgs/${organization.id}/uploads/${jobId}/${filename}`;
       const reserved = await reserveJob(
@@ -1617,6 +1797,7 @@ export default {
         weights,
         auditMode,
         auditProfile,
+        auditScope,
       );
       if (!reserved) return json({ error: "Monthly document quota exhausted" }, 429);
       try {

@@ -1,0 +1,2 @@
+Agent state and trace export test completed on 2026-12-01.
+Covered graph state, messages, approvals, tool calls and evaluation records.

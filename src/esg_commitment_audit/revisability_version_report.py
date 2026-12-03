@@ -50,6 +50,7 @@ def render_version_trace_markdown(report: VersionTraceReport) -> str:
         f"- Current: `{report.current.document.filename}`",
         f"- Generated: {report.generated_at.isoformat()}",
         f"- Profile: `{report.profile}` ({report.profile_label})",
+        f"- Scope: `{report.current.scope}` ({report.current.scope_label})",
         "",
         "## Change summary",
         "",

@@ -34,7 +34,15 @@ MAX_DOCX_UNCOMPRESSED_BYTES = 256 * 1024 * 1024
 MAX_DOCX_COMPRESSION_RATIO = 200
 HTML_HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 HTML_BLOCK_TAGS = {"p", "li"}
-HTML_SKIP_TAGS = {"script", "style", "head", "noscript"}
+HTML_SKIP_TAGS = {
+    "script",
+    "style",
+    "head",
+    "noscript",
+    "nav",
+    "footer",
+    "aside",
+}
 TABLE_TARGET_LABEL_RE = re.compile(
     r"^(?:目标|目标及承诺|阶段目标|关键目标|承诺|goal|goals|target|targets)$",
     re.IGNORECASE,
@@ -205,13 +213,8 @@ def _positioned_html_blocks(
         sorted_entries = sorted(entries, key=lambda item: (item.top, item.left))
         lines: list[dict[str, float | str]] = []
         for entry in sorted_entries:
-            if (
-                lines
-                and abs(float(lines[-1]["top"]) - entry.top) <= 2.0
-            ):
-                lines[-1]["text"] = (
-                    f"{lines[-1]['text']} {entry.text}".strip()
-                )
+            if lines and abs(float(lines[-1]["top"]) - entry.top) <= 2.0:
+                lines[-1]["text"] = f"{lines[-1]['text']} {entry.text}".strip()
                 lines[-1]["font_size"] = max(
                     float(lines[-1]["font_size"]),
                     entry.font_size,
@@ -355,7 +358,9 @@ def _html_table_blocks(
                 "",
             )
             text = " | ".join(
-                [label, *target_cells] if label and label not in target_cells else target_cells
+                [label, *target_cells]
+                if label and label not in target_cells
+                else target_cells
             )
             paragraph_index += 1
             blocks.append(
@@ -483,9 +488,7 @@ class _ReportHTMLParser(HTMLParser):
             return
         if self.skip_depth:
             return
-        if tag == "br" and (
-            self.block_tag is not None or self.hidden_font_depth
-        ):
+        if tag == "br" and (self.block_tag is not None or self.hidden_font_depth):
             target = (
                 self.current_cell_parts
                 if self.current_cell_parts is not None
@@ -548,9 +551,7 @@ class _ReportHTMLParser(HTMLParser):
         if self.table_depth:
             if tag in {"td", "th"} and self.current_cell_parts is not None:
                 if self.current_row is not None:
-                    self.current_row.append(
-                        _clean_html_text(self.current_cell_parts)
-                    )
+                    self.current_row.append(_clean_html_text(self.current_cell_parts))
                 self.current_cell_parts = None
             elif tag == "tr" and self.current_row is not None:
                 if any(self.current_row):

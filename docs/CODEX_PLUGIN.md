@@ -1,6 +1,6 @@
 # Codex plugin GA
 
-Plugin release: `0.6.5`
+Plugin release: `0.7.0`
 
 ## Product entries
 
@@ -92,14 +92,42 @@ Shared:
 - `get_cloud_audit`
 - `get_account`
 - `delete_cloud_audit`
+- `assess_mit_arbiter_bundle`
+- `compare_mit_arbiter_bundles`
+- `run_mit_arbiter_pressure_tests`
+- `get_mit_arbiter_capabilities`
 
 AI-only:
 
 - `audit_evidence_pack`
+- `monitor_from_snapshots`
+- `audit_exit_pack`
+- `get_suite_capabilities`
+
+## MIT-Arbiter module
+
+MIT-Arbiter is a shared governance module, not a separate product or AI Audit
+mode. Both plugin entries expose the same four local read-only MIT-Arbiter tools;
+the capabilities response identifies the active product adapter. It evaluates
+governance records and does not prove intent or operational safety.
+
+| Plugin | Product context |
+|---|---|
+| AI Alignment Revisability Audit | AI alignment, oversight and exit assurance |
+| ESG Commitment Audit | ESG evidence collection and assurance preparation |
+
+The tools validate JSON or YAML files up to 20 MB, execute the local Python
+module, apply a 60-second timeout and make no MCP or A2A network connection.
+The AI plugin uses these records inside Review, Monitor and Exit Assurance; the
+ESG plugin uses them to review evidence-collection, handoff and assurance
+workflows. Neither plugin treats the module as a separate API-key family.
 
 The AI policy tool accepts the `general`, `news_media`, `advertising`,
-`insurance`, and `industrial_design` profiles. Evidence-pack review accepts a
-ZIP up to 100 MB compressed; the service enforces the 200 MB uncompressed limit.
+`insurance`, and `industrial_design` profiles. It accepts the
+`single_system`, `vendor_portfolio`, and `multi_agent` scopes. Evidence-pack
+and Exit Assurance ZIPs are limited to 100 MB compressed, and the service
+enforces the 200 MB uncompressed limit. Monitor requests are limited to two
+10 MB snapshots in a 30 MB request.
 
 ## Permissions and approvals
 

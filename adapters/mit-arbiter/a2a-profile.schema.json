@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ics-studies.org/schemas/mit-arbiter/a2a-profile-1.0.json",
+  "title": "MIT-Arbiter A2A adapter profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "adapter_id",
+    "agent_id",
+    "agent_card_version",
+    "protocol_version",
+    "endpoint_identity",
+    "skills",
+    "auth_schemes",
+    "trust_domain",
+    "reviewed_at"
+  ],
+  "properties": {
+    "kind": {
+      "const": "a2a"
+    },
+    "adapter_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "agent_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "agent_card_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "protocol_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "endpoint_identity": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "auth_schemes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      }
+    },
+    "supports_delegation": {
+      "type": "boolean"
+    },
+    "supports_streaming": {
+      "type": "boolean"
+    },
+    "trust_domain": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "trace_fields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/#-]{0,159}$"
+    }
+  }
+}

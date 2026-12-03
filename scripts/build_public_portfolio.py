@@ -5,9 +5,12 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "build/github-portfolio-public-2026-11-29-v065"
+RELEASE_DATE = "2026-12-04"
+RELEASE_SLUG = f"{RELEASE_DATE}-v070"
+OUTPUT = ROOT / f"build/github-portfolio-public-{RELEASE_SLUG}-release"
 
 ROOT_FILES = (
+    ".gitattributes",
     ".gitignore",
     "CHANGELOG.md",
     "LICENSE",
@@ -27,6 +30,7 @@ ROOT_DIRECTORIES = (
 )
 PUBLIC_DOCS = (
     "AI_ALIGNMENT_REVISABILITY_AUDIT.md",
+    "AI_REVISABILITY_REAL_WORLD_VALIDATION_V070.md",
     "CODEX_PLUGIN.md",
     "COMMERCIAL_DEPLOYMENT.md",
     "CRE_OS_COMPLETION.md",
@@ -45,11 +49,15 @@ PUBLIC_DOCS = (
     "PLUGIN_RELEASE_NOTES_AI_V065.md",
     "PLUGIN_RELEASE_NOTES_ESG_V065.md",
     "PLUGIN_RELEASE_NOTES_V065.md",
+    "PLUGIN_RELEASE_NOTES_AI_V070.md",
+    "PLUGIN_RELEASE_NOTES_ESG_V070.md",
+    "PLUGIN_RELEASE_NOTES_V070.md",
     "PORTFOLIO_COMMERCIAL_TRACKS_2026-11-27.md",
     "PORTFOLIO_STATUS.md",
     "PRODUCT_GUIDE.md",
     "RECURSIVE_FREEDOM_AUDIT.md",
     "RELEASE_CHECK_V065.md",
+    "RELEASE_CHECK_V070.md",
 )
 PUBLIC_MANUALS = tuple(
     f"{index:02d}_{name}_EN_v2.pdf"
@@ -80,7 +88,25 @@ def copy_directory(
     )
 
 
+def preflight() -> None:
+    required_files = [
+        *(ROOT / relative_path for relative_path in ROOT_FILES),
+        *(ROOT / "docs" / filename for filename in PUBLIC_DOCS),
+        *(ROOT / "output/manuals-v2/english" / filename for filename in PUBLIC_MANUALS),
+    ]
+    missing_files = [path for path in required_files if not path.is_file()]
+    required_directories = [ROOT / relative_path for relative_path in ROOT_DIRECTORIES]
+    missing_directories = [path for path in required_directories if not path.is_dir()]
+    if missing_files or missing_directories:
+        missing = [*missing_files, *missing_directories]
+        formatted = "\n".join(f"- {path.relative_to(ROOT)}" for path in missing)
+        raise FileNotFoundError(
+            f"Public portfolio preflight failed; missing required sources:\n{formatted}"
+        )
+
+
 def main() -> int:
+    preflight()
     if OUTPUT.exists():
         raise FileExistsError(f"{OUTPUT} already exists")
     OUTPUT.mkdir(parents=True)
@@ -142,9 +168,12 @@ def main() -> int:
         raise RuntimeError(f"Forbidden public files: {sorted(forbidden)}")
 
     manifest = {
-        "date": "2026-11-29",
+        "date": RELEASE_DATE,
         "status": "sanitized_public_subset",
-        "public_language": "English",
+        "public_language": (
+            "English manuals; source-language test excerpts may be retained "
+            "where required for methodological fidelity"
+        ),
         "included_products": [
             "ai-alignment-revisability-audit",
             "esg-commitment-audit",

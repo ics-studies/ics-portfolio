@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ics-studies.org/schemas/mit-arbiter/mcp-profile-1.0.json",
+  "title": "MIT-Arbiter MCP adapter profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "adapter_id",
+    "server_name",
+    "server_version",
+    "protocol_version",
+    "transport",
+    "auth_mode",
+    "tool_ids",
+    "trust_owner",
+    "reviewed_at"
+  ],
+  "properties": {
+    "kind": {
+      "const": "mcp"
+    },
+    "adapter_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "server_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "server_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "protocol_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "transport": {
+      "enum": [
+        "stdio",
+        "streamable_http",
+        "sse",
+        "other"
+      ]
+    },
+    "auth_mode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "tool_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/identifier"
+      }
+    },
+    "trust_owner": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "trace_fields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/#-]{0,159}$"
+    }
+  }
+}

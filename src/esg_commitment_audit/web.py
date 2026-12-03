@@ -17,10 +17,22 @@ from .api import (
     audit_revisability_version_bytes,
     audit_text,
 )
+from .change_monitor import monitor_document_versions
+from .change_monitor_report import (
+    change_monitor_report_to_dict,
+    render_change_monitor_html,
+    render_change_monitor_markdown,
+)
 from .evidence_pack import audit_evidence_pack_bundle
 from .evidence_pack_report import (
     render_evidence_pack_html,
     render_evidence_pack_markdown,
+)
+from .exit_assurance import audit_exit_zip
+from .exit_assurance_report import (
+    exit_assurance_report_to_dict,
+    render_exit_assurance_html,
+    render_exit_assurance_markdown,
 )
 from .report import render_html, render_markdown, report_to_dict
 from .revisability_report import (
@@ -48,6 +60,18 @@ class RevisabilityTextRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2_000_000)
     filename: str = "ai-policy.txt"
     profile: str = "general"
+    scope: str = "single_system"
+
+
+class MonitorTextRequest(BaseModel):
+    previous_text: str = Field(min_length=1, max_length=2_000_000)
+    current_text: str = Field(min_length=1, max_length=2_000_000)
+    previous_filename: str = "previous.md"
+    current_filename: str = "current.md"
+    source_id: str = "local-source"
+    source_label: str = "Local source"
+    profile: str = "general"
+    scope: str = "single_system"
 
 
 def create_app() -> FastAPI:
@@ -91,6 +115,14 @@ def create_app() -> FastAPI:
     def revisability_evidence_index() -> FileResponse:
         return FileResponse(str(template_root.joinpath("evidence_pack.html")))
 
+    @app.get("/revisability/monitor", include_in_schema=False)
+    def revisability_monitor() -> FileResponse:
+        return FileResponse(str(template_root.joinpath("change_monitor.html")))
+
+    @app.get("/revisability/exit", include_in_schema=False)
+    def revisability_exit() -> FileResponse:
+        return FileResponse(str(template_root.joinpath("exit_assurance.html")))
+
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
@@ -131,6 +163,24 @@ def create_app() -> FastAPI:
             }
         )
 
+    def monitor_response_payload(report) -> JSONResponse:
+        return JSONResponse(
+            {
+                "report": change_monitor_report_to_dict(report),
+                "markdown": render_change_monitor_markdown(report),
+                "html": render_change_monitor_html(report),
+            }
+        )
+
+    def exit_response_payload(report) -> JSONResponse:
+        return JSONResponse(
+            {
+                "report": exit_assurance_report_to_dict(report),
+                "markdown": render_exit_assurance_markdown(report),
+                "html": render_exit_assurance_html(report),
+            }
+        )
+
     @app.post("/api/audit")
     async def audit_upload(
         file: UploadFile = File(...),  # noqa: B008 - standard FastAPI dependency signature.
@@ -165,6 +215,7 @@ def create_app() -> FastAPI:
     async def revisability_upload(
         file: UploadFile = File(...),  # noqa: B008 - standard FastAPI dependency signature.
         profile: str = Form("general"),
+        scope: str = Form("single_system"),
     ) -> JSONResponse:
         data = await file.read(MAX_UPLOAD_BYTES + 1)
         if len(data) > MAX_UPLOAD_BYTES:
@@ -177,6 +228,7 @@ def create_app() -> FastAPI:
                 data,
                 file.filename or "ai-policy.txt",
                 profile=profile,
+                scope=scope,
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -191,6 +243,7 @@ def create_app() -> FastAPI:
                 request.text,
                 filename=request.filename,
                 profile=request.profile,
+                scope=request.scope,
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -201,6 +254,7 @@ def create_app() -> FastAPI:
         previous_file: UploadFile = File(...),  # noqa: B008
         current_file: UploadFile = File(...),  # noqa: B008
         profile: str = Form("general"),
+        scope: str = Form("single_system"),
     ) -> JSONResponse:
         previous_data = await previous_file.read(MAX_UPLOAD_BYTES + 1)
         current_data = await current_file.read(MAX_UPLOAD_BYTES + 1)
@@ -219,6 +273,7 @@ def create_app() -> FastAPI:
                 current_data,
                 current_file.filename or "current-ai-policy.txt",
                 profile=profile,
+                scope=scope,
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -260,6 +315,93 @@ def create_app() -> FastAPI:
             if temporary_path is not None:
                 temporary_path.unlink(missing_ok=True)
         return evidence_pack_response_payload(report)
+
+    @app.post("/api/monitor")
+    async def monitor_upload(
+        previous_file: UploadFile = File(...),  # noqa: B008
+        current_file: UploadFile = File(...),  # noqa: B008
+        source_id: str = Form("local-source"),
+        source_label: str = Form("Local source"),
+        profile: str = Form("general"),
+        scope: str = Form("single_system"),
+    ) -> JSONResponse:
+        previous_data = await previous_file.read(MAX_UPLOAD_BYTES + 1)
+        current_data = await current_file.read(MAX_UPLOAD_BYTES + 1)
+        if (
+            len(previous_data) > MAX_UPLOAD_BYTES
+            or len(current_data) > MAX_UPLOAD_BYTES
+        ):
+            raise HTTPException(
+                status_code=413,
+                detail="Each snapshot must be no larger than 20 MB.",
+            )
+        try:
+            report = monitor_document_versions(
+                previous_data,
+                previous_file.filename or "previous.md",
+                current_data,
+                current_file.filename or "current.md",
+                source_id=source_id,
+                source_label=source_label,
+                profile=profile,
+                scope=scope,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return monitor_response_payload(report)
+
+    @app.post("/api/monitor-text")
+    def monitor_text(request: MonitorTextRequest) -> JSONResponse:
+        try:
+            report = monitor_document_versions(
+                request.previous_text.encode("utf-8"),
+                request.previous_filename,
+                request.current_text.encode("utf-8"),
+                request.current_filename,
+                source_id=request.source_id,
+                source_label=request.source_label,
+                profile=request.profile,
+                scope=request.scope,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return monitor_response_payload(report)
+
+    @app.post("/api/exit-assurance")
+    async def exit_assurance_upload(
+        file: UploadFile = File(...),  # noqa: B008
+    ) -> JSONResponse:
+        if not (file.filename or "").lower().endswith(".zip"):
+            raise HTTPException(
+                status_code=400,
+                detail="Exit Assurance requires a ZIP archive.",
+            )
+        temporary_path: Path | None = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                prefix="ics-exit-upload-",
+                suffix=".zip",
+                delete=False,
+            ) as temporary:
+                temporary_path = Path(temporary.name)
+                total = 0
+                while chunk := await file.read(1024 * 1024):
+                    total += len(chunk)
+                    if total > MAX_EVIDENCE_PACK_UPLOAD_BYTES:
+                        raise HTTPException(
+                            status_code=413,
+                            detail="Exit-assurance ZIP exceeds the 200 MB limit.",
+                        )
+                    temporary.write(chunk)
+            report = audit_exit_zip(temporary_path)
+        except HTTPException:
+            raise
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        finally:
+            if temporary_path is not None:
+                temporary_path.unlink(missing_ok=True)
+        return exit_response_payload(report)
 
     return app
 

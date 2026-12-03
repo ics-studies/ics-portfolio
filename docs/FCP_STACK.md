@@ -30,6 +30,24 @@ fcp-stack review --input event.json
 fcp-stack review --input event.json --format core
 ```
 
+## MIT-Arbiter module
+
+MIT-Arbiter is a shared governance module, not a separate product or AI Audit
+mode. The FCP-Stack product context is **First-contact signal review and
+response coordination**. It evaluates governance records and does not prove
+intent or operational safety.
+
+Use the module in exercises that involve multiple reviewing agents or
+institutions: signal handoffs, translation responsibility, escalation rules,
+human takeover and response rollback. It does not detect a signal, interpret
+extraterrestrial intent or authorise a reply.
+
+```powershell
+fcp-stack mit-arbiter assess examples\mit-arbiter\bundle.yaml --format json
+fcp-stack mit-arbiter compare previous.yaml current.yaml --format json
+fcp-stack mit-arbiter pressure-test examples\mit-arbiter\bundle.yaml
+```
+
 ## Validation
 
 ```powershell

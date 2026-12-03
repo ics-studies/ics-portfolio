@@ -4,6 +4,7 @@ const currentFile = document.querySelector("#current-file");
 const previousName = document.querySelector("#previous-name");
 const currentName = document.querySelector("#current-name");
 const profile = document.querySelector("#profile");
+const scope = document.querySelector("#scope");
 const statusLine = document.querySelector("#status-line");
 const errorPanel = document.querySelector("#error-panel");
 const results = document.querySelector("#results");
@@ -146,6 +147,7 @@ versionForm.addEventListener("submit", async (event) => {
   data.append("previous_file", previousFile.files[0]);
   data.append("current_file", currentFile.files[0]);
   data.append("profile", profile.value);
+  data.append("scope", scope.value);
   document.querySelectorAll("button[type='submit']").forEach((button) => {
     button.disabled = true;
   });

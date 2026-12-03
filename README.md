@@ -5,32 +5,36 @@
 The ICS portfolio gives organisations a traceable way to test commitments,
 governance structures, uncertainty and reversibility. AI Alignment
 Revisability Audit and ESG Commitment Audit are the first hosted commercial
-products. CRE-OS is the shared technical foundation. DS-EOS and FCP-Stack apply
-the same evidence discipline to deep-space and first-contact decisions.
+products. CRE-OS is the shared technical foundation and contains the
+cross-product MIT-Arbiter multi-agent governance module. DS-EOS and FCP-Stack
+apply the same evidence discipline to deep-space and first-contact decisions.
 
 | Product | Product type | Version | Public route |
 |---|---|---:|---|
-| [AI Alignment Revisability Audit](https://github.com/ics-studies/ai-alignment-revisability-audit) | Hosted audit service and Codex/Claude MCP plugin | 0.6.5 | [Release](https://github.com/ics-studies/ai-alignment-revisability-audit/releases/tag/v0.6.5) · [Gumroad](https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit) |
-| [ESG Commitment Audit](https://github.com/ics-studies/esg-commitment-audit) | Hosted audit service and Codex/Claude MCP plugin | 0.6.5 | [Release](https://github.com/ics-studies/esg-commitment-audit/releases/tag/v0.6.5) · [Gumroad](https://icsstudies.gumroad.com/l/esg-commitment-audit) |
-| [CRE-OS](https://github.com/ics-studies/cre-os) | Open Python foundation and integration layer | 1.0.1 | [Release](https://github.com/ics-studies/cre-os/releases/tag/v1.0.1) |
-| [DS-EOS](https://github.com/ics-studies/ds-eos) | Institutional deep-space decision platform | 0.2.1 | [Release](https://github.com/ics-studies/ds-eos/releases/tag/v0.2.1) |
-| [FCP-Stack](https://github.com/ics-studies/fcp-stack) | Open protocol and exercise infrastructure | 0.1.1 | [Release](https://github.com/ics-studies/fcp-stack/releases/tag/v0.1.1) |
+| [AI Alignment Revisability Audit](https://github.com/ics-studies/ai-alignment-revisability-audit) | Review, Monitor, Exit Assurance and Codex/Claude MCP plugin | 0.7.0 | [Release](https://github.com/ics-studies/ai-alignment-revisability-audit/releases/tag/v0.7.0) · [Gumroad](https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit) |
+| [ESG Commitment Audit](https://github.com/ics-studies/esg-commitment-audit) | Hosted audit service and Codex/Claude MCP plugin | 0.7.0 | [Release](https://github.com/ics-studies/esg-commitment-audit/releases/tag/v0.7.0) · [Gumroad](https://icsstudies.gumroad.com/l/esg-commitment-audit) |
+| [CRE-OS](https://github.com/ics-studies/cre-os) | Open Python foundation and integration layer | 1.1.0 | [Release](https://github.com/ics-studies/cre-os/releases/tag/v1.1.0) |
+| [DS-EOS](https://github.com/ics-studies/ds-eos) | Institutional deep-space decision platform | 0.3.0 | [Release](https://github.com/ics-studies/ds-eos/releases/tag/v0.3.0) |
+| [FCP-Stack](https://github.com/ics-studies/fcp-stack) | Open protocol and exercise infrastructure | 0.2.0 | [Release](https://github.com/ics-studies/fcp-stack/releases/tag/v0.2.0) |
 
 ## 1. AI Alignment Revisability Audit
 
 **Can an AI rule system be changed, challenged and rolled back?**
 
-The product reviews written authority, revision routes, rollback controls,
-affected-party safeguards and operating evidence in AI policies,
-constitutions, model cards and governance frameworks. It covers 28 general
-controls and adds two product-specific safeguards in each of five industry
-profiles. Version 0.6.5 detects the document format, prefers section-relevant
-evidence and applies a frozen multi-format quality gate across formal policies,
-a governance framework and two official model cards.
+The product has three connected modes. Review checks written authority,
+revision and rollback controls. Monitor maps material changes between approved
+snapshots to governance controls. Exit Assurance distinguishes written exit
+rights from tested export, deletion, substitution, shutdown, human takeover and
+rollback evidence.
 
-Commercial offer: **US$99/month**, one organisation, one shared API key and up
-to 100 policy or evidence-pack jobs per month. The founding offer is limited to
-the first 20 customer organisations.
+The approved scopes are `single_system`, `vendor_portfolio` and `multi_agent`.
+The latter activates MIT-Arbiter as a shared module rather than a fourth
+product.
+
+The first 20 organisations retain the **US$99/month** Founding Review plan with
+100 jobs per month. The approved capability ladder is Professional at
+US$249/month, Assurance at US$499/month and Enterprise from US$1,500/month;
+each tier is purchasable only when its matching checkout offer is active.
 
 Install the Codex plugin:
 
@@ -41,7 +45,7 @@ $env:ICS_AUDIT_API_KEY = "<AI API key>"
 ```
 
 [Product plan](https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit) ·
-[Release v0.6.5](https://github.com/ics-studies/ai-alignment-revisability-audit/releases/tag/v0.6.5) ·
+[Release v0.7.0](https://github.com/ics-studies/ai-alignment-revisability-audit/releases/tag/v0.7.0) ·
 [Activation](https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-audit/activate) ·
 [English manual](docs/manuals/english/01_AI_ALIGNMENT_REVISABILITY_AUDIT_EN_v2.pdf)
 
@@ -67,7 +71,7 @@ $env:ICS_AUDIT_API_KEY = "<ESG API key>"
 ```
 
 [Product plan](https://icsstudies.gumroad.com/l/esg-commitment-audit) ·
-[Release v0.6.5](https://github.com/ics-studies/esg-commitment-audit/releases/tag/v0.6.5) ·
+[Release v0.7.0](https://github.com/ics-studies/esg-commitment-audit/releases/tag/v0.7.0) ·
 [Activation](https://esg-commitment-audit-api.franka328162810.workers.dev/activate) ·
 [English manual](docs/manuals/english/02_ESG_COMMITMENT_AUDIT_EN_v2.pdf) ·
 [Customer guide](docs/PRODUCT_GUIDE.md)
@@ -77,7 +81,7 @@ $env:ICS_AUDIT_API_KEY = "<ESG API key>"
 **The shared evidence and uncertainty kernel.**
 
 CRE-OS keeps evidence, assessments, uncertainty, red-line checks, decision
-records and version history in one reproducible contract. Version 1.0.1
+records and version history in one reproducible contract. Version 1.1.0
 includes six metric contracts, CR-CSP constraints, NDSS decision support, SSTP
 scenario checks, VGT version governance and SemVer-compatible records.
 
@@ -86,11 +90,11 @@ work covers integration, enterprise connectors, private extensions,
 certification, SLA and OEM support.
 
 ```powershell
-python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl"
+python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
 ics-cre-os status
 ```
 
-[Release](https://github.com/ics-studies/cre-os/releases/tag/v1.0.1) ·
+[Release](https://github.com/ics-studies/cre-os/releases/tag/v1.1.0) ·
 [English manual](docs/manuals/english/03_CRE_OS_EN_v2.pdf) ·
 [Integration enquiry](mailto:members@ics-studies.org?subject=CRE-OS%20integration)
 
@@ -103,17 +107,17 @@ institutional reversibility, space-resource fairness and decision-review
 evidence into five interoperable modules.
 
 Commercial route: paid pilot, annual institutional licence, mission
-assessment, expert review and professional services. The 0.2.1 package is a
+assessment, expert review and professional services. The 0.3.0 package is a
 local reference release and does not claim domain validation, COSPAR compliance
 or launch approval.
 
 ```powershell
-python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl"
-python -m pip install --no-deps "https://github.com/ics-studies/ds-eos/releases/download/v0.2.1/ics_ds_eos-0.2.1-py3-none-any.whl"
+python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/ds-eos/releases/download/v0.3.0/ics_ds_eos-0.3.0-py3-none-any.whl"
 ds-eos status
 ```
 
-[Release](https://github.com/ics-studies/ds-eos/releases/tag/v0.2.1) ·
+[Release](https://github.com/ics-studies/ds-eos/releases/tag/v0.3.0) ·
 [English manual](docs/manuals/english/04_DS_EOS_EN_v2.pdf) ·
 [Pilot enquiry](mailto:members@ics-studies.org?subject=DS-EOS%20pilot)
 
@@ -130,12 +134,12 @@ certification, institutional support and custom implementation. The protocol
 itself remains open for scientific and institutional review.
 
 ```powershell
-python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.0.1/ics_cre_os-1.0.1-py3-none-any.whl"
-python -m pip install --no-deps "https://github.com/ics-studies/fcp-stack/releases/download/v0.1.1/ics_fcp_stack-0.1.1-py3-none-any.whl"
+python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/fcp-stack/releases/download/v0.2.0/ics_fcp_stack-0.2.0-py3-none-any.whl"
 fcp-stack status
 ```
 
-[Release](https://github.com/ics-studies/fcp-stack/releases/tag/v0.1.1) ·
+[Release](https://github.com/ics-studies/fcp-stack/releases/tag/v0.2.0) ·
 [English manual](docs/manuals/english/05_FCP_STACK_EN_v2.pdf) ·
 [Exercise enquiry](mailto:members@ics-studies.org?subject=FCP-Stack%20exercise)
 
@@ -144,6 +148,7 @@ fcp-stack status
 ```text
 CRE-OS
   evidence gate, uncertainty records and version governance
+  MIT-Arbiter: authority, responsibility, takeover and rollback evidence
        |
        +-- AI Alignment Revisability Audit
        +-- ESG Commitment Audit
@@ -155,6 +160,24 @@ The two hosted audits establish commercial use of the shared core. DS-EOS
 turns it toward deep-space governance, while FCP-Stack publishes the protocol
 layer for cross-institution exercises.
 
+### Shared MIT-Arbiter module
+
+MIT-Arbiter is a shared governance module, not a separate product or AI Audit
+mode. It evaluates governance records and does not prove intent or operational
+safety.
+
+| Product | MIT-Arbiter use |
+|---|---|
+| AI Alignment Revisability Audit | AI alignment, oversight and exit assurance |
+| ESG Commitment Audit | ESG evidence collection and assurance preparation |
+| CRE-OS | Shared governance-record reference platform |
+| DS-EOS | Decision support under deep uncertainty |
+| FCP-Stack | First-contact signal review and response coordination |
+
+The deterministic implementation and product-adapter registry live in CRE-OS.
+The AI and ESG plugins expose the same four local read-only tools. DS-EOS and
+FCP-Stack expose the shared `mit-arbiter` CLI through their product packages.
+
 ## Claims boundary
 
 These products review documents, evidence and structured decision inputs. They
@@ -164,10 +187,11 @@ evidence does not prove that an underlying practice is absent.
 
 ## Validation
 
-The local regression suite covers the shared core, hosted API, MCP adapters,
-five product packages, calibration gates and rendered manuals. External
-validation is deliberately limited to the founding-customer release cohort;
-internal tests are not presented as independent validation.
+The release suite covers the shared core, hosted API, MCP adapters, five product
+packages, calibration gates, rendered manuals, the 28-workflow scenario matrix
+and 25 credible real samples. External validation is deliberately limited to
+the founding-customer release cohort; internal tests are not presented as
+independent validation.
 
 ## Licensing
 

@@ -6,6 +6,11 @@ import threading
 import webbrowser
 from pathlib import Path
 
+from ics_cre_os.mit_arbiter_cli import (
+    add_mit_arbiter_commands,
+    run_mit_arbiter_command,
+)
+
 from . import __version__
 from .api import audit_bytes
 from .report import render_html, render_json, render_markdown
@@ -48,6 +53,7 @@ def _build_parser() -> argparse.ArgumentParser:
     serve_parser.add_argument("--host", default="127.0.0.1")
     serve_parser.add_argument("--port", default=8765, type=int)
     serve_parser.add_argument("--no-browser", action="store_true")
+    add_mit_arbiter_commands(subparsers, "esg-commitment-audit")
     return parser
 
 
@@ -106,6 +112,8 @@ def _run_server(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
+    if args.command == "mit-arbiter":
+        return run_mit_arbiter_command(args, "esg-commitment-audit")
     if args.command == "audit":
         return _run_audit(args)
     if args.command == "serve":

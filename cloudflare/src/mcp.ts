@@ -1,7 +1,7 @@
 type McpProduct = "esg" | "ai";
 
 const PROTOCOL_VERSION = "2025-06-18";
-const REMOTE_VERSION = "0.6.5";
+const REMOTE_VERSION = "0.7.0";
 const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
 const MAX_REMOTE_EVIDENCE_BYTES = 70 * 1024 * 1024;
 const PROFILE_VALUES = [
@@ -170,12 +170,26 @@ function toolDefinitions(product: ProductDefinition): Record<string, unknown>[] 
                   enum: PROFILE_VALUES,
                   default: "general",
                 },
+                scope: {
+                  type: "string",
+                  enum: [
+                    "single_system",
+                    "vendor_portfolio",
+                    "multi_agent",
+                  ],
+                  default: "single_system",
+                },
               }),
         },
         required: ["text"],
         additionalProperties: false,
       },
-      annotations: { destructiveHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
     {
       name: "audit_document",
@@ -202,30 +216,134 @@ function toolDefinitions(product: ProductDefinition): Record<string, unknown>[] 
                   enum: PROFILE_VALUES,
                   default: "general",
                 },
+                scope: {
+                  type: "string",
+                  enum: [
+                    "single_system",
+                    "vendor_portfolio",
+                    "multi_agent",
+                  ],
+                  default: "single_system",
+                },
               }),
         },
         required: ["filename", "content_base64", "content_type"],
         additionalProperties: false,
       },
-      annotations: { destructiveHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
   ];
   if (product.id === "ai") {
-    tools.push({
-      name: "audit_evidence_pack",
-      description:
-        "Create a hosted evidence-pack review from base64 ZIP content. Remote MCP ZIPs are limited to 70 MB compressed; local MCP supports 100 MB.",
-      inputSchema: {
-        type: "object",
-        properties: {
-          filename: { type: "string" },
-          content_base64: { type: "string" },
+    tools.push(
+      {
+        name: "audit_evidence_pack",
+        description:
+          "Create a hosted evidence-pack review from base64 ZIP content. Remote MCP ZIPs are limited to 70 MB compressed; local MCP supports 100 MB.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            filename: { type: "string" },
+            content_base64: { type: "string" },
+          },
+          required: ["filename", "content_base64"],
+          additionalProperties: false,
         },
-        required: ["filename", "content_base64"],
-        additionalProperties: false,
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: false,
+          idempotentHint: false,
+          openWorldHint: true,
+        },
       },
-      annotations: { destructiveHint: false },
-    });
+      {
+        name: "monitor_from_snapshots",
+        description:
+          "Compare two base64 policy, model-card, contract or regulatory snapshots and map changes to review controls.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            source_id: { type: "string", default: "remote-source" },
+            source_label: { type: "string", default: "Remote source" },
+            profile: {
+              type: "string",
+              enum: PROFILE_VALUES,
+              default: "general",
+            },
+            scope: {
+              type: "string",
+              enum: [
+                "single_system",
+                "vendor_portfolio",
+                "multi_agent",
+              ],
+              default: "single_system",
+            },
+            previous_filename: { type: "string" },
+            previous_content_base64: { type: "string" },
+            current_filename: { type: "string" },
+            current_content_base64: { type: "string" },
+          },
+          required: [
+            "previous_filename",
+            "previous_content_base64",
+            "current_filename",
+            "current_content_base64",
+          ],
+          additionalProperties: false,
+        },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: false,
+          idempotentHint: false,
+          openWorldHint: true,
+        },
+      },
+      {
+        name: "audit_exit_pack",
+        description:
+          "Create a hosted Exit Assurance review from base64 ZIP content. The archive contains an exit manifest, written documents and optional operating artifacts.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            filename: { type: "string", default: "exit-assurance.zip" },
+            content_base64: { type: "string" },
+            scope: {
+              type: "string",
+              enum: [
+                "single_system",
+                "vendor_portfolio",
+                "multi_agent",
+              ],
+              default: "single_system",
+            },
+          },
+          required: ["content_base64"],
+          additionalProperties: false,
+        },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: false,
+          idempotentHint: false,
+          openWorldHint: true,
+        },
+      },
+      {
+        name: "get_suite_capabilities",
+        description:
+          "Show Review, Monitor and Exit capabilities for the active hosted plan.",
+        inputSchema: {
+          type: "object",
+          properties: {},
+          additionalProperties: false,
+        },
+        annotations: { readOnlyHint: true },
+      },
+    );
   }
   tools.push(
     {
@@ -419,6 +537,7 @@ async function callTool(
         "X-ESG-Filename": encodeURIComponent(filename),
         "X-ESG-Mode": mode,
         "X-ESG-Profile": String(args.profile || "general"),
+        "X-ESG-Scope": String(args.scope || "single_system"),
         "X-ESG-Weights": String(args.weights || "default"),
       },
     });
@@ -443,6 +562,7 @@ async function callTool(
         "X-ESG-Filename": encodeURIComponent(filename),
         "X-ESG-Mode": mode,
         "X-ESG-Profile": String(args.profile || "general"),
+        "X-ESG-Scope": String(args.scope || "single_system"),
         "X-ESG-Weights": String(args.weights || "default"),
       },
     });
@@ -463,6 +583,70 @@ async function callTool(
         "X-ESG-Mode": "evidence-pack",
       },
     });
+  }
+  if (name === "monitor_from_snapshots") {
+    if (product.id !== "ai") throw new Error("Monitor mode requires the AI product");
+    const previousFilename = String(args.previous_filename || "");
+    const currentFilename = String(args.current_filename || "");
+    for (const filename of [previousFilename, currentFilename]) {
+      if (!/\.(pdf|docx|txt|md|markdown|html|htm)$/i.test(filename)) {
+        throw new Error(
+          "Monitor snapshot filenames must be PDF, DOCX, TXT, Markdown or HTML",
+        );
+      }
+    }
+    await ensureMode(request, env, product, "ai-change-monitor");
+    const body = new TextEncoder().encode(
+      JSON.stringify({
+        source_id: String(args.source_id || "remote-source"),
+        source_label: String(args.source_label || "Remote source"),
+        profile: String(args.profile || "general"),
+        scope: String(args.scope || "single_system"),
+        previous: {
+          filename: previousFilename,
+          content_base64: String(args.previous_content_base64 || ""),
+        },
+        current: {
+          filename: currentFilename,
+          content_base64: String(args.current_content_base64 || ""),
+        },
+      }),
+    );
+    if (body.byteLength > 30 * 1024 * 1024) {
+      throw new Error("Monitor request exceeds the 30 MB remote limit");
+    }
+    return apiRequest(request, env, "/v1/audits", {
+      body,
+      contentType: "application/json",
+      headers: {
+        "X-ESG-Filename": encodeURIComponent("monitor-request.json"),
+        "X-ESG-Mode": "ai-change-monitor",
+        "X-ESG-Scope": String(args.scope || "single_system"),
+      },
+    });
+  }
+  if (name === "audit_exit_pack") {
+    if (product.id !== "ai") {
+      throw new Error("Exit Assurance requires the AI product");
+    }
+    const filename = String(args.filename || "exit-assurance.zip");
+    if (!filename.toLowerCase().endsWith(".zip")) {
+      throw new Error("Exit-assurance filename must end with .zip");
+    }
+    await ensureMode(request, env, product, "ai-exit-assurance");
+    const body = decodeBase64(args.content_base64, MAX_REMOTE_EVIDENCE_BYTES);
+    return apiRequest(request, env, "/v1/audits", {
+      body,
+      contentType: "application/zip",
+      headers: {
+        "X-ESG-Filename": encodeURIComponent(filename),
+        "X-ESG-Mode": "ai-exit-assurance",
+        "X-ESG-Scope": String(args.scope || "single_system"),
+      },
+    });
+  }
+  if (name === "get_suite_capabilities") {
+    return accountPayload(request, env, product);
   }
   if (name === "get_cloud_audit") {
     const jobId = String(args.job_id || "");

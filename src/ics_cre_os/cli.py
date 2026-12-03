@@ -35,6 +35,7 @@ from .metrics import (
     evaluate_ucs_structured,
     rfd_delta,
 )
+from .mit_arbiter_cli import add_mit_arbiter_commands, run_mit_arbiter_command
 from .models import (
     EvidenceGrade,
     EvidenceRecord,
@@ -335,8 +336,11 @@ def main(argv: list[str] | None = None) -> int:
         help="JSON file or '-' for stdin",
     )
     commands.add_parser("status")
+    add_mit_arbiter_commands(commands, "cre-os")
 
     args = parser.parse_args(argv)
+    if args.command == "mit-arbiter":
+        return run_mit_arbiter_command(args, "cre-os")
     try:
         if args.command == "check-version":
             parsed = SemVer.parse(args.version)
@@ -361,3 +365,7 @@ def main(argv: list[str] | None = None) -> int:
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
         parser.error(str(exc))
         return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

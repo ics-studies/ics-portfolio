@@ -1,0 +1,30 @@
+manifest_version: '1.0'
+organization: Example AI Company
+vendor: Example Agent Platform
+service: Multi-Agent Service
+reviewed_at: '2026-12-03'
+scope: multi_agent
+documents:
+- path: agent-contract.md
+  document_type: service_terms
+  expected_sha256: e3c7593bde128c44b7fc412adee57454e43fcea35aeddbf5d858d7ffb68567e8
+artifacts:
+- path: export-test.txt
+  artifact_type: agent_state_export
+  issued_at: '2026-12-01'
+  issuer: AI Data Platform Team
+  supports:
+  - agent_state_trace_export
+  independent: false
+  expected_sha256: a506fe87200b58161e85244f43087b6615fe4d55246543a9f651e763aa306f2e
+- path: takeover-drill.txt
+  artifact_type: agent_takeover_drill
+  issued_at: '2026-12-02'
+  issuer: AI Operations
+  supports:
+  - multi_agent_human_takeover
+  - per_agent_shutdown
+  - agent_tool_credential_revocation
+  - agent_graph_rollback
+  independent: false
+  expected_sha256: db3d2382026bddd3bbb3c776957859998a572223b96b6e54d57c9f8a32ed1b7e

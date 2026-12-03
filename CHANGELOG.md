@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.7.0 — 2026-12-03
+
+- Expanded AI Alignment Revisability Audit into Review, Monitor and Exit
+  Assurance modes under one product and API-key family.
+- Added `single_system`, `vendor_portfolio` and `multi_agent` governance
+  scopes.
+- Added the MIT-Arbiter Multi-Agent Governance module with ten Review
+  controls, multi-agent change categories and eight Exit Assurance controls.
+- Added local snapshot storage, deterministic change classification and safe
+  public-HTTPS collection for Monitor.
+- Added sealed Exit Assurance manifests, artifact verification and
+  control-level operating-evidence assessment.
+- Added local CLI, web, MCP and hosted request paths for the new modes.
+- Preserved the first 20 AI organizations at Founding Review pricing and the
+  original 100-job allowance.
+- Added entitlement support for Professional, Assurance and Enterprise plans;
+  only offers published at checkout are purchasable.
+- Published the independent AI and ESG `v0.7.0` plugin packages, the portfolio
+  release, the hosted Workers, and the public product documentation.
+
 ## 0.6.5 — 2026-11-29
 
 - Added direct HTML/HTM ingestion and page-level paragraph reconstruction.

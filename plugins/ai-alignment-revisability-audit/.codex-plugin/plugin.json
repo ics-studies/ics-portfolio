@@ -1,7 +1,7 @@
 {
   "name": "ai-alignment-revisability-audit",
-  "version": "0.6.5",
-  "description": "Review AI policy revision authority, rollback, oversight, and sealed operating evidence through the ICS hosted API.",
+  "version": "0.7.0",
+  "description": "Review, monitor and test AI policy revision, rollback, supplier exit and sealed operating evidence.",
   "author": {
     "name": "Xue Zhi Xin (ICS-TEC)",
     "url": "https://github.com/ics-studies"
@@ -21,8 +21,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "AI Alignment Revisability Audit",
-    "shortDescription": "Audit AI revision authority, rollback, oversight, and evidence",
-    "longDescription": "A dedicated AI-governance plugin for policies, constitutions, model cards and governance frameworks in PDF, DOCX, TXT, Markdown or HTML. It checks 28 written controls for authority, revision, version history, rollback, affected-party safeguards, monitoring, oversight and technical evidence. Five industry profiles and sealed evidence-pack review are included. The plugin is free; hosted audits require a matching AI API key.",
+    "shortDescription": "Review, monitor and test AI revision, rollback and exit evidence",
+    "longDescription": "One AI-governance product with Review, Monitor and Exit Assurance modes. Review checks policies, constitutions, model cards and governance frameworks for authority, revision, version history, rollback and affected-party safeguards. Monitor maps changes between approved source snapshots to affected controls. Exit Assurance distinguishes written supplier-exit rights from tested export, deletion, substitution, shutdown and rollback evidence. The plugin is free; hosted modes require a matching AI API key.",
     "developerName": "Xue Zhi Xin (ICS-TEC)",
     "category": "Productivity",
     "capabilities": [
@@ -33,7 +33,7 @@
     "privacyPolicyURL": "https://esg-commitment-audit-api.franka328162810.workers.dev/privacy",
     "termsOfServiceURL": "https://esg-commitment-audit-api.franka328162810.workers.dev/terms",
     "defaultPrompt": [
-      "Use $ai-alignment-revisability-audit to review this AI policy for authority, revision, rollback, and evidence gaps."
+      "Use $ai-alignment-revisability-audit to review this AI policy, monitor a material change, or assess supplier exit and rollback evidence."
     ],
     "composerIcon": "./assets/icon.svg",
     "logo": "./assets/icon.svg",

@@ -9,6 +9,7 @@ from urllib.parse import unquote
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 from pypdf import PdfReader
 
 from esg_commitment_audit.api import (
@@ -21,10 +22,14 @@ from esg_commitment_audit.core_bridge import (
     revisability_to_core,
     with_core_record,
 )
+from esg_commitment_audit.change_monitor import monitor_request_documents
+from esg_commitment_audit.change_monitor_models import ChangeMonitorRequest
 from esg_commitment_audit.evidence_pack import audit_evidence_pack_zip
+from esg_commitment_audit.exit_assurance import audit_exit_zip
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 MAX_EVIDENCE_PACK_BYTES = 100 * 1024 * 1024
+MAX_MONITOR_REQUEST_BYTES = 30 * 1024 * 1024
 
 app = FastAPI(
     title="ESG Commitment Audit Container",
@@ -85,6 +90,7 @@ async def audit(
     x_esg_weights: str = Header("default"),
     x_esg_mode: str = Header("commitment"),
     x_esg_profile: str = Header("general"),
+    x_esg_scope: str = Header("single_system"),
     x_esg_internal_token: str = Header(""),
 ) -> JSONResponse:
     _require_internal_token(request, x_esg_internal_token)
@@ -115,6 +121,9 @@ async def audit(
         "industrial_design",
     }:
         raise HTTPException(status_code=400, detail="Unknown review profile")
+    scope = x_esg_scope.strip().lower()
+    if scope not in {"single_system", "vendor_portfolio", "multi_agent"}:
+        raise HTTPException(status_code=400, detail="Unknown governance scope")
     if filename.lower().endswith(".pdf"):
         try:
             page_count = len(PdfReader(BytesIO(data)).pages)
@@ -136,6 +145,7 @@ async def audit(
                 data,
                 filename,
                 profile=profile,
+                scope=scope,
             )
         else:
             report = audit_bytes(
@@ -175,6 +185,62 @@ async def evidence_pack(
     try:
         upload_path = await _copy_upload_to_temp(request, MAX_EVIDENCE_PACK_BYTES)
         report = audit_evidence_pack_zip(upload_path)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    finally:
+        if upload_path is not None:
+            upload_path.unlink(missing_ok=True)
+    return JSONResponse(report.model_dump(mode="json"))
+
+
+@app.post("/change-monitor")
+async def change_monitor(
+    request: Request,
+    x_esg_internal_token: str = Header(""),
+) -> JSONResponse:
+    _require_internal_token(request, x_esg_internal_token)
+    content_length = request.headers.get("content-length")
+    if content_length and int(content_length) > MAX_MONITOR_REQUEST_BYTES:
+        raise HTTPException(status_code=413, detail="Monitor request is too large")
+    data = await request.body()
+    if not data:
+        raise HTTPException(status_code=400, detail="Monitor request is empty")
+    if len(data) > MAX_MONITOR_REQUEST_BYTES:
+        raise HTTPException(status_code=413, detail="Monitor request is too large")
+    try:
+        monitor_request = ChangeMonitorRequest.model_validate_json(data)
+        report = monitor_request_documents(monitor_request)
+    except (ValidationError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return JSONResponse(report.model_dump(mode="json"))
+
+
+@app.post("/exit-assurance")
+async def exit_assurance(
+    request: Request,
+    x_esg_filename: str = Header("exit-assurance.zip"),
+    x_esg_scope: str = Header("single_system"),
+    x_esg_internal_token: str = Header(""),
+) -> JSONResponse:
+    _require_internal_token(request, x_esg_internal_token)
+    filename = unquote(x_esg_filename)
+    if not filename.lower().endswith(".zip"):
+        raise HTTPException(
+            status_code=400,
+            detail="Exit-assurance pack must be a ZIP file",
+        )
+    scope = x_esg_scope.strip().lower()
+    if scope not in {"single_system", "vendor_portfolio", "multi_agent"}:
+        raise HTTPException(status_code=400, detail="Unknown governance scope")
+    upload_path: Path | None = None
+    try:
+        upload_path = await _copy_upload_to_temp(request, MAX_EVIDENCE_PACK_BYTES)
+        report = audit_exit_zip(upload_path)
+        if report.scope != scope:
+            raise HTTPException(
+                status_code=400,
+                detail="Exit manifest scope does not match X-ESG-Scope",
+            )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     finally:

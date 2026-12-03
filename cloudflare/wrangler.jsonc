@@ -8,7 +8,7 @@
   "containers": [
     {
       "class_name": "AuditContainer",
-      "image": "registry.cloudflare.com/aa7d0faa102dcea2d358907bbf96b7ec/esg-commitment-audit-api-auditcontainer:0.6.5-release-2026-11-29",
+      "image": "registry.cloudflare.com/aa7d0faa102dcea2d358907bbf96b7ec/esg-commitment-audit-api-auditcontainer:0.7.0-release-2026-12-04-final",
       "instance_type": "standard-1",
       "max_instances": 4,
       "constraints": {
@@ -70,6 +70,7 @@
     "AI_FOUNDING_SEAT_LIMIT": "20",
     "MAX_UPLOAD_BYTES": "52428800",
     "MAX_EVIDENCE_PACK_BYTES": "104857600",
+    "MAX_MONITOR_REQUEST_BYTES": "31457280",
     "MAX_DOCUMENT_PAGES": "100",
     "REPORT_RETENTION_DAYS": "7",
     "JOB_METADATA_RETENTION_DAYS": "180"

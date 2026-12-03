@@ -179,6 +179,29 @@ The dedicated product page is:
 https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-audit
 ```
 
+## Shared MIT-Arbiter module
+
+MIT-Arbiter is a shared governance module, not a separate product or AI Audit
+mode. It evaluates governance records and does not prove intent or operational
+safety.
+
+| Product | Product context |
+|---|---|
+| AI Alignment Revisability Audit | AI alignment, oversight and exit assurance |
+| ESG Commitment Audit | ESG evidence collection and assurance preparation |
+| CRE-OS | Shared governance-record reference platform |
+| DS-EOS | Decision support under deep uncertainty |
+| FCP-Stack | First-contact signal review and response coordination |
+
+The module validates authority graphs, collaboration protocols, handoff
+envelopes, responsibility chains and control events. It also records import-only
+MCP/A2A profiles, produces human-review collusion-risk signals and runs a
+deterministic pressure catalogue. Use the product-specific `mit-arbiter`
+subcommand to assess, compare, pressure-test or seal a bundle. The same bundle
+produces the same control grades in every product, while the output identifies
+the active product context. No separate MIT-Arbiter subscription or API key is
+required.
+
 ## Data handling
 
 - The vendor receives only documents explicitly submitted to the hosted API.

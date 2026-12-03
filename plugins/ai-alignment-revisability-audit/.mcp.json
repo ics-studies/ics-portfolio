@@ -13,6 +13,8 @@
       "env_vars": [
         "ICS_AUDIT_API_URL",
         "ICS_AUDIT_API_KEY",
+        "ICS_PYTHON_BIN",
+        "ICS_MIT_ARBITER_PYTHONPATH",
         "ESG_AUDIT_API_URL",
         "ESG_AUDIT_API_KEY"
       ],
@@ -26,6 +28,12 @@
           "approval_mode": "prompt"
         },
         "audit_evidence_pack": {
+          "approval_mode": "prompt"
+        },
+        "monitor_from_snapshots": {
+          "approval_mode": "prompt"
+        },
+        "audit_exit_pack": {
           "approval_mode": "prompt"
         },
         "delete_cloud_audit": {

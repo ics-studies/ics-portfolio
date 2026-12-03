@@ -38,6 +38,7 @@ def render_revisability_markdown(report: RevisabilityReport) -> str:
         f"- SHA-256: `{report.document.sha256}`",
         f"- Generated: {report.generated_at.isoformat()}",
         f"- Profile: `{report.profile}` ({report.profile_label})",
+        f"- Scope: `{report.scope}` ({report.scope_label})",
         f"- Document type: `{report.document_kind}` ({report.document_kind_label})",
         f"- Methodology: `{report.methodology_version}`",
         "",

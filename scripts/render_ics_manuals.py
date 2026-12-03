@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import html
 import io
 import re
@@ -633,6 +634,15 @@ def add_pdf_furniture(
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--product-prefix",
+        action="append",
+        choices=tuple(PRODUCTS),
+        help="Render only the selected product prefix; repeat for multiple products.",
+    )
+    args = parser.parse_args()
+    selected = set(args.product_prefix or PRODUCTS)
     HTML_ROOT.mkdir(parents=True, exist_ok=True)
     if not CHROME.exists():
         raise RuntimeError(f"Chrome not found: {CHROME}")
@@ -646,6 +656,8 @@ def main() -> int:
             product_key = source.name[:2]
             if product_key not in PRODUCTS:
                 raise RuntimeError(f"Unknown product prefix: {source.name}")
+            if product_key not in selected:
+                continue
             title, cover_lines, body = markdown_to_html(
                 source.read_text(encoding="utf-8")
             )
@@ -696,8 +708,9 @@ def main() -> int:
             )
             print(f"created {pdf_path.relative_to(ROOT)}")
             created += 1
-    if created != 18:
-        raise RuntimeError(f"Expected 18 manuals, created {created}")
+    expected = len(selected) * 2
+    if created != expected:
+        raise RuntimeError(f"Expected {expected} manuals, created {created}")
     return 0
 
 

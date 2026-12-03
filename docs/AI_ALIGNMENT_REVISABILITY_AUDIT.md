@@ -1,11 +1,21 @@
 # AI Alignment Revisability Audit
 
-Local release: `0.6.5`
+Local implementation candidate: `0.7.0`
 
-Hosted founding release: `0.6.5`. This release uses the upgraded shared document runtime
-to `RFP-AI-revisability-document-v0.3.0`. It adds document-kind awareness,
+Live hosted release: `0.6.5`. The 0.7.0 candidate is not deployed while the
+external release freeze remains active. It uses the upgraded shared document
+runtime `RFP-AI-revisability-document-v0.3.0`, adding document-kind awareness,
 section-aware evidence roles and stronger separation between general assertions
-and specific written controls. The report schema remains `0.6.0`.
+and specific written controls. The candidate Review report schema is `0.7.0`
+because it adds an additive governance-scope field.
+
+The product has three connected modes: **Review**, **Monitor** and **Exit
+Assurance**. An optional `multi_agent` scope activates the MIT-Arbiter
+governance module. It is not a fourth mode or a separately charged product.
+
+MIT-Arbiter is a shared governance module, not a separate product or AI Audit
+mode. The product context is **AI alignment, oversight and exit assurance**. It
+evaluates governance records and does not prove intent or operational safety.
 
 The installable Python distribution is `esg-commitment-audit`. The user-facing
 command for this product is `ai-revisability-audit`.
@@ -22,10 +32,15 @@ cannot establish that a control operated or that a model followed it.
 
 ```powershell
 ai-revisability-audit audit examples\revisability_strong_policy.md
+ai-revisability-audit audit examples\revisability_strong_policy.md --scope multi_agent
 ai-revisability-audit audit examples\revisability_strong_policy.md --format html --output audit-output\revisability.html
 ai-revisability-audit compare examples\revisability_policy_v1.md examples\revisability_policy_v2.md
 ai-revisability-audit evidence-pack-seal examples\evidence-pack\manifest.yaml --output examples\evidence-pack\manifest.sealed.yaml
 ai-revisability-audit evidence-pack examples\evidence-pack\manifest.sealed.yaml --format html --output audit-output\evidence-pack.html
+ai-revisability-audit monitor compare examples\revisability_policy_v1.md examples\revisability_policy_v2.md --scope multi_agent
+ai-revisability-audit monitor run --config monitor.yaml --state .monitor-state
+ai-revisability-audit exit-manifest-seal exit-audit\exit-manifest.yaml
+ai-revisability-audit exit-assurance exit-audit\exit-manifest.sealed.yaml --format html
 ai-revisability-audit benchmark benchmarks\ai_revisability_external_2026_11_28\dataset.yaml --sources benchmarks\ai_revisability_external_2026_11_28 --strict
 ai-revisability-audit serve
 ```
@@ -36,6 +51,8 @@ Open the local workbench at:
 http://127.0.0.1:8765/revisability
 http://127.0.0.1:8765/revisability/versions
 http://127.0.0.1:8765/revisability/evidence
+http://127.0.0.1:8765/revisability/monitor
+http://127.0.0.1:8765/revisability/exit
 ```
 
 The local page does not upload documents to a hosted service.
@@ -52,14 +69,16 @@ https://esg-commitment-audit-api.franka328162810.workers.dev/ai-revisability-aud
 https://esg-commitment-audit-api.franka328162810.workers.dev/workspace
 ```
 
-The product is a separate **US$99/month** Gumroad subscription for the first 20
-customer organizations. Each organization receives one `ai_live_` API key and
-up to 100 policy or evidence-pack jobs per month. Policy documents are limited
-to 100 pages and 50 MB. Evidence-pack ZIPs are limited to 100 MB compressed and
-200 MB uncompressed. Reports remain available for seven days. The first paid
-subscription includes a 14-day fair-use refund guarantee if no more than two
-non-failed audit jobs have been accepted and no evidence-pack review has
-started. Acceptance of a third non-failed job ends eligibility.
+The first 20 organizations retain the Founding Review subscription at
+US$99/month with the original 100-job allowance. The approved but not yet
+published ladder is Professional at US$249/month for Review and Monitor,
+Assurance at US$499/month for all modes and multi-agent operating evidence, and
+Enterprise from US$1,500/month for connectors and private deployment.
+
+Policy documents are limited to 100 pages and 50 MB. Evidence and exit ZIPs are
+limited to 100 MB compressed and 200 MB uncompressed. Monitor requests are
+limited to two 10 MB snapshots in a 30 MB request. Reports remain available for
+seven days.
 
 The Gumroad purchase page and receipt contain a generated license key. Enter
 that key once at `/ai-revisability-audit/activate`; the API key is displayed only
@@ -145,6 +164,54 @@ Its frozen result was 588/588 exact control grades under methodology
 
 Engineering-design review is intentionally deferred from the first release.
 
+## Governance scopes
+
+| Scope | Meaning |
+|---|---|
+| `single_system` | One model, agent or bounded AI system |
+| `vendor_portfolio` | A portfolio of suppliers, models or services |
+| `multi_agent` | A multi-agent system using the MIT-Arbiter module |
+
+The `multi_agent` scope adds a separate Review dimension with ten written
+controls: agent inventory, goals, authority graph, conflict protocol, human
+approval, escalation and dissent, responsibility, tool permissions, third-party
+effects, and shutdown/takeover/rollback.
+
+The structured MIT-Arbiter extension adds five machine-checkable record
+families: authority graph, collaboration protocol registry, handoff envelope,
+responsibility chain and control event. Local Review can combine the written
+multi-agent scope with a `--mit-arbiter-bundle`. The same records support
+Monitor comparison and Exit Assurance operating artifacts. See
+[MIT_ARBITER_GOVERNANCE.md](MIT_ARBITER_GOVERNANCE.md).
+
+The v1 public-source validation normalizes 21 MCP, A2A and multi-agent framework
+documents, verifies every captured source hash and keeps public documentation
+separate from operating evidence. No public document was promoted into a dated
+handoff, responsibility decision or control event. See
+[MIT_ARBITER_REAL_WORLD_VALIDATION_v1.md](MIT_ARBITER_REAL_WORLD_VALIDATION_v1.md).
+
+## Monitor
+
+Monitor compares two approved snapshots and maps changes to Review controls.
+Categories cover material-change notice, unilateral modification, model
+version, capability limits, data use, subprocessors, incidents, appeal/exit,
+shutdown/rollback, pricing/continuity, audit rights and multi-agent authority,
+tool, approval and takeover changes.
+
+Public URL collection is limited to HTTPS, rejects private or loopback
+addresses, validates redirects and caps each snapshot at 10 MB.
+
+## Exit Assurance
+
+Exit Assurance uses a sealed ZIP containing an `exit-manifest.yaml`, written
+documents and optional operating artifacts. The single-system scope has 22
+controls. The multi-agent scope adds eight controls for agent dependency maps,
+authority graphs, human takeover, per-agent shutdown, credential revocation,
+trace export, graph rollback and delegated third-party effects.
+
+The output is a control-level evidence profile. It does not produce a single
+exit score and does not guarantee that a supplier will cooperate.
+
 ## Evidence grades
 
 | Grade | Meaning |
@@ -190,6 +257,7 @@ while refining the rules. The gate prevents known regressions; it is not an
 independent third-party methodological review or an organization-level
 operational-evidence test.
 
-Hosted evidence-pack intake is implemented. Customer-confirmed operational
-promotion and a persistent cross-organisation source-change registry are not yet
-deployed.
+Hosted Review, Monitor and Exit request jobs are implemented locally and in the
+unreleased Worker/container code. They are not deployed. A persistent hosted
+source-change registry, customer-confirmed operational promotion and external
+client lifecycle trial remain release gates.

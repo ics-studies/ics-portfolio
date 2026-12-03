@@ -13,6 +13,8 @@
       "env_vars": [
         "ICS_AUDIT_API_URL",
         "ICS_AUDIT_API_KEY",
+        "ICS_PYTHON_BIN",
+        "ICS_MIT_ARBITER_PYTHONPATH",
         "ESG_AUDIT_API_URL",
         "ESG_AUDIT_API_KEY"
       ],

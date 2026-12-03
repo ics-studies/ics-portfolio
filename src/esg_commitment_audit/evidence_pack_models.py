@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from .revisability_models import EvidenceGrade, ReviewProfile
+from .revisability_models import EvidenceGrade, GovernanceScope, ReviewProfile
 
 ArtifactType = Literal[
     "policy_document",
@@ -19,6 +19,10 @@ ArtifactType = Literal[
     "evaluation_report",
     "model_signature",
     "independent_review",
+    "agent_registry",
+    "agent_trace",
+    "agent_takeover_drill",
+    "credential_revocation_test",
     "other",
 ]
 
@@ -39,6 +43,7 @@ class EvidencePackManifest(BaseModel):
     organization: str = Field(min_length=1, max_length=200)
     reviewed_at: date
     profile: ReviewProfile = "general"
+    scope: GovernanceScope = "single_system"
     base_document: str
     artifacts: list[EvidenceArtifactSpec] = Field(min_length=1)
 
@@ -83,6 +88,8 @@ class EvidencePackReport(BaseModel):
     organization: str
     reviewed_at: date
     profile: ReviewProfile
+    scope: GovernanceScope = "single_system"
+    scope_label: str = "Single AI system"
     base_document: str
     base_document_sha256: str
     artifact_inventory: list[ArtifactInventoryItem]

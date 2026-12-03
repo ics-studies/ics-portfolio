@@ -9,7 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 ARG PIP_VERSION=26.3
-ARG APP_VERSION=0.6.5
+ARG APP_VERSION=0.7.0
 RUN python -m pip install --no-cache-dir "pip==${PIP_VERSION}"
 
 COPY container-requirements.lock /tmp/

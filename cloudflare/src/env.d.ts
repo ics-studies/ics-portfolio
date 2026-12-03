@@ -12,5 +12,6 @@ interface Env {
   GUMROAD_API_URL: string;
   MAX_UPLOAD_BYTES: string;
   MAX_EVIDENCE_PACK_BYTES: string;
+  MAX_MONITOR_REQUEST_BYTES: string;
   AI_FOUNDING_SEAT_LIMIT: string;
 }

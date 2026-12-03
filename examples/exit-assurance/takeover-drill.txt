@@ -1,0 +1,3 @@
+Multi-agent human-takeover drill completed on 2026-12-02.
+All agents were suspended, tool credentials were revoked, and the graph was
+restored to the approved configuration.

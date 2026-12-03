@@ -30,7 +30,7 @@
   <header>
     <p class="eyebrow">ICS-TEC · Evidence-Pack Assessment · {{ report.report_version }}</p>
     <h1>AI Revisability Evidence-Pack Assessment</h1>
-    <p><strong>{{ report.organization }}</strong> · Review date {{ report.reviewed_at.isoformat() }} · Profile {{ report.profile }}</p>
+    <p><strong>{{ report.organization }}</strong> · Review date {{ report.reviewed_at.isoformat() }} · Profile {{ report.profile }} · Scope {{ report.scope_label }} (`{{ report.scope }}`)</p>
     <p class="muted">Base document: {{ report.base_document }} · SHA-256 {{ report.base_document_sha256 }}</p>
   </header>
 

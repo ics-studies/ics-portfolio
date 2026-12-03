@@ -37,6 +37,14 @@
             <option value="industrial_design">Industrial design</option>
           </select>
         </label>
+        <label class="weights-label">
+          治理范围
+          <select id="scope">
+            <option value="single_system">单一 AI 系统</option>
+            <option value="vendor_portfolio">供应商或模型组合</option>
+            <option value="multi_agent">多智能体系统 · MIT-Arbiter</option>
+          </select>
+        </label>
       </div>
 
       <div class="input-grid">
@@ -69,6 +77,10 @@
       <p><a href="/revisability/versions">Open Version Trace →</a></p>
       <p class="subtitle">已有审批记录、回滚演练、监控快照和独立审查？升级证据等级。</p>
       <p><a href="/revisability/evidence">Open Evidence Pack →</a></p>
+      <p class="subtitle">监控供应商政策、模型卡和智能体权限变化。</p>
+      <p><a href="/revisability/monitor">Open Change Monitor →</a></p>
+      <p class="subtitle">检查退出、人工接管、工具撤销和回滚是否经过演练。</p>
+      <p><a href="/revisability/exit">Open Exit Assurance →</a></p>
     </section>
 
     <section id="results" class="results" hidden>
@@ -96,7 +108,7 @@
   </main>
 
   <footer>
-    <p>v0.5 development · Apache 2.0 · Copyright 2026 Xue Zhi Xin (ICS-TEC)</p>
+    <p>v0.7.0 · Apache 2.0 · Copyright 2026 Xue Zhi Xin (ICS-TEC)</p>
     <p>文本审查最多确认 E2「具体书面制度」；E3 需要运行记录，E4 需要独立验证。</p>
     <p><a href="/">返回 ESG Commitment Audit Workbench</a></p>
   </footer>

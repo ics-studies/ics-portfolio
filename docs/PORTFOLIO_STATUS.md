@@ -1,25 +1,24 @@
 # ICS Long-Term Product Local Status
 
-Date: 2026-11-26
+Date: 2026-12-04
 
 ## Current build state
 
 | Product | Local structural status | Validation |
 |---|---|---|
-| CRE-OS | v1.0.1 core contract and approved founding release | 17/17 platform checks; 10/10 internal acceptance |
-| DS-EOS | v0.2.1 five-module local reference | 6/6 module checks |
-| FCP-Stack | v0.1.1 five-module local protocol reference | 7/7 protocol checks |
+| CRE-OS | v1.1.0 released core contract | platform contract and six metric gates passed |
+| DS-EOS | v0.3.0 five-module reference | integrated matrix and 5/5 real samples passed |
+| FCP-Stack | v0.2.0 five-module protocol reference | integrated matrix and 5/5 real samples passed |
 
-The complete local regression suite passed on 2026-11-26: 272 tests, the three
-acceptance gates, Ruff checks, Worker type checking and five independent package
-artifacts. See
+The complete release suite passed on 2026-12-04: the Python and Node suites,
+28/28 scenario workflows, 25/25 credible samples, Ruff, Worker type checking and
+two independent package builds. See
 [`RELEASE_GATE_REVIEW_2026-11-26.md`](RELEASE_GATE_REVIEW_2026-11-26.md).
 
-These results establish local structural implementation, integration and a
-provisional twenty-case public-source benchmark for every CRE-OS metric. They do
-not establish independent construct validity, domain-expert approval of DS-EOS,
-scientific validation of FCP-Stack, customer acceptance, public-service
-security, or permission to publish.
+These results establish structural implementation, integration, reproducible
+packaging and passed release acceptance. They do not establish independent
+construct validity, domain-expert approval of DS-EOS, scientific validation of
+FCP-Stack or customer acceptance.
 
 ## Module coverage
 
@@ -54,10 +53,10 @@ security, or permission to publish.
 
 ## External release
 
-The owner-approved founding-customer release is active. GitHub repositories and
-releases are public, the hosted audit API and MCP Worker are in production, and
-the two Gumroad founding offers are live. The long-horizon products remain local
-reference packages with written institutional-service commercial routes.
+The owner-authorized 0.7.0 portfolio release is active. The hosted audit API and
+MCP Worker are deployed; GitHub repositories, release assets and Gumroad
+listings are updated as one release operation. The long-horizon products remain
+open reference packages with separate institutional-service routes.
 
 ## Next gate
 

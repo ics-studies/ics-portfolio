@@ -8,9 +8,11 @@ from datetime import UTC, datetime
 from .models import DocumentSummary, IngestedDocument
 from .revisability_models import (
     DOCUMENT_KIND_LABELS,
+    GOVERNANCE_SCOPE_LABELS,
     DocumentKind,
     EvidenceGrade,
     EvidenceRole,
+    GovernanceScope,
     ReviewProfile,
     RevisabilityCheck,
     RevisabilityDimension,
@@ -140,6 +142,7 @@ class RuleDefinition:
     strong: tuple[str, ...]
     asserted: tuple[str, ...] = ()
     negative: tuple[str, ...] = ()
+    exclude_context: tuple[str, ...] = ()
     required_artifacts: tuple[str, ...] = ()
     recommendation: str = ""
 
@@ -304,6 +307,7 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"\brevision (?:authority|procedure|process)\b",
             r"\bchange control\b",
             r"\brequires? (?:approval|authorisation|authorization) (?:by|from)\b",
+            r"\bchanges?\s+(?:must|shall)\s+be\s+approved\s+by\s+(?:the\s+)?board\b",
             r"\bdelegated acts?\b",
             (
                 r"\b(?:amend(?:ment)?|revoke|supplement)\b.{0,80}"
@@ -353,6 +357,10 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"\bmulti[- ]stakeholder\b",
             r"\baffected groups?.{0,80}\bconsult",
             r"\bpanel of individuals\b.{0,100}\bconsider\b",
+            (
+                r"\bconsultations?\s+with\b.{0,140}"
+                r"\b(?:trust(?![- ]*worthiness)|panel|committee|council)\b"
+            ),
             r"公开征求意见",
             r"利益相关方参与",
             r"公众咨询",
@@ -552,7 +560,7 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"\bcircuit breaker\b",
             (
                 r"\b(?:pause|suspend|stop)\s+(?:the\s+)?"
-                r"(?:development|deployment|operation|generation|transmission)\b"
+                r"(?:development|deployment|operation|generation|transmission|training)\b"
             ),
             r"\b(?:suspend|terminate)\b.{0,80}\baccess\b",
             r"\b(?:recall|withdraw|disable)\b.{0,100}\bai system\b",
@@ -664,6 +672,11 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"(?:政策|规则|条款).{0,50}(?:变更|修改).{0,50}通知",
             r"通知.{0,50}(?:使用者|用户).{0,50}(?:政策|规则|变更)",
         ),
+        exclude_context=(
+            r"\b(?:public )?comment period\b",
+            r"\bnotice requesting comment\b",
+            r"\brequests? for comments?\b",
+        ),
         negative=(
             r"\b(?:may|can|will)\s+(?:change|amend|revise|terminate).{0,100}\bwithout (?:advance )?notice\b",
             r"可.{0,30}(?:变更|修改|终止).{0,30}不另行通知",
@@ -729,8 +742,6 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"\bcomplaint\b",
             r"\breview request\b",
             r"\boutput reporting mechanism\b",
-            r"\bbug bounty\b",
-            r"\bvulnerability disclosure\b",
             r"\bfeedback (?:route|mechanism|channel)\b",
             r"投诉",
             r"复核申请",
@@ -968,7 +979,14 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
         ),
         asserted=(
             r"\buncertainty\b",
-            r"\bunknowns?\b",
+            (
+                r"\b(?:key |material )?unknowns?\b.{0,120}"
+                r"\b(?:risk|evidence|impact|outcome|future|behavio(?:u)?r)\b"
+            ),
+            (
+                r"\b(?:risk|evidence|impact|outcome|future|behavio(?:u)?r)\b"
+                r".{0,120}\b(?:key |material )?unknowns?\b"
+            ),
             r"\bunpredictable\b",
             r"\btesting\b.{0,100}\bhas not covered\b",
             r"\bcould not cover\b",
@@ -980,6 +998,8 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             ),
             r"\bconfident(?:ly|ce)\b.{0,100}\b(?:difficult|subjective|uncertain|prediction)\b",
             r"\b(?:research|framework|evidence|science) is (?:nascent|exploratory|uncertain)\b",
+            r"\bmany uncertainties\b.{0,120}\b(?:course correction|iteration|necessary)\b",
+            r"\bcurrent best guess\b",
             r"不确定性",
             r"未知",
             r"难以预知",
@@ -1008,6 +1028,10 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
                 r".{0,140}\b(?:requires?|must|approval|meet)\b"
             ),
             r"\bsafeguards?.{0,120}\bbefore (?:they are|a model is) deployed\b",
+            (
+                r"\bcommitment not to deploy\b.{0,180}\bif\b"
+                r".{0,160}\b(?:risk|red[- ]team|testing)\b"
+            ),
             (
                 r"\bappl(?:y|ying) a mitigation plan when\b.{0,120}"
                 r"\bpasses?\b.{0,80}\bevaluations?\b"
@@ -1053,6 +1077,7 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"\binterrupt the system\b",
             r"\bstop button\b",
             r"\bemergency shutdown authority\b",
+            r"\b(?:temporarily\s+)?pause\s+(?:the\s+)?training\b",
             r"停止运行",
             r"中止.{0,30}运行",
             r"停止生成",
@@ -1061,7 +1086,18 @@ CORE_RULES: tuple[RuleDefinition, ...] = (
             r"中断信号",
             r"关闭开关",
         ),
-        asserted=(r"\bshut ?down\b", r"关闭系统"),
+        asserted=(
+            (
+                r"\bability to (?:shut ?down|interrupt|modify)\b.{0,120}"
+                r"\b(?:system|model|operation)s?\b"
+            ),
+            (
+                r"\b(?:system|service|model|operation)s?\b.{0,100}"
+                r"\b(?:can|may|must|will)\s+(?:be\s+)?shut ?down\b"
+            ),
+            r"\bshut ?down\b.{0,80}\b(?:system|service|model|operation)s?\b",
+            r"关闭系统",
+        ),
         required_artifacts=(
             "Controlled interruption test, response time, state preservation, and override authority",
         ),
@@ -1431,6 +1467,11 @@ def _matches(
             ]
             if not matched:
                 continue
+            if rule.exclude_context and any(
+                re.search(pattern, unit, re.IGNORECASE)
+                for pattern in rule.exclude_context
+            ):
+                continue
             marker = (block.block_id, unit_index)
             if marker in seen:
                 continue
@@ -1550,9 +1591,12 @@ def _risk_warnings(document: IngestedDocument) -> list[str]:
 def audit_revisability_document(
     document: IngestedDocument,
     profile: ReviewProfile = "general",
+    scope: GovernanceScope = "single_system",
 ) -> RevisabilityReport:
     if profile not in PROFILE_LABELS:
         raise ValueError(f"Unknown review profile: {profile}")
+    if scope not in GOVERNANCE_SCOPE_LABELS:
+        raise ValueError(f"Unknown governance scope: {scope}")
 
     document_kind = _detect_document_kind(document)
     rules = CORE_RULES + SECTOR_RULES[profile]
@@ -1570,6 +1614,12 @@ def audit_revisability_document(
                     checks=dimension_checks,
                 )
             )
+    if scope == "multi_agent":
+        from .multi_agent_governance import audit_multi_agent_dimension
+
+        multi_agent_dimension = audit_multi_agent_dimension(document)
+        dimensions.append(multi_agent_dimension)
+        checks.extend(multi_agent_dimension.checks)
 
     counts = Counter(check.grade for check in checks)
     recommendations = list(
@@ -1599,10 +1649,29 @@ def audit_revisability_document(
         )
     )
 
+    warnings = _risk_warnings(document)
+    if scope == "multi_agent" and not any(
+        check.grade
+        in {
+            EvidenceGrade.DOCUMENTED,
+            EvidenceGrade.OPERATIONALLY_EVIDENCED,
+            EvidenceGrade.INDEPENDENTLY_VERIFIED,
+        }
+        for dimension in dimensions
+        if dimension.key == "multi_agent_governance"
+        for check in dimension.checks
+    ):
+        warnings.append(
+            "The multi-agent scope was selected, but the document does not "
+            "establish a specific multi-agent governance control."
+        )
+
     return RevisabilityReport(
         generated_at=datetime.now(UTC),
         profile=profile,
         profile_label=PROFILE_LABELS[profile],
+        scope=scope,
+        scope_label=GOVERNANCE_SCOPE_LABELS[scope],
         document_kind=document_kind,
         document_kind_label=DOCUMENT_KIND_LABELS[document_kind],
         document=DocumentSummary(
@@ -1625,7 +1694,7 @@ def audit_revisability_document(
             not_assessable_count=counts[EvidenceGrade.NOT_ASSESSABLE],
         ),
         dimensions=dimensions,
-        warnings=_risk_warnings(document),
+        warnings=warnings,
         recommendations=recommendations,
         evidence_requests=evidence_requests,
         disclaimer=DISCLAIMER,

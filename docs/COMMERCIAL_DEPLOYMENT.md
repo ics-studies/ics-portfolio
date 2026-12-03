@@ -1,6 +1,11 @@
 # Commercial deployment
 
-Status updated: 2026-11-29
+Status updated: 2026-12-04
+
+Release 0.7.0 adds Review, Monitor and Exit Assurance plus the MIT-Arbiter
+governance module. The API and remote MCP Workers, the shared runtime container
+and the five-product acceptance evidence passed the authorized production
+release gates on 2026-12-04.
 
 ## Current state
 
@@ -14,15 +19,22 @@ The renamed ESG Commitment Audit service is deployed on Cloudflare:
 - Dead-letter queue: `esg-commitment-audit-jobs-dlq`
 - Private R2 bucket: `esg-commitment-audit-reports`
 - Container application: `esg-commitment-audit-api-auditcontainer`
-- Runtime image: `0.6.5-release-2026-11-29`
-- Worker and remote MCP release: `0.6.5`
+- Runtime image: `0.7.0-release-2026-12-04-final`
+- API Worker version: `df59cae3-b58c-4b80-8ac4-852fd34eb6dc`
+- Remote MCP Worker version: `906bdaf5-2e4d-43be-904c-ae3789c59f25`
+- Health reports release: `0.7.0`
+- Previous API version retained for rollback:
+  `d40561b4-bb1c-4aa5-a3e0-585e796ba4b3`
+- Previous remote MCP version retained for rollback:
+  `9782f2c6-af91-4d4a-a31a-dd340cf1ffd4`
 
-The release-specific deployment IDs, quality gates and live audit result are
-recorded in `docs/RELEASE_CHECK_V065.md`.
+The release-specific acceptance, migration and post-deployment checks are
+recorded in `docs/RELEASE_CHECK_V070.md`.
 
-The previous Worker name remains as a 308 redirect to the new Worker. Previous
-D1, R2 and queue resources are retained temporarily as a rollback path and are
-not used by the new Worker.
+The previous Worker name remains as a 308 redirect to the new Worker. The
+previous Worker versions remain as the immediate rollback path. D1 migration
+`0007_governance_scope.sql` was applied after a fresh export whose SHA-256 is
+`c582ff3b3be36f45c8d19ab9a783f026b3ed161749318861815beb676e110ae4`.
 
 The new deployment passes public page and health checks plus a three-document
 TXT, DOCX and PDF end-to-end container test. The old v0.3.1 production test

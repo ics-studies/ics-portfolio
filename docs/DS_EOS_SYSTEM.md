@@ -34,6 +34,23 @@ ds-eos cirb-review --input proposal.json
 
 Legacy PP-Grader entry point remains available as `ds-eos-pp-grader`.
 
+## MIT-Arbiter module
+
+MIT-Arbiter is a shared governance module, not a separate product or AI Audit
+mode. The DS-EOS product context is **Decision support under deep uncertainty**.
+It evaluates governance records and does not prove intent or operational safety.
+
+Use the module to review multi-agent mission analysis, scientific review,
+institutional approval, responsibility handoffs and escalation of irreversible
+decisions. DS-EOS evaluates the submitted record structure; it does not run the
+agents, enforce an approval or authorise the mission.
+
+```powershell
+ds-eos mit-arbiter assess examples\mit-arbiter\bundle.yaml --format json
+ds-eos mit-arbiter compare previous.yaml current.yaml --format json
+ds-eos mit-arbiter pressure-test examples\mit-arbiter\bundle.yaml
+```
+
 ## Validation
 
 ```powershell

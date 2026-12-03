@@ -1,12 +1,14 @@
 import { open, readFile, stat } from "node:fs/promises";
+import { spawn } from "node:child_process";
 import path from "node:path";
 import readline from "node:readline";
 import { pathToFileURL } from "node:url";
 
-const SERVER_VERSION = "0.6.5";
+const SERVER_VERSION = "0.7.0";
 const PROTOCOL_VERSION = "2025-06-18";
 const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
 const MAX_EVIDENCE_PACK_BYTES = 100 * 1024 * 1024;
+const MAX_MIT_ARBITER_BUNDLE_BYTES = 20 * 1024 * 1024;
 const REVIEW_PROFILES = [
   "general",
   "news_media",
@@ -31,6 +33,12 @@ const PRODUCTS = {
     id: "esg",
     serverName: "esg-commitment-audit",
     displayName: "ESG Commitment Audit",
+    mitArbiterProductId: "esg-commitment-audit",
+    mitArbiterModule: "esg_commitment_audit.esg_cli",
+    mitArbiterDomainLabel: "ESG evidence collection and assurance preparation",
+    mitArbiterCommercialRoute:
+      "Included in the existing ESG Commitment Audit entitlement; expanded assurance and institutional services remain separately contracted.",
+    mitArbiterApiKeyFamily: "esg_live_",
     modes: ["commitment", "recursive-freedom"],
     defaultMode: "commitment",
     requiredCloudModes: ["commitment"],
@@ -44,7 +52,14 @@ const PRODUCTS = {
     id: "ai",
     serverName: "ai-alignment-revisability-audit",
     displayName: "AI Alignment Revisability Audit",
-    modes: ["ai-revisability"],
+    mitArbiterProductId: "ai-alignment-revisability-audit",
+    mitArbiterModule: "esg_commitment_audit.revisability_cli",
+    mitArbiterDomainLabel:
+      "AI alignment, oversight and exit assurance",
+    mitArbiterCommercialRoute:
+      "Included in the existing Review, Monitor and Exit Assurance plan ladder; no separate MIT-Arbiter checkout item.",
+    mitArbiterApiKeyFamily: "ai_live_",
+    modes: ["ai-revisability", "ai-change-monitor", "ai-exit-assurance"],
     defaultMode: "ai-revisability",
     requiredCloudModes: ["ai-revisability"],
     activationUrl:
@@ -55,6 +70,87 @@ const PRODUCTS = {
       "Subscribe on Gumroad, activate the license at the AI activation page, and set ICS_AUDIT_API_KEY.",
   },
 };
+
+const MIT_ARBITER_TOOL_DEFINITIONS = [
+  {
+    name: "assess_mit_arbiter_bundle",
+    description:
+      "Assess a local MIT-Arbiter structured governance bundle without a network connection.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: {
+          type: "string",
+          description: "Absolute local path to a JSON or YAML bundle",
+        },
+      },
+      required: ["path"],
+      additionalProperties: false,
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "compare_mit_arbiter_bundles",
+    description:
+      "Compare two local MIT-Arbiter structured governance bundles without a network connection.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        previous_path: { type: "string" },
+        current_path: { type: "string" },
+      },
+      required: ["previous_path", "current_path"],
+      additionalProperties: false,
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "run_mit_arbiter_pressure_tests",
+    description:
+      "Run the deterministic MIT-Arbiter pressure catalogue against one local bundle.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: { type: "string" },
+        external_customer_record_used: { type: "boolean" },
+      },
+      required: ["path"],
+      additionalProperties: false,
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "get_mit_arbiter_capabilities",
+    description:
+      "Describe the local MIT-Arbiter record families, pressure catalogue and claim boundary.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+];
 
 function currentProduct() {
   const product = PRODUCTS[String(process.env.ICS_PRODUCT || "").toLowerCase()];
@@ -95,6 +191,15 @@ function toolDefinitions(product) {
             enum: REVIEW_PROFILES,
             default: "general",
           },
+          scope: {
+            type: "string",
+            enum: [
+              "single_system",
+              "vendor_portfolio",
+              "multi_agent",
+            ],
+            default: "single_system",
+          },
         }),
   };
   const textProperties = {
@@ -118,6 +223,15 @@ function toolDefinitions(product) {
             enum: REVIEW_PROFILES,
             default: "general",
           },
+          scope: {
+            type: "string",
+            enum: [
+              "single_system",
+              "vendor_portfolio",
+              "multi_agent",
+            ],
+            default: "single_system",
+          },
         }),
   };
   const tools = [
@@ -133,7 +247,12 @@ function toolDefinitions(product) {
         required: ["path"],
         additionalProperties: false,
       },
-      annotations: { destructiveHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
     {
       name: "audit_text",
@@ -147,28 +266,119 @@ function toolDefinitions(product) {
         required: ["text"],
         additionalProperties: false,
       },
-      annotations: { destructiveHint: false },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
   ];
   if (product.id === "ai") {
-    tools.push({
-      name: "audit_evidence_pack",
-      description:
-        "Upload a sealed evidence-pack ZIP, verify SHA-256 pins, and propose human-confirmed E2/E3/E4 grade upgrades.",
-      inputSchema: {
-        type: "object",
-        properties: {
-          path: {
-            type: "string",
-            description: "Absolute local path to an evidence-pack ZIP",
+    tools.push(
+      {
+        name: "audit_evidence_pack",
+        description:
+          "Upload a sealed evidence-pack ZIP, verify SHA-256 pins, and propose human-confirmed E2/E3/E4 grade upgrades.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            path: {
+              type: "string",
+              description: "Absolute local path to an evidence-pack ZIP",
+            },
           },
+          required: ["path"],
+          additionalProperties: false,
         },
-        required: ["path"],
-        additionalProperties: false,
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: false,
+          idempotentHint: false,
+          openWorldHint: true,
+        },
       },
-      annotations: { destructiveHint: false },
-    });
+      {
+        name: "monitor_from_snapshots",
+        description:
+          "Compare two local policy, model-card, contract or regulatory snapshots through the hosted Monitor capability.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            previous_path: { type: "string" },
+            current_path: { type: "string" },
+            source_id: { type: "string", default: "local-source" },
+            source_label: { type: "string", default: "Local source" },
+            profile: {
+              type: "string",
+              enum: REVIEW_PROFILES,
+              default: "general",
+            },
+            scope: {
+              type: "string",
+              enum: [
+                "single_system",
+                "vendor_portfolio",
+                "multi_agent",
+              ],
+              default: "single_system",
+            },
+          },
+          required: ["previous_path", "current_path"],
+          additionalProperties: false,
+        },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: false,
+          idempotentHint: false,
+          openWorldHint: true,
+        },
+      },
+      {
+        name: "audit_exit_pack",
+        description:
+          "Upload a sealed exit-assurance ZIP and distinguish written rights from operating evidence.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            path: {
+              type: "string",
+              description: "Absolute local path to an exit-assurance ZIP",
+            },
+            scope: {
+              type: "string",
+              enum: [
+                "single_system",
+                "vendor_portfolio",
+                "multi_agent",
+              ],
+              default: "single_system",
+            },
+          },
+          required: ["path"],
+          additionalProperties: false,
+        },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: false,
+          idempotentHint: false,
+          openWorldHint: true,
+        },
+      },
+      {
+        name: "get_suite_capabilities",
+        description:
+          "Show Review, Monitor and Exit capabilities for this account.",
+        inputSchema: {
+          type: "object",
+          properties: {},
+          additionalProperties: false,
+        },
+        annotations: { readOnlyHint: true },
+      },
+    );
   }
+  tools.push(...MIT_ARBITER_TOOL_DEFINITIONS);
   tools.push(
     {
       name: "get_purchase_options",
@@ -458,6 +668,7 @@ async function submitDocument(args, product) {
       "X-ESG-Weights": String(args.weights || "default"),
       "X-ESG-Mode": mode,
       "X-ESG-Profile": String(args.profile || "general"),
+      "X-ESG-Scope": String(args.scope || "single_system"),
     },
   });
   return { ...result, plugin_product: product.id, account_plan: account.plan };
@@ -489,6 +700,7 @@ async function submitText(args, product) {
       "X-ESG-Weights": String(args.weights || "default"),
       "X-ESG-Mode": mode,
       "X-ESG-Profile": String(args.profile || "general"),
+      "X-ESG-Scope": String(args.scope || "single_system"),
     },
   });
   return { ...result, plugin_product: product.id, account_plan: account.plan };
@@ -532,12 +744,274 @@ async function submitEvidencePack(args, product) {
   return { ...result, plugin_product: product.id, account_plan: account.plan };
 }
 
+async function readMonitorSnapshot(filePath) {
+  const resolved = path.resolve(String(filePath || ""));
+  const extension = path.extname(resolved).toLowerCase();
+  if (!documentContentTypes[extension]) {
+    throw new Error(
+      `Unsupported monitor snapshot type '${extension || "(none)"}'`,
+    );
+  }
+  const info = await stat(resolved);
+  if (!info.isFile()) throw new Error(`Not a file: ${resolved}`);
+  if (info.size === 0) throw new Error(`Monitor snapshot is empty: ${resolved}`);
+  if (info.size > 10 * 1024 * 1024) {
+    throw new Error("Each Monitor snapshot is limited to 10 MB");
+  }
+  return {
+    filename: path.basename(resolved),
+    content_base64: (await readFile(resolved)).toString("base64"),
+  };
+}
+
+async function submitMonitorSnapshots(args, product) {
+  if (product.id !== "ai") {
+    throw new Error("Monitor is available only in the AI plugin");
+  }
+  const previous = await readMonitorSnapshot(args.previous_path);
+  const current = await readMonitorSnapshot(args.current_path);
+  const body = Buffer.from(
+    JSON.stringify({
+      source_id: String(args.source_id || "local-source"),
+      source_label: String(args.source_label || "Local source"),
+      profile: String(args.profile || "general"),
+      scope: String(args.scope || "single_system"),
+      previous,
+      current,
+    }),
+    "utf8",
+  );
+  if (body.length > 30 * 1024 * 1024) {
+    throw new Error("Monitor request exceeds the hosted 30 MB JSON limit");
+  }
+  const account = await ensureProductAccess(product, "ai-change-monitor");
+  const result = await cloudRequest("POST", "/v1/audits", {
+    body,
+    contentType: "application/json",
+    headers: {
+      "X-ESG-Filename": encodeURIComponent("monitor-request.json"),
+      "X-ESG-Mode": "ai-change-monitor",
+      "X-ESG-Scope": String(args.scope || "single_system"),
+    },
+  });
+  return { ...result, plugin_product: product.id, account_plan: account.plan };
+}
+
+async function submitExitPack(args, product) {
+  if (product.id !== "ai") {
+    throw new Error("Exit Assurance is available only in the AI plugin");
+  }
+  const resolved = path.resolve(String(args.path || ""));
+  if (path.extname(resolved).toLowerCase() !== ".zip") {
+    throw new Error("Exit Assurance requires a ZIP archive");
+  }
+  const info = await stat(resolved);
+  if (!info.isFile()) throw new Error(`Not a file: ${resolved}`);
+  if (info.size === 0) throw new Error("The exit-assurance ZIP is empty");
+  if (info.size > MAX_EVIDENCE_PACK_BYTES) {
+    throw new Error("The exit-assurance ZIP exceeds the 100 MB limit");
+  }
+  const handle = await open(resolved, "r");
+  const signature = Buffer.alloc(4);
+  try {
+    await handle.read(signature, 0, 4, 0);
+  } finally {
+    await handle.close();
+  }
+  const isZip =
+    signature.equals(Buffer.from([0x50, 0x4b, 0x03, 0x04])) ||
+    signature.equals(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  if (!isZip) throw new Error("The selected file is not a valid ZIP archive");
+  const account = await ensureProductAccess(product, "ai-exit-assurance");
+  const result = await cloudRequest("POST", "/v1/audits", {
+    body: await readFile(resolved),
+    contentType: "application/zip",
+    headers: {
+      "X-ESG-Filename": encodeURIComponent(path.basename(resolved)),
+      "X-ESG-Mode": "ai-exit-assurance",
+      "X-ESG-Scope": String(args.scope || "single_system"),
+    },
+  });
+  return { ...result, plugin_product: product.id, account_plan: account.plan };
+}
+
+async function validateMitArbiterBundlePath(raw) {
+  const resolved = path.resolve(String(raw || ""));
+  const extension = path.extname(resolved).toLowerCase();
+  if (![".json", ".yaml", ".yml"].includes(extension)) {
+    throw new Error("MIT-Arbiter bundle must be a JSON, YAML, or YML file");
+  }
+  const info = await stat(resolved);
+  if (!info.isFile()) throw new Error(`Not a file: ${resolved}`);
+  if (info.size === 0) throw new Error("The MIT-Arbiter bundle is empty");
+  if (info.size > MAX_MIT_ARBITER_BUNDLE_BYTES) {
+    throw new Error("The MIT-Arbiter bundle exceeds the 20 MB limit");
+  }
+  return resolved;
+}
+
+function runMitArbiterCli(args, product) {
+  const python = process.env.ICS_PYTHON_BIN || "python";
+  return new Promise((resolve, reject) => {
+    const child = spawn(
+      python,
+      ["-m", product.mitArbiterModule, "mit-arbiter", ...args],
+      {
+        env: {
+          ...process.env,
+          PYTHONPATH:
+            process.env.ICS_MIT_ARBITER_PYTHONPATH ||
+            process.env.PYTHONPATH ||
+            "",
+        },
+        windowsHide: true,
+        shell: false,
+      },
+    );
+    let stdout = "";
+    let stderr = "";
+    let settled = false;
+    const timeout = setTimeout(() => {
+      child.kill();
+      if (!settled) {
+        settled = true;
+        reject(new Error("MIT-Arbiter local assessment timed out"));
+      }
+    }, 60_000);
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk;
+      if (stdout.length > MAX_MIT_ARBITER_BUNDLE_BYTES) {
+        child.kill();
+      }
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk;
+    });
+    child.on("error", (error) => {
+      clearTimeout(timeout);
+      if (settled) return;
+      settled = true;
+      if (error?.code === "ENOENT") {
+        reject(
+          new Error(
+            "MIT-Arbiter local assessment requires Python with the " +
+              "esg-commitment-audit package installed. Set ICS_PYTHON_BIN or " +
+              "ICS_MIT_ARBITER_PYTHONPATH.",
+          ),
+        );
+        return;
+      }
+      reject(error);
+    });
+    child.on("close", (code) => {
+      clearTimeout(timeout);
+      if (settled) return;
+      settled = true;
+      if (stdout.length > MAX_MIT_ARBITER_BUNDLE_BYTES) {
+        reject(new Error("MIT-Arbiter output exceeded the local safety limit"));
+        return;
+      }
+      if (code !== 0) {
+        reject(
+          new Error(
+            `MIT-Arbiter local assessment failed${
+              stderr ? `: ${stderr.trim()}` : ` with exit code ${code}`
+            }`,
+          ),
+        );
+        return;
+      }
+      try {
+        resolve(JSON.parse(stdout));
+      } catch {
+        reject(new Error("MIT-Arbiter local assessment returned invalid JSON"));
+      }
+    });
+  });
+}
+
+function getMitArbiterCapabilities(product) {
+  return {
+    kind: "local_structured_governance",
+    separate_product: false,
+    record_families: [
+      "authority_graph",
+      "collaboration_protocol_registry",
+      "handoff_envelope",
+      "responsibility_chain",
+      "control_event",
+    ],
+    additional_capabilities: [
+      "collusion_risk_signals",
+      "human_escalation_fields",
+      "pressure_tests_v1",
+      "mcp_import_profile",
+      "a2a_import_profile",
+    ],
+    tools: [
+      "assess_mit_arbiter_bundle",
+      "compare_mit_arbiter_bundles",
+      "run_mit_arbiter_pressure_tests",
+      "get_mit_arbiter_capabilities",
+    ],
+    network_access: false,
+    product_context: {
+      product_id: product.mitArbiterProductId,
+      display_name: product.displayName,
+      domain_label: product.mitArbiterDomainLabel,
+      supported_scopes: [
+        "single_system",
+        "vendor_portfolio",
+        "multi_agent",
+      ],
+      default_scope: "multi_agent",
+      commercial_route: product.mitArbiterCommercialRoute,
+      api_key_family: product.mitArbiterApiKeyFamily,
+    },
+    claim_boundary:
+      "MIT-Arbiter evaluates governance records. It does not run agents, prove alignment, safety or legal compliance, and it does not prove collusion or intent.",
+  };
+}
+
 export async function callTool(name, args = {}) {
   const product = currentProduct();
   if (name === "get_purchase_options") return getPurchaseOptions(product);
   if (name === "audit_document") return submitDocument(args, product);
   if (name === "audit_text") return submitText(args, product);
   if (name === "audit_evidence_pack") return submitEvidencePack(args, product);
+  if (name === "monitor_from_snapshots") {
+    return submitMonitorSnapshots(args, product);
+  }
+  if (name === "audit_exit_pack") return submitExitPack(args, product);
+  if (name === "get_mit_arbiter_capabilities") {
+    return getMitArbiterCapabilities(product);
+  }
+  if (name === "assess_mit_arbiter_bundle") {
+    const bundlePath = await validateMitArbiterBundlePath(args.path);
+    return runMitArbiterCli(
+      ["assess", bundlePath, "--format", "json"],
+      product,
+    );
+  }
+  if (name === "compare_mit_arbiter_bundles") {
+    const previousPath = await validateMitArbiterBundlePath(args.previous_path);
+    const currentPath = await validateMitArbiterBundlePath(args.current_path);
+    return runMitArbiterCli(
+      ["compare", previousPath, currentPath, "--format", "json"],
+      product,
+    );
+  }
+  if (name === "run_mit_arbiter_pressure_tests") {
+    const bundlePath = await validateMitArbiterBundlePath(args.path);
+    const command = ["pressure-test", bundlePath, "--format", "json"];
+    if (args.external_customer_record_used === true) {
+      command.push("--external-customer-record-used");
+    }
+    return runMitArbiterCli(command, product);
+  }
+  if (name === "get_suite_capabilities") return getAccount(product);
   if (name === "get_account") return getAccount(product);
   if (name === "get_cloud_audit") {
     const jobId = String(args.job_id || "");

@@ -7,6 +7,12 @@ import test from "node:test";
 import { callTool, handleMessage } from "./server.mjs";
 
 const originalFetch = globalThis.fetch;
+const MIT_ARBITER_TOOLS = [
+  "assess_mit_arbiter_bundle",
+  "compare_mit_arbiter_bundles",
+  "run_mit_arbiter_pressure_tests",
+  "get_mit_arbiter_capabilities",
+];
 
 function setProduct(product) {
   process.env.ICS_PRODUCT = product;
@@ -25,9 +31,11 @@ test.afterEach(() => {
   delete process.env.ICS_PRODUCT;
   delete process.env.ICS_AUDIT_API_KEY;
   delete process.env.ICS_AUDIT_API_URL;
+  delete process.env.ICS_PYTHON_BIN;
+  delete process.env.ICS_MIT_ARBITER_PYTHONPATH;
 });
 
-test("core initializes at version 0.6.5", async () => {
+test("core initializes at version 0.7.0", async () => {
   setProduct("esg");
   const response = await handleMessage({
     jsonrpc: "2.0",
@@ -36,7 +44,7 @@ test("core initializes at version 0.6.5", async () => {
     params: { protocolVersion: "2025-06-18" },
   });
   assert.equal(response.result.serverInfo.name, "esg-commitment-audit");
-  assert.equal(response.result.serverInfo.version, "0.6.5");
+  assert.equal(response.result.serverInfo.version, "0.7.0");
 });
 
 test("ESG and AI products expose distinct tool schemas", async () => {
@@ -51,6 +59,9 @@ test("ESG and AI products expose distinct tool schemas", async () => {
   );
   assert.equal(esgNames.has("audit_evidence_pack"), false);
   assert.equal(esgNames.has("get_purchase_options"), true);
+  for (const name of MIT_ARBITER_TOOLS) {
+    assert.equal(esgNames.has(name), true);
+  }
 
   setProduct("ai");
   const aiResponse = await handleMessage({
@@ -60,6 +71,12 @@ test("ESG and AI products expose distinct tool schemas", async () => {
   });
   const aiNames = new Set(aiResponse.result.tools.map((tool) => tool.name));
   assert.equal(aiNames.has("audit_evidence_pack"), true);
+  assert.equal(aiNames.has("monitor_from_snapshots"), true);
+  assert.equal(aiNames.has("audit_exit_pack"), true);
+  for (const name of MIT_ARBITER_TOOLS) {
+    assert.equal(aiNames.has(name), true);
+  }
+  assert.equal(aiNames.has("get_suite_capabilities"), true);
   assert.equal(aiNames.has("get_purchase_options"), true);
   const documentTool = aiResponse.result.tools.find(
     (tool) => tool.name === "audit_document",
@@ -69,6 +86,78 @@ test("ESG and AI products expose distinct tool schemas", async () => {
     documentTool.inputSchema.properties.profile.enum.includes("insurance"),
     true,
   );
+  assert.equal(
+    documentTool.inputSchema.properties.scope.enum.includes("multi_agent"),
+    true,
+  );
+});
+
+test("MIT-Arbiter tools are local read-only capabilities in both plugins", async () => {
+  for (const [product, productId, apiKeyFamily] of [
+    ["ai", "ai-alignment-revisability-audit", "ai_live_"],
+    ["esg", "esg-commitment-audit", "esg_live_"],
+  ]) {
+    setProduct(product);
+    const response = await handleMessage({
+      jsonrpc: "2.0",
+      id: 30,
+      method: "tools/list",
+    });
+    const tools = new Map(
+      response.result.tools.map((tool) => [tool.name, tool]),
+    );
+    for (const name of MIT_ARBITER_TOOLS) {
+      assert.deepEqual(tools.get(name).annotations, {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      });
+    }
+    const capabilities = await callTool("get_mit_arbiter_capabilities");
+    assert.equal(capabilities.network_access, false);
+    assert.equal(capabilities.separate_product, false);
+    assert.equal(capabilities.record_families.length, 5);
+    assert.equal(capabilities.product_context.product_id, productId);
+    assert.equal(capabilities.product_context.api_key_family, apiKeyFamily);
+    assert.match(capabilities.claim_boundary, /does not prove collusion/);
+    assert.equal(
+      tools.get("run_mit_arbiter_pressure_tests").inputSchema.properties
+        .external_customer_record_used.type,
+      "boolean",
+    );
+  }
+});
+
+test("MIT-Arbiter tools reject unsupported paths in both plugins", async () => {
+  for (const product of ["ai", "esg"]) {
+    setProduct(product);
+    await assert.rejects(
+      () => callTool("assess_mit_arbiter_bundle", { path: "policy.txt" }),
+      /JSON, YAML, or YML/,
+    );
+  }
+});
+
+test("hosted audit tools declare complete interaction annotations", async () => {
+  setProduct("esg");
+  const response = await handleMessage({
+    jsonrpc: "2.0",
+    id: 4,
+    method: "tools/list",
+  });
+  const hostedAudits = response.result.tools.filter((tool) =>
+    ["audit_document", "audit_text"].includes(tool.name),
+  );
+  assert.equal(hostedAudits.length, 2);
+  for (const tool of hostedAudits) {
+    assert.deepEqual(tool.annotations, {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    });
+  }
 });
 
 test("missing API key produces activation guidance", async () => {
@@ -218,6 +307,90 @@ test("HTML documents use the text/html upload content type", async () => {
     const result = await callTool("audit_document", { path: htmlPath });
     assert.equal(result.id, "job_html");
     assert.equal(uploadedContentType, "text/html; charset=utf-8");
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("AI Monitor sends two snapshots as a hosted JSON request", async () => {
+  setProduct("ai");
+  const directory = await mkdtemp(path.join(os.tmpdir(), "ics-monitor-"));
+  const previousPath = path.join(directory, "policy-v1.md");
+  const currentPath = path.join(directory, "policy-v2.md");
+  await writeFile(
+    previousPath,
+    "We provide 30 days advance notice before material changes.",
+  );
+  await writeFile(
+    currentPath,
+    "We may change these terms at any time without prior notice.",
+  );
+  let uploaded = null;
+  globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith("/v1/account")) {
+      return jsonResponse({
+        plan: "ai-professional",
+        allowed_audit_modes: [
+          "ai-revisability",
+          "evidence-pack",
+          "ai-change-monitor",
+        ],
+      });
+    }
+    uploaded = {
+      mode: options.headers["X-ESG-Mode"],
+      contentType: options.headers["Content-Type"],
+      body: JSON.parse(String(options.body)),
+    };
+    return jsonResponse({ id: "job_monitor", status: "queued" }, 202);
+  };
+  try {
+    const result = await callTool("monitor_from_snapshots", {
+      previous_path: previousPath,
+      current_path: currentPath,
+      source_id: "provider-policy",
+      source_label: "Provider Policy",
+      scope: "multi_agent",
+    });
+    assert.equal(result.id, "job_monitor");
+    assert.equal(uploaded.mode, "ai-change-monitor");
+    assert.equal(uploaded.contentType, "application/json");
+    assert.equal(uploaded.body.previous.filename, "policy-v1.md");
+    assert.ok(uploaded.body.current.content_base64);
+    assert.equal(uploaded.body.scope, "multi_agent");
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("AI Exit Assurance validates ZIP and uses the exit mode", async () => {
+  setProduct("ai");
+  const directory = await mkdtemp(path.join(os.tmpdir(), "ics-exit-"));
+  const zipPath = path.join(directory, "exit-assurance.zip");
+  await writeFile(
+    zipPath,
+    Buffer.from([0x50, 0x4b, 0x05, 0x06, 0, 0, 0, 0]),
+  );
+  let uploadedMode = "";
+  globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith("/v1/account")) {
+      return jsonResponse({
+        plan: "ai-assurance",
+        allowed_audit_modes: [
+          "ai-revisability",
+          "evidence-pack",
+          "ai-change-monitor",
+          "ai-exit-assurance",
+        ],
+      });
+    }
+    uploadedMode = options.headers["X-ESG-Mode"];
+    return jsonResponse({ id: "job_exit", status: "queued" }, 202);
+  };
+  try {
+    const result = await callTool("audit_exit_pack", { path: zipPath });
+    assert.equal(result.id, "job_exit");
+    assert.equal(uploadedMode, "ai-exit-assurance");
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

@@ -31,18 +31,29 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pypdf import PdfReader
 
 from . import __version__
-from .api import audit_bytes
+from .api import (
+    audit_bytes,
+    audit_governance_bytes,
+    audit_revisability_bytes,
+)
+from .change_monitor import monitor_request_documents
+from .change_monitor_models import ChangeMonitorRequest
+from .evidence_pack import audit_evidence_pack_zip
+from .exit_assurance import audit_exit_zip
 from .ingest import SUPPORTED_EXTENSIONS
 from .report import report_to_dict
 from .rules import get_weight_preset
+from .suite_models import (
+    PLAN_LIMITS as SUITE_PLAN_LIMITS,
+)
+from .suite_models import (
+    plan_allows_mode,
+    suite_capabilities,
+)
 
-PLAN_LIMITS = {
-    "trial": 5,
-    "starter": 25,
-    "pro": 150,
-    "enterprise": 10_000,
-}
+PLAN_LIMITS = dict(SUITE_PLAN_LIMITS)
 MAX_ALLOWED_UPLOAD_BYTES = 50 * 1024 * 1024
+MAX_EVIDENCE_PACK_BYTES = 100 * 1024 * 1024
 DEFAULT_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_PDF_PAGES = 300
 REFUND_WINDOW_DAYS = 14
@@ -142,6 +153,9 @@ class CommercialStore:
                     sha256 TEXT NOT NULL,
                     byte_count INTEGER NOT NULL,
                     weights TEXT NOT NULL,
+                    audit_mode TEXT NOT NULL DEFAULT 'commitment',
+                    audit_profile TEXT NOT NULL DEFAULT 'general',
+                    audit_scope TEXT NOT NULL DEFAULT 'single_system',
                     input_path TEXT NOT NULL,
                     report_path TEXT,
                     error TEXT,
@@ -164,6 +178,25 @@ class CommercialStore:
             if "billing_status" not in columns:
                 connection.execute(
                     "ALTER TABLE organizations ADD COLUMN billing_status TEXT"
+                )
+            job_columns = {
+                row["name"]
+                for row in connection.execute("PRAGMA table_info(audit_jobs)")
+            }
+            if "audit_mode" not in job_columns:
+                connection.execute(
+                    "ALTER TABLE audit_jobs ADD COLUMN audit_mode TEXT "
+                    "NOT NULL DEFAULT 'commitment'"
+                )
+            if "audit_profile" not in job_columns:
+                connection.execute(
+                    "ALTER TABLE audit_jobs ADD COLUMN audit_profile TEXT "
+                    "NOT NULL DEFAULT 'general'"
+                )
+            if "audit_scope" not in job_columns:
+                connection.execute(
+                    "ALTER TABLE audit_jobs ADD COLUMN audit_scope TEXT "
+                    "NOT NULL DEFAULT 'single_system'"
                 )
 
     def create_organization(
@@ -208,18 +241,23 @@ class CommercialStore:
         organization_id: str,
         name: str,
     ) -> tuple[str, str]:
-        token = f"esg_live_{secrets.token_urlsafe(32)}"
-        prefix = token[:16]
         key_id = f"key_{uuid4().hex}"
         with self._connect() as connection:
             organization = connection.execute(
-                "SELECT active FROM organizations WHERE id = ?",
+                "SELECT active, plan FROM organizations WHERE id = ?",
                 (organization_id,),
             ).fetchone()
             if organization is None:
                 raise ValueError("Organization not found")
             if not organization["active"]:
                 raise ValueError("Organization is inactive")
+            token_prefix = (
+                "ai_live_"
+                if str(organization["plan"]).startswith("ai-")
+                else "esg_live_"
+            )
+            token = f"{token_prefix}{secrets.token_urlsafe(32)}"
+            prefix = token[:16]
             connection.execute(
                 """
                 INSERT INTO api_keys
@@ -325,7 +363,13 @@ class CommercialStore:
                   COALESCE(SUM(CASE WHEN status <> 'failed' THEN 1 ELSE 0 END), 0)
                     AS consumed_jobs,
                   COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0)
-                    AS completed_jobs
+                    AS completed_jobs,
+                  COALESCE(SUM(CASE
+                    WHEN status <> 'failed'
+                     AND audit_mode IN (
+                       'evidence-pack', 'ai-change-monitor', 'ai-exit-assurance'
+                     )
+                    THEN 1 ELSE 0 END), 0) AS evidence_pack_jobs
                 FROM audit_jobs
                 WHERE organization_id = ?
                   AND (? IS NULL OR created_at >= ?)
@@ -359,6 +403,8 @@ class CommercialStore:
             reasons.append("refund_window_expired")
         if int(counts["consumed_jobs"]) > REFUND_MAX_JOBS:
             reasons.append("refund_job_limit_exceeded")
+        if int(counts["evidence_pack_jobs"]) > 0:
+            reasons.append("evidence_pack_processing_started")
         eligible = not reasons
         return {
             "organization_id": organization["id"],
@@ -371,7 +417,7 @@ class CommercialStore:
             "max_refundable_jobs": REFUND_MAX_JOBS,
             "completed_jobs": int(counts["completed_jobs"]),
             "consumed_jobs": int(counts["consumed_jobs"]),
-            "evidence_pack_jobs": 0,
+            "evidence_pack_jobs": int(counts["evidence_pack_jobs"]),
             "eligible": eligible,
             "recommendation": (
                 "approve_refund" if eligible else "manual_review_or_decline"
@@ -416,6 +462,9 @@ class CommercialStore:
         sha256: str,
         byte_count: int,
         weights: str,
+        audit_mode: str,
+        audit_profile: str,
+        audit_scope: str,
     ) -> tuple[str, Path]:
         job_id = f"job_{uuid4().hex}"
         input_path = self.input_dir / f"{job_id}{extension}"
@@ -445,8 +494,9 @@ class CommercialStore:
                 """
                 INSERT INTO audit_jobs
                     (id, organization_id, status, filename, extension, sha256,
-                     byte_count, weights, input_path, created_at)
-                VALUES (?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?)
+                     byte_count, weights, audit_mode, audit_profile, audit_scope,
+                     input_path, created_at)
+                VALUES (?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     job_id,
@@ -456,6 +506,9 @@ class CommercialStore:
                     sha256,
                     byte_count,
                     weights,
+                    audit_mode,
+                    audit_profile,
+                    audit_scope,
                     str(input_path),
                     _utc_now(),
                 ),
@@ -621,14 +674,40 @@ class AuditExecutor:
         report_path = self.store.report_dir / f"{job_id}.json"
         try:
             data = input_path.read_bytes()
-            report = audit_bytes(
-                data,
-                job["filename"],
-                weight_preset=job["weights"],
-            )
+            mode = str(job["audit_mode"])
+            if mode == "commitment":
+                report = audit_bytes(
+                    data,
+                    job["filename"],
+                    weight_preset=job["weights"],
+                )
+            elif mode == "recursive-freedom":
+                report = audit_governance_bytes(data, job["filename"])
+            elif mode == "ai-revisability":
+                report = audit_revisability_bytes(
+                    data,
+                    job["filename"],
+                    profile=str(job["audit_profile"]),
+                    scope=str(job["audit_scope"]),
+                )
+            elif mode == "evidence-pack":
+                report = audit_evidence_pack_zip(input_path)
+            elif mode == "ai-change-monitor":
+                request = ChangeMonitorRequest.model_validate_json(data)
+                report = monitor_request_documents(request)
+            elif mode == "ai-exit-assurance":
+                report = audit_exit_zip(input_path)
+            else:
+                raise ValueError(f"Unknown audit mode: {mode}")
             temporary = report_path.with_suffix(".json.tmp")
             temporary.write_text(
-                json.dumps(report_to_dict(report), ensure_ascii=False, indent=2),
+                json.dumps(
+                    report.model_dump(mode="json")
+                    if hasattr(report, "model_dump")
+                    else report_to_dict(report),
+                    ensure_ascii=False,
+                    indent=2,
+                ),
                 encoding="utf-8",
             )
             temporary.replace(report_path)
@@ -653,6 +732,9 @@ def _job_payload(job: dict[str, Any]) -> dict[str, Any]:
             "sha256",
             "byte_count",
             "weights",
+            "audit_mode",
+            "audit_profile",
+            "audit_scope",
             "error",
             "created_at",
             "started_at",
@@ -830,7 +912,7 @@ def create_commercial_app(settings: ServiceSettings | None = None) -> FastAPI:
         ),
     ) -> dict[str, Any]:
         result = store.account(identity["id"])
-        return {
+        payload = {
             key: result[key]
             for key in (
                 "id",
@@ -844,35 +926,82 @@ def create_commercial_app(settings: ServiceSettings | None = None) -> FastAPI:
                 "billing_started_at",
             )
         }
+        payload.update(suite_capabilities(result["plan"]).model_dump(mode="json"))
+        return payload
 
     @app.post("/v1/audits", status_code=202)
     async def create_audit(
         file: UploadFile = File(...),  # noqa: B008 - FastAPI dependency signature.
         weights: str = Form("default"),
+        mode: str = Form("commitment"),
+        profile: str = Form("general"),
+        scope: str = Form("single_system"),
         identity: dict[str, Any] = Depends(  # noqa: B008
             current_account
         ),
     ) -> JSONResponse:
         filename = Path(file.filename or "upload.txt").name
         extension = Path(filename).suffix.lower()
-        if extension not in SUPPORTED_EXTENSIONS:
+        mode = mode.strip().lower()
+        if mode not in {
+            "commitment",
+            "recursive-freedom",
+            "ai-revisability",
+            "evidence-pack",
+            "ai-change-monitor",
+            "ai-exit-assurance",
+        }:
+            raise HTTPException(status_code=400, detail="Unknown audit mode")
+        archive_mode = mode in {"evidence-pack", "ai-exit-assurance"}
+        monitor_mode = mode == "ai-change-monitor"
+        if archive_mode and extension != ".zip":
+            raise HTTPException(status_code=415, detail="This mode requires a ZIP")
+        if monitor_mode and extension != ".json":
+            raise HTTPException(status_code=415, detail="Monitor mode requires JSON")
+        if (
+            not archive_mode
+            and not monitor_mode
+            and extension not in SUPPORTED_EXTENSIONS
+        ):
             raise HTTPException(status_code=415, detail="Unsupported document type")
-        data = await file.read(MAX_ALLOWED_UPLOAD_BYTES + 1)
-        if len(data) > MAX_ALLOWED_UPLOAD_BYTES:
-            raise HTTPException(status_code=413, detail="File exceeds the 50 MB limit")
+        if not plan_allows_mode(identity["plan"], mode):  # type: ignore[arg-type]
+            raise HTTPException(
+                status_code=403,
+                detail="This product does not include that audit mode",
+            )
+        if profile not in {
+            "general",
+            "news_media",
+            "advertising",
+            "insurance",
+            "industrial_design",
+        }:
+            raise HTTPException(status_code=400, detail="Unknown review profile")
+        if scope not in {"single_system", "vendor_portfolio", "multi_agent"}:
+            raise HTTPException(status_code=400, detail="Unknown governance scope")
+        max_upload = (
+            MAX_EVIDENCE_PACK_BYTES
+            if archive_mode
+            else 30 * 1024 * 1024
+            if monitor_mode
+            else MAX_ALLOWED_UPLOAD_BYTES
+        )
+        data = await file.read(max_upload + 1)
+        if len(data) > max_upload:
+            raise HTTPException(status_code=413, detail="File exceeds the mode limit")
         plan_upload_limit = (
             MAX_ALLOWED_UPLOAD_BYTES
             if identity["plan"] in {"pro", "enterprise"}
             else DEFAULT_UPLOAD_BYTES
         )
-        if len(data) > plan_upload_limit:
+        if not archive_mode and not monitor_mode and len(data) > plan_upload_limit:
             detail = (
                 "This plan supports documents up to 20 MB"
                 if plan_upload_limit == DEFAULT_UPLOAD_BYTES
                 else "File exceeds the service upload limit"
             )
             raise HTTPException(status_code=413, detail=detail)
-        if extension == ".pdf":
+        if extension == ".pdf" and not archive_mode and not monitor_mode:
             try:
                 if len(PdfReader(io.BytesIO(data)).pages) > MAX_PDF_PAGES:
                     raise HTTPException(
@@ -883,10 +1012,11 @@ def create_commercial_app(settings: ServiceSettings | None = None) -> FastAPI:
                 raise
             except Exception as exc:
                 raise HTTPException(status_code=400, detail="Invalid PDF file") from exc
-        try:
-            get_weight_preset(weights)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if mode == "commitment":
+            try:
+                get_weight_preset(weights)
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
         try:
             job_id, input_path = store.reserve_job(
                 identity["id"],
@@ -895,6 +1025,9 @@ def create_commercial_app(settings: ServiceSettings | None = None) -> FastAPI:
                 sha256=hashlib.sha256(data).hexdigest(),
                 byte_count=len(data),
                 weights=weights,
+                audit_mode=mode,
+                audit_profile=profile,
+                audit_scope=scope,
             )
         except PermissionError as exc:
             raise HTTPException(status_code=403, detail=str(exc)) from exc

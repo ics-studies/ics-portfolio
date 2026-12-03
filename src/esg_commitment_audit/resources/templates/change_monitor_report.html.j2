@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Revisability Change Monitor</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem; color: #17202a; }
+    main { max-width: 1100px; margin: 0 auto; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0 2rem; }
+    th, td { border: 1px solid #ccd6df; padding: .55rem; text-align: left; vertical-align: top; }
+    th { background: #eef5f8; }
+    code { overflow-wrap: anywhere; }
+    .muted { color: #52616b; }
+    .high { color: #9f1d20; font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>AI Alignment Revisability Change Monitor</h1>
+  <p><strong>Source:</strong> {{ report.source_label }} (<code>{{ report.source_id }}</code>)</p>
+  <p><strong>Previous:</strong> <code>{{ report.previous.filename }}</code><br>
+     <strong>Current:</strong> <code>{{ report.current.filename }}</code></p>
+  <p><strong>Profile:</strong> {{ report.profile }}</p>
+  <p><strong>Scope:</strong> {{ report.scope_label }} (<code>{{ report.scope }}</code>)</p>
+
+  <h2>Change summary</h2>
+  <ul>
+    <li>Statement changes: {{ report.summary.statement_change_count }}</li>
+    <li>High-materiality changes: {{ report.summary.high_materiality_count }}</li>
+    <li>Affected controls: {{ report.summary.affected_control_count }}</li>
+    <li>Added / removed / modified: {{ report.summary.added_count }} / {{ report.summary.removed_count }} / {{ report.summary.modified_count }}</li>
+  </ul>
+
+  <h2>Statement changes</h2>
+  <table>
+    <thead><tr><th>Type</th><th>Materiality</th><th>Categories</th><th>Affected controls</th><th>Text</th></tr></thead>
+    <tbody>
+    {% for change in report.changes %}
+      <tr>
+        <td><code>{{ change.change_type }}</code></td>
+        <td class="{{ 'high' if change.materiality == 'high' else '' }}">{{ change.materiality }}</td>
+        <td>{% for item in change.categories %}{{ category_labels[item] }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+        <td>{% for item in change.affected_controls %}<code>{{ item }}</code>{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+        <td>{% if change.previous %}{{ change.previous.excerpt }}{% endif %}{% if change.change_type == 'modified' %}<br>→<br>{% endif %}{% if change.current %}{{ change.current.excerpt }}{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5">No reviewable statement change.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% if report.warnings %}
+  <h2>Warnings</h2>
+  <ul>{% for item in report.warnings %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if report.evidence_requests %}
+  <h2>Evidence requests</h2>
+  <ul>{% for item in report.evidence_requests %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <h2>Claim boundary</h2>
+  <p class="muted">{{ report.disclaimer }}</p>
+</main>
+</body>
+</html>
