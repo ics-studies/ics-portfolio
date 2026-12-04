@@ -170,6 +170,8 @@ export const landingPage = page(
         </tbody>
       </table>
     </div>
+    <h2>How to start an institutional pilot</h2>
+    <p>Send one email with the product, institution and intended workflow. ICS replies with one fixed-scope confirmation and one invoice. Payment reserves the kickoff date. No account setup, subscription or automatic charge.</p>
     <p>Each hosted audit plan provides one organisation and one shared API key. Review documents may be up to 100 pages and 50 MB. Evidence and exit-assurance ZIPs may be up to 100 MB with at most 200 MB of uncompressed content. Monitor requests are limited to two 10 MB snapshots in a 30 MB request. Raw uploads are deleted after success or final failure; hosted reports are retained for seven days. The first paid subscription includes a 14-day fair-use refund guarantee if no more than two non-failed audit jobs have been accepted and no evidence-pack review has started.</p>
     <h2>How to start</h2>
     <ol>
@@ -391,7 +393,7 @@ export const igtSovereignPage = page(
       <div class="card product-card"><h3>Authority and reversal</h3><p>Record approval, amendment, review, rollback, exit and compensation routes.</p></div>
     </div>
     <h2>One fixed-fee pilot</h2>
-    <p><strong>US$3,500 one-time</strong> for one 45-day standard pilot and up to 10 named reviewers. No subscription, seat, usage or separate MIT-Arbiter charge. At the end, stop with no further obligation or request one annual continuation quote. Renewal is never automatic.</p>
+    <p><strong>US$3,500 one-time</strong> for one 45-day standard pilot and up to 10 named reviewers. No subscription, seat, usage or separate MIT-Arbiter charge. At the end, stop with no further obligation or request one annual continuation quote. Renewal is never automatic. Start with one email, one written scope and invoice, and one kickoff.</p>
     <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
 python -m pip install --no-deps "https://github.com/ics-studies/igt-sovereign/releases/download/v0.1.0/ics_igt_sovereign-0.1.0-py3-none-any.whl"
 igt-sovereign status</code></pre>
@@ -421,7 +423,7 @@ export const synBioGuardianPage = page(
       <div class="card product-card"><h3>External review</h3><p>Keep dual-use and cross-generational review open until completion evidence resolves.</p></div>
     </div>
     <h2>One fixed-fee pilot</h2>
-    <p><strong>US$3,500 one-time</strong> for one 45-day standard pilot and up to 10 named reviewers. No subscription, seat, usage or separate MIT-Arbiter charge. At the end, stop with no further obligation or request one annual continuation quote. Renewal is never automatic.</p>
+    <p><strong>US$3,500 one-time</strong> for one 45-day standard pilot and up to 10 named reviewers. No subscription, seat, usage or separate MIT-Arbiter charge. At the end, stop with no further obligation or request one annual continuation quote. Renewal is never automatic. Start with one email, one written scope and invoice, and one kickoff.</p>
     <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
 python -m pip install --no-deps "https://github.com/ics-studies/synbio-guardian/releases/download/v0.1.0/ics_synbio_guardian-0.1.0-py3-none-any.whl"
 synbio-guardian status</code></pre>
@@ -451,7 +453,7 @@ export const memeticFirewallPage = page(
       <div class="card product-card"><h3>Correction and authority</h3><p>Preserve competing interpretations, corrections, appeals and named action authority.</p></div>
     </div>
     <h2>One fixed-fee pilot</h2>
-    <p><strong>US$3,500 one-time</strong> for one 45-day standard pilot and up to 10 named reviewers. No subscription, seat, usage or separate MIT-Arbiter charge. At the end, stop with no further obligation or request one annual continuation quote. Renewal is never automatic.</p>
+    <p><strong>US$3,500 one-time</strong> for one 45-day standard pilot and up to 10 named reviewers. No subscription, seat, usage or separate MIT-Arbiter charge. At the end, stop with no further obligation or request one annual continuation quote. Renewal is never automatic. Start with one email, one written scope and invoice, and one kickoff.</p>
     <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
 python -m pip install --no-deps "https://github.com/ics-studies/memetic-firewall/releases/download/v0.1.0/ics_memetic_firewall-0.1.0-py3-none-any.whl"
 memetic-firewall status</code></pre>
