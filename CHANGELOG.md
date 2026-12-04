@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Simplified IGT-Sovereign, SynBio-Guardian and Memetic Firewall commercial
+  terms to one US$3,500 one-time, 45-day pilot per product, with no
+  subscription, seat, usage or separate MIT-Arbiter charge during the standard
+  pilot and no automatic renewal.
+
 ## 0.7.0 — 2026-12-03
 
 - Expanded AI Alignment Revisability Audit into Review, Monitor and Exit

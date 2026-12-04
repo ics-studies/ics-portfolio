@@ -58,9 +58,11 @@ igt-sovereign review --input examples\decision.json
 
 ## Institutional pilot
 
-The founding pilot is **US$3,500** for one 45-day, fixed-scope workflow and up
-to 10 named reviewers. The fee is credited toward an annual licence after
-acceptance. See [Institutional pilot offer](INSTITUTIONAL_PILOT_OFFER.md).
+One fixed **US$3,500** payment covers the complete 45-day standard pilot and up
+to 10 named reviewers. There is no subscription, usage charge or separate
+MIT-Arbiter charge. At the end, stop with no further obligation or request one
+annual continuation quote. See
+[Institutional pilot offer](INSTITUTIONAL_PILOT_OFFER.md).
 
 ## Product boundary
 

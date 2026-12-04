@@ -136,19 +136,19 @@ export const landingPage = page(
     </div>
     <div class="grid">
       <div class="card product-card">
-        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500</p>
+        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500 one-time</p>
         <h3>IGT-Sovereign</h3>
         <p>Record future-beneficiary assumptions, uncertainty, capital effects, revision authority, rollback and precedent.</p>
         <p class="card-actions"><a href="/igt-sovereign">See IGT-Sovereign</a></p>
       </div>
       <div class="card product-card">
-        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500</p>
+        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500 one-time</p>
         <h3>SynBio-Guardian</h3>
         <p>Connect policy, screening attestations, containment, external review and named authority without biological payloads.</p>
         <p class="card-actions"><a href="/synbio-guardian">See SynBio-Guardian</a></p>
       </div>
       <div class="card product-card">
-        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500</p>
+        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500 one-time</p>
         <h3>Memetic Firewall</h3>
         <p>Preserve provenance, authorized amplification observations, competing interpretations, correction, appeal and action authority.</p>
         <p class="card-actions"><a href="/memetic-firewall">See Memetic Firewall</a></p>
@@ -164,9 +164,9 @@ export const landingPage = page(
           <tr><td data-label="Product">CRE-OS</td><td data-label="Product type">Open Python foundation</td><td data-label="Commercial route">Integration, connectors, certification, SLA and OEM support</td></tr>
           <tr><td data-label="Product">DS-EOS</td><td data-label="Product type">Institutional decision platform</td><td data-label="Commercial route">Paid pilot, annual licence and expert review</td></tr>
           <tr><td data-label="Product">FCP-Stack</td><td data-label="Product type">Open protocol</td><td data-label="Commercial route">Simulation, exercises, training and institutional support</td></tr>
-          <tr><td data-label="Product">IGT-Sovereign</td><td data-label="Product type">Institutional governance workbench</td><td data-label="Commercial route">US$3,500 fixed-scope pilot, credited toward annual licence</td></tr>
-          <tr><td data-label="Product">SynBio-Guardian</td><td data-label="Product type">Controlled biosafety evidence workbench</td><td data-label="Commercial route">US$3,500 fixed-scope pilot, credited toward annual licence</td></tr>
-          <tr><td data-label="Product">Memetic Firewall</td><td data-label="Product type">Information-integrity evidence workbench</td><td data-label="Commercial route">US$3,500 fixed-scope pilot, credited toward annual licence</td></tr>
+          <tr><td data-label="Product">IGT-Sovereign</td><td data-label="Product type">Institutional governance workbench</td><td data-label="Commercial route">US$3,500 one-time, 45-day pilot; no automatic renewal</td></tr>
+          <tr><td data-label="Product">SynBio-Guardian</td><td data-label="Product type">Controlled biosafety evidence workbench</td><td data-label="Commercial route">US$3,500 one-time, 45-day pilot; no automatic renewal</td></tr>
+          <tr><td data-label="Product">Memetic Firewall</td><td data-label="Product type">Information-integrity evidence workbench</td><td data-label="Commercial route">US$3,500 one-time, 45-day pilot; no automatic renewal</td></tr>
         </tbody>
       </table>
     </div>
@@ -390,8 +390,8 @@ export const igtSovereignPage = page(
       <div class="card product-card"><h3>Capital and uncertainty</h3><p>Keep natural, knowledge, possibility and negative-entropy effects distinct from unresolved uncertainty.</p></div>
       <div class="card product-card"><h3>Authority and reversal</h3><p>Record approval, amendment, review, rollback, exit and compensation routes.</p></div>
     </div>
-    <h2>Founding institutional pilot</h2>
-    <p><strong>US$3,500</strong> for one 45-day workflow and up to 10 named reviewers. The fee is credited toward an annual institutional licence after acceptance. Private deployment and specialist review are separate scopes.</p>
+    <h2>One fixed-fee pilot</h2>
+    <p><strong>US$3,500 one-time</strong> for one 45-day standard pilot and up to 10 named reviewers. No subscription, seat, usage or separate MIT-Arbiter charge. At the end, stop with no further obligation or request one annual continuation quote. Renewal is never automatic.</p>
     <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
 python -m pip install --no-deps "https://github.com/ics-studies/igt-sovereign/releases/download/v0.1.0/ics_igt_sovereign-0.1.0-py3-none-any.whl"
 igt-sovereign status</code></pre>
@@ -420,8 +420,8 @@ export const synBioGuardianPage = page(
       <div class="card product-card"><h3>Containment and authority</h3><p>Require containment evidence and named approval, pause and revocation roles.</p></div>
       <div class="card product-card"><h3>External review</h3><p>Keep dual-use and cross-generational review open until completion evidence resolves.</p></div>
     </div>
-    <h2>Founding institutional pilot</h2>
-    <p><strong>US$3,500</strong> for one 45-day workflow and up to 10 named reviewers. The fee is credited toward an annual institutional licence after acceptance. Private deployment and specialist review are separate scopes.</p>
+    <h2>One fixed-fee pilot</h2>
+    <p><strong>US$3,500 one-time</strong> for one 45-day standard pilot and up to 10 named reviewers. No subscription, seat, usage or separate MIT-Arbiter charge. At the end, stop with no further obligation or request one annual continuation quote. Renewal is never automatic.</p>
     <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
 python -m pip install --no-deps "https://github.com/ics-studies/synbio-guardian/releases/download/v0.1.0/ics_synbio_guardian-0.1.0-py3-none-any.whl"
 synbio-guardian status</code></pre>
@@ -450,8 +450,8 @@ export const memeticFirewallPage = page(
       <div class="card product-card"><h3>Distribution</h3><p>Accept authorized amplification observations while keeping coordination signals at human-review level.</p></div>
       <div class="card product-card"><h3>Correction and authority</h3><p>Preserve competing interpretations, corrections, appeals and named action authority.</p></div>
     </div>
-    <h2>Founding institutional pilot</h2>
-    <p><strong>US$3,500</strong> for one 45-day workflow and up to 10 named reviewers. The fee is credited toward an annual institutional licence after acceptance. Private deployment and specialist review are separate scopes.</p>
+    <h2>One fixed-fee pilot</h2>
+    <p><strong>US$3,500 one-time</strong> for one 45-day standard pilot and up to 10 named reviewers. No subscription, seat, usage or separate MIT-Arbiter charge. At the end, stop with no further obligation or request one annual continuation quote. Renewal is never automatic.</p>
     <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
 python -m pip install --no-deps "https://github.com/ics-studies/memetic-firewall/releases/download/v0.1.0/ics_memetic_firewall-0.1.0-py3-none-any.whl"
 memetic-firewall status</code></pre>
