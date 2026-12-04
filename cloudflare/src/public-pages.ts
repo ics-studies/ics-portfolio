@@ -89,17 +89,17 @@ function page(title: string, body: string, lang = "zh-CN"): string {
 }
 
 export const landingPage = page(
-  "ICS Product Portfolio | AI, ESG and long-horizon evidence systems",
+  "ICS Product Portfolio | Eight evidence systems",
   `<article>
     <p class="eyebrow">ICS-TEC / PRODUCT PORTFOLIO</p>
-    <h1>Five decision systems for AI, ESG and long-horizon governance.</h1>
-    <p>Two hosted audits turn policies and sustainability promises into source-linked evidence. CRE-OS provides the shared technical core. DS-EOS and FCP-Stack apply that evidence discipline to deep-space and first-contact decisions.</p>
+    <h1>Eight decision systems for governance under uncertainty.</h1>
+    <p>Two hosted audits turn policies and sustainability promises into source-linked evidence. CRE-OS provides the shared technical core. DS-EOS and FCP-Stack apply it to deep-space and first-contact decisions. IGT-Sovereign, SynBio-Guardian and Memetic Firewall extend the same discipline to intergenerational capital, biosafety and information integrity.</p>
     <div class="actions">
       <a class="button" href="https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit" rel="noopener">Subscribe to AI Audit</a>
       <a class="button secondary" href="https://icsstudies.gumroad.com/l/esg-commitment-audit" rel="noopener">Subscribe to ESG Audit</a>
     </div>
     <p class="notice"><strong>Evidence, not certification.</strong> These products review written structure, submitted evidence and structured decision inputs. They are not audit assurance, legal advice, a safety certificate, a compliance finding or proof that an organisation's claims are true.</p>
-    <h2>Five products, one evidence architecture</h2>
+    <h2>Eight products, one evidence architecture</h2>
     <div class="grid">
       <div class="card product-card">
         <p class="product-meta">Review · Monitor · Exit · v0.7.0 · from US$99/month</p>
@@ -134,6 +134,26 @@ export const landingPage = page(
         <p class="card-actions"><a href="/fcp-stack">See the FCP-Stack protocol</a></p>
       </div>
     </div>
+    <div class="grid">
+      <div class="card product-card">
+        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500</p>
+        <h3>IGT-Sovereign</h3>
+        <p>Record future-beneficiary assumptions, uncertainty, capital effects, revision authority, rollback and precedent.</p>
+        <p class="card-actions"><a href="/igt-sovereign">See IGT-Sovereign</a></p>
+      </div>
+      <div class="card product-card">
+        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500</p>
+        <h3>SynBio-Guardian</h3>
+        <p>Connect policy, screening attestations, containment, external review and named authority without biological payloads.</p>
+        <p class="card-actions"><a href="/synbio-guardian">See SynBio-Guardian</a></p>
+      </div>
+      <div class="card product-card">
+        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500</p>
+        <h3>Memetic Firewall</h3>
+        <p>Preserve provenance, authorized amplification observations, competing interpretations, correction, appeal and action authority.</p>
+        <p class="card-actions"><a href="/memetic-firewall">See Memetic Firewall</a></p>
+      </div>
+    </div>
     <h2>Commercial routes</h2>
     <div class="table-wrap">
       <table class="data-table responsive">
@@ -144,6 +164,9 @@ export const landingPage = page(
           <tr><td data-label="Product">CRE-OS</td><td data-label="Product type">Open Python foundation</td><td data-label="Commercial route">Integration, connectors, certification, SLA and OEM support</td></tr>
           <tr><td data-label="Product">DS-EOS</td><td data-label="Product type">Institutional decision platform</td><td data-label="Commercial route">Paid pilot, annual licence and expert review</td></tr>
           <tr><td data-label="Product">FCP-Stack</td><td data-label="Product type">Open protocol</td><td data-label="Commercial route">Simulation, exercises, training and institutional support</td></tr>
+          <tr><td data-label="Product">IGT-Sovereign</td><td data-label="Product type">Institutional governance workbench</td><td data-label="Commercial route">US$3,500 fixed-scope pilot, credited toward annual licence</td></tr>
+          <tr><td data-label="Product">SynBio-Guardian</td><td data-label="Product type">Controlled biosafety evidence workbench</td><td data-label="Commercial route">US$3,500 fixed-scope pilot, credited toward annual licence</td></tr>
+          <tr><td data-label="Product">Memetic Firewall</td><td data-label="Product type">Information-integrity evidence workbench</td><td data-label="Commercial route">US$3,500 fixed-scope pilot, credited toward annual licence</td></tr>
         </tbody>
       </table>
     </div>
@@ -344,6 +367,96 @@ fcp-stack status</code></pre>
       <a href="https://github.com/ics-studies/fcp-stack" rel="noopener">GitHub</a>
       <a href="mailto:members@ics-studies.org">Support</a>
     </nav>
+  </article>`,
+  "en",
+);
+
+export const igtSovereignPage = page(
+  "IGT-Sovereign | Intergenerational governance evidence",
+  `<article>
+    <p class="eyebrow">ICS-TEC / INSTITUTIONAL GOVERNANCE</p>
+    <h1>Make a long-horizon duty to future beneficiaries reviewable.</h1>
+    <p>IGT-Sovereign connects beneficiary assumptions, evidence, uncertainty, four capital dimensions, revision authority, rollback, exit and precedent in one decision record.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/ics-studies/igt-sovereign/releases/tag/v0.1.0" rel="noopener">Download IGT-Sovereign 0.1.0</a>
+      <a class="button secondary" href="https://github.com/ics-studies/igt-sovereign/blob/main/docs/manual-en.pdf" rel="noopener">Read the English manual</a>
+      <a class="button secondary" href="mailto:members@ics-studies.org?subject=IGT-Sovereign%20US%243%2C500%20pilot">Request the US$3,500 pilot</a>
+    </div>
+    <p class="notice"><strong>Product type:</strong> institutional governance workbench. <strong>Version:</strong> 0.1.0 reference release.</p>
+    <p><strong>Product context for MIT-Arbiter:</strong> Intergenerational authority, evidence and rollback. MIT-Arbiter is a shared governance module, not a separate product or AI Audit mode.</p>
+    <h2>One reviewable decision record</h2>
+    <div class="grid">
+      <div class="card product-card"><h3>Beneficiaries and horizon</h3><p>State whose future interests are represented and the assumptions used to represent them.</p></div>
+      <div class="card product-card"><h3>Capital and uncertainty</h3><p>Keep natural, knowledge, possibility and negative-entropy effects distinct from unresolved uncertainty.</p></div>
+      <div class="card product-card"><h3>Authority and reversal</h3><p>Record approval, amendment, review, rollback, exit and compensation routes.</p></div>
+    </div>
+    <h2>Founding institutional pilot</h2>
+    <p><strong>US$3,500</strong> for one 45-day workflow and up to 10 named reviewers. The fee is credited toward an annual institutional licence after acceptance. Private deployment and specialist review are separate scopes.</p>
+    <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/igt-sovereign/releases/download/v0.1.0/ics_igt_sovereign-0.1.0-py3-none-any.whl"
+igt-sovereign status</code></pre>
+    <p class="notice"><strong>Scope boundary.</strong> IGT-Sovereign is not a trustee, investment adviser, legal opinion, fiduciary finding or regulatory certification.</p>
+    <nav><a href="/">Portfolio</a><a href="https://github.com/ics-studies/igt-sovereign" rel="noopener">GitHub</a><a href="mailto:members@ics-studies.org">Support</a></nav>
+  </article>`,
+  "en",
+);
+
+export const synBioGuardianPage = page(
+  "SynBio-Guardian | Controlled biosafety evidence",
+  `<article>
+    <p class="eyebrow">ICS-TEC / BIOSAFETY GOVERNANCE</p>
+    <h1>Connect biosafety evidence without storing hazardous biological payloads.</h1>
+    <p>SynBio-Guardian organizes policy, screening attestations, containment, reviewers, approval, pause, revocation and external-review triggers in one defensive record.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/ics-studies/synbio-guardian/releases/tag/v0.1.0" rel="noopener">Download SynBio-Guardian 0.1.0</a>
+      <a class="button secondary" href="https://github.com/ics-studies/synbio-guardian/blob/main/docs/manual-en.pdf" rel="noopener">Read the English manual</a>
+      <a class="button secondary" href="mailto:members@ics-studies.org?subject=SynBio-Guardian%20US%243%2C500%20pilot">Request the US$3,500 pilot</a>
+    </div>
+    <p class="notice"><strong>Product type:</strong> controlled biosafety evidence workbench. <strong>Version:</strong> 0.1.0 reference release.</p>
+    <p><strong>Product context for MIT-Arbiter:</strong> Biosafety screening, authority and escalation records. MIT-Arbiter is a shared governance module, not a separate product or AI Audit mode.</p>
+    <h2>Defence-only review</h2>
+    <div class="grid">
+      <div class="card product-card"><h3>Policy and screening</h3><p>Map applicable policies and screening attestations to evidence references.</p></div>
+      <div class="card product-card"><h3>Containment and authority</h3><p>Require containment evidence and named approval, pause and revocation roles.</p></div>
+      <div class="card product-card"><h3>External review</h3><p>Keep dual-use and cross-generational review open until completion evidence resolves.</p></div>
+    </div>
+    <h2>Founding institutional pilot</h2>
+    <p><strong>US$3,500</strong> for one 45-day workflow and up to 10 named reviewers. The fee is credited toward an annual institutional licence after acceptance. Private deployment and specialist review are separate scopes.</p>
+    <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/synbio-guardian/releases/download/v0.1.0/ics_synbio_guardian-0.1.0-py3-none-any.whl"
+synbio-guardian status</code></pre>
+    <p class="notice"><strong>Scope boundary.</strong> The product does not design or optimize biological material, perform screening, determine safety or replace an IBC, regulator or public-health authority.</p>
+    <nav><a href="/">Portfolio</a><a href="https://github.com/ics-studies/synbio-guardian" rel="noopener">GitHub</a><a href="mailto:members@ics-studies.org">Support</a></nav>
+  </article>`,
+  "en",
+);
+
+export const memeticFirewallPage = page(
+  "Memetic Firewall | Provenance and correction evidence",
+  `<article>
+    <p class="eyebrow">ICS-TEC / INFORMATION INTEGRITY</p>
+    <h1>Preserve the evidence behind an information-integrity decision.</h1>
+    <p>Memetic Firewall connects claims, C2PA-compatible provenance, authorized amplification observations, competing interpretations, corrections, appeals and institutional action authority.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/ics-studies/memetic-firewall/releases/tag/v0.1.0" rel="noopener">Download Memetic Firewall 0.1.0</a>
+      <a class="button secondary" href="https://github.com/ics-studies/memetic-firewall/blob/main/docs/manual-en.pdf" rel="noopener">Read the English manual</a>
+      <a class="button secondary" href="mailto:members@ics-studies.org?subject=Memetic%20Firewall%20US%243%2C500%20pilot">Request the US$3,500 pilot</a>
+    </div>
+    <p class="notice"><strong>Product type:</strong> information-integrity evidence workbench. <strong>Version:</strong> 0.1.0 reference release.</p>
+    <p><strong>Product context for MIT-Arbiter:</strong> Provenance, correction and action-authority records. MIT-Arbiter is a shared governance module, not a separate product or AI Audit mode.</p>
+    <h2>Evidence, not a truth score</h2>
+    <div class="grid">
+      <div class="card product-card"><h3>Provenance</h3><p>Record C2PA-compatible, metadata and detector evidence with method versions.</p></div>
+      <div class="card product-card"><h3>Distribution</h3><p>Accept authorized amplification observations while keeping coordination signals at human-review level.</p></div>
+      <div class="card product-card"><h3>Correction and authority</h3><p>Preserve competing interpretations, corrections, appeals and named action authority.</p></div>
+    </div>
+    <h2>Founding institutional pilot</h2>
+    <p><strong>US$3,500</strong> for one 45-day workflow and up to 10 named reviewers. The fee is credited toward an annual institutional licence after acceptance. Private deployment and specialist review are separate scopes.</p>
+    <pre><code>python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/memetic-firewall/releases/download/v0.1.0/ics_memetic_firewall-0.1.0-py3-none-any.whl"
+memetic-firewall status</code></pre>
+    <p class="notice"><strong>Scope boundary.</strong> The product does not establish universal truth, infer political identity, score an individual, prove intent or authorize automated content removal.</p>
+    <nav><a href="/">Portfolio</a><a href="https://github.com/ics-studies/memetic-firewall" rel="noopener">GitHub</a><a href="mailto:members@ics-studies.org">Support</a></nav>
   </article>`,
   "en",
 );

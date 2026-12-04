@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE_DATE = "2026-12-04"
-RELEASE_SLUG = f"{RELEASE_DATE}-institutional-v010"
+RELEASE_SLUG = f"{RELEASE_DATE}-institutional-v010-r2"
 OUTPUT = ROOT / f"build/github-portfolio-public-{RELEASE_SLUG}-release"
 
 ROOT_FILES = (
