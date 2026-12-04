@@ -1,39 +1,41 @@
 # ICS Institutional Product Pilot
 
-**One price. One workflow. One reviewable result.**
+**One product. One payment. One decision.**
 
-IGT-Sovereign, SynBio-Guardian and Memetic Firewall use the same simple
-commercial entry point.
+IGT-Sovereign, SynBio-Guardian and Memetic Firewall use one commercial rule.
 
 ## Founding pilot
 
 **US$3,500 per product for one 45-day institutional pilot.**
 
-Each pilot includes:
+That single one-time payment covers the complete standard pilot:
 
 - one kickoff and scoping workshop;
 - one bounded governance workflow;
 - configuration for up to 10 named reviewers;
 - evidence, authority and uncertainty review;
 - one final evidence pack and human-review session;
-- MIT-Arbiter governance records included at no separate charge; and
+- MIT-Arbiter governance records included at no separate charge;
 - a written applicability and non-reliance boundary.
 
-The full pilot fee is credited toward an annual institutional licence if the
-institution continues within 90 days of pilot acceptance.
+There is no subscription, automatic renewal, per-seat charge, usage charge or
+separate MIT-Arbiter charge during the standard pilot.
 
-## Annual licence
+## At the end of the pilot
 
-Annual institutional pricing is quoted after the pilot. It depends on enabled
-workflow, deployment model, reviewer count, evidence retention, connectors and
-support requirements. The pilot establishes the actual support and deployment
-cost before an annual price is fixed.
+The institution makes one choice:
 
-## Separate work
+1. stop, with no further payment or renewal obligation; or
+2. request one written annual continuation quote for the agreed scope.
 
-Private or air-gapped deployment, custom connectors, specialist review,
-training, tabletop exercises and long-term evidence retention are scoped
-separately. No separate MIT-Arbiter SKU is sold.
+Annual continuation is never automatic. There is no public tier ladder and no
+separate MIT-Arbiter SKU.
+
+## Exceptional work
+
+Private or air-gapped deployment, custom connectors, on-site training and
+specialist legal or biosafety review require a separate written scope approved
+before work begins.
 
 ## Refund boundary
 

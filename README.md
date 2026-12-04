@@ -155,9 +155,9 @@ IGT-Sovereign connects beneficiary assumptions, evidence, uncertainty, four
 capital dimensions, revision authority, rollback and precedent in one decision
 record.
 
-Commercial route: one **US$3,500, 45-day founding institutional pilot** with up
-to 10 named reviewers. The fee is credited toward an annual licence after
-acceptance.
+Commercial route: one **US$3,500** payment for one 45-day standard pilot and up
+to 10 named reviewers. No subscription, usage charge or separate MIT-Arbiter
+charge. At the end, stop or request one annual continuation quote.
 
 ```powershell
 python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
@@ -177,9 +177,9 @@ SynBio-Guardian organizes policy, screening attestations, containment,
 reviewers, approval, pause, revocation and external-review triggers in one
 defensive governance record.
 
-Commercial route: one **US$3,500, 45-day founding institutional pilot** with up
-to 10 named reviewers. The fee is credited toward an annual licence after
-acceptance.
+Commercial route: one **US$3,500** payment for one 45-day standard pilot and up
+to 10 named reviewers. No subscription, usage charge or separate MIT-Arbiter
+charge. At the end, stop or request one annual continuation quote.
 
 ```powershell
 python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
@@ -199,9 +199,9 @@ Memetic Firewall connects claims, C2PA-compatible provenance, authorized
 amplification observations, competing interpretations, corrections, appeals and
 institutional action authority without a truth score or automated removal.
 
-Commercial route: one **US$3,500, 45-day founding institutional pilot** with up
-to 10 named reviewers. The fee is credited toward an annual licence after
-acceptance.
+Commercial route: one **US$3,500** payment for one 45-day standard pilot and up
+to 10 named reviewers. No subscription, usage charge or separate MIT-Arbiter
+charge. At the end, stop or request one annual continuation quote.
 
 ```powershell
 python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
