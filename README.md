@@ -1,6 +1,7 @@
 # ICS Product Portfolio
 
-**Five evidence systems for AI, ESG and long-horizon governance.**
+**Eight evidence systems for AI, ESG, long-horizon governance, biosafety and
+information integrity.**
 
 The ICS portfolio gives organisations a traceable way to test commitments,
 governance structures, uncertainty and reversibility. AI Alignment
@@ -16,6 +17,9 @@ apply the same evidence discipline to deep-space and first-contact decisions.
 | [CRE-OS](https://github.com/ics-studies/cre-os) | Open Python foundation and integration layer | 1.1.0 | [Release](https://github.com/ics-studies/cre-os/releases/tag/v1.1.0) |
 | [DS-EOS](https://github.com/ics-studies/ds-eos) | Institutional deep-space decision platform | 0.3.0 | [Release](https://github.com/ics-studies/ds-eos/releases/tag/v0.3.0) |
 | [FCP-Stack](https://github.com/ics-studies/fcp-stack) | Open protocol and exercise infrastructure | 0.2.0 | [Release](https://github.com/ics-studies/fcp-stack/releases/tag/v0.2.0) |
+| [IGT-Sovereign](https://github.com/ics-studies/igt-sovereign) | Intergenerational governance workbench | 0.1.0 | [Release](https://github.com/ics-studies/igt-sovereign/releases/tag/v0.1.0) |
+| [SynBio-Guardian](https://github.com/ics-studies/synbio-guardian) | Controlled biosafety evidence workbench | 0.1.0 | [Release](https://github.com/ics-studies/synbio-guardian/releases/tag/v0.1.0) |
+| [Memetic Firewall](https://github.com/ics-studies/memetic-firewall) | Provenance and correction evidence workbench | 0.1.0 | [Release](https://github.com/ics-studies/memetic-firewall/releases/tag/v0.1.0) |
 
 ## 1. AI Alignment Revisability Audit
 
@@ -143,6 +147,72 @@ fcp-stack status
 [English manual](docs/manuals/english/05_FCP_STACK_EN_v2.pdf) ·
 [Exercise enquiry](mailto:members@ics-studies.org?subject=FCP-Stack%20exercise)
 
+## 6. IGT-Sovereign
+
+**Make a long-horizon duty to future beneficiaries reviewable.**
+
+IGT-Sovereign connects beneficiary assumptions, evidence, uncertainty, four
+capital dimensions, revision authority, rollback and precedent in one decision
+record.
+
+Commercial route: one **US$3,500, 45-day founding institutional pilot** with up
+to 10 named reviewers. The fee is credited toward an annual licence after
+acceptance.
+
+```powershell
+python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/igt-sovereign/releases/download/v0.1.0/ics_igt_sovereign-0.1.0-py3-none-any.whl"
+igt-sovereign status
+```
+
+[Release](https://github.com/ics-studies/igt-sovereign/releases/tag/v0.1.0) ·
+[English manual](docs/manuals/english/06_IGT_SOVEREIGN_EN_v2.pdf) ·
+[Pilot enquiry](mailto:members@ics-studies.org?subject=IGT-Sovereign%20pilot)
+
+## 7. SynBio-Guardian
+
+**Connect biosafety evidence without storing hazardous biological payloads.**
+
+SynBio-Guardian organizes policy, screening attestations, containment,
+reviewers, approval, pause, revocation and external-review triggers in one
+defensive governance record.
+
+Commercial route: one **US$3,500, 45-day founding institutional pilot** with up
+to 10 named reviewers. The fee is credited toward an annual licence after
+acceptance.
+
+```powershell
+python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/synbio-guardian/releases/download/v0.1.0/ics_synbio_guardian-0.1.0-py3-none-any.whl"
+synbio-guardian status
+```
+
+[Release](https://github.com/ics-studies/synbio-guardian/releases/tag/v0.1.0) ·
+[English manual](docs/manuals/english/07_SYNBIO_GUARDIAN_EN_v2.pdf) ·
+[Pilot enquiry](mailto:members@ics-studies.org?subject=SynBio-Guardian%20pilot)
+
+## 8. Memetic Firewall
+
+**Preserve the evidence behind an information-integrity decision.**
+
+Memetic Firewall connects claims, C2PA-compatible provenance, authorized
+amplification observations, competing interpretations, corrections, appeals and
+institutional action authority without a truth score or automated removal.
+
+Commercial route: one **US$3,500, 45-day founding institutional pilot** with up
+to 10 named reviewers. The fee is credited toward an annual licence after
+acceptance.
+
+```powershell
+python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/memetic-firewall/releases/download/v0.1.0/ics_memetic_firewall-0.1.0-py3-none-any.whl"
+memetic-firewall status
+```
+
+[Release](https://github.com/ics-studies/memetic-firewall/releases/tag/v0.1.0) ·
+[English manual](docs/manuals/english/08_MEMETIC_FIREWALL_EN_v2.pdf) ·
+[Pilot enquiry](mailto:members@ics-studies.org?subject=Memetic%20Firewall%20pilot)
+
 ## Shared architecture
 
 ```text
@@ -154,6 +224,9 @@ CRE-OS
        +-- ESG Commitment Audit
        +-- DS-EOS
        +-- FCP-Stack
+       +-- IGT-Sovereign
+       +-- SynBio-Guardian
+       +-- Memetic Firewall
 ```
 
 The two hosted audits establish commercial use of the shared core. DS-EOS
@@ -173,6 +246,9 @@ safety.
 | CRE-OS | Shared governance-record reference platform |
 | DS-EOS | Decision support under deep uncertainty |
 | FCP-Stack | First-contact signal review and response coordination |
+| IGT-Sovereign | Intergenerational authority, evidence and rollback |
+| SynBio-Guardian | Biosafety screening, authority and escalation records |
+| Memetic Firewall | Provenance, correction and action-authority records |
 
 The deterministic implementation and product-adapter registry live in CRE-OS.
 The AI and ESG plugins expose the same four local read-only tools. DS-EOS and
@@ -187,11 +263,12 @@ evidence does not prove that an underlying practice is absent.
 
 ## Validation
 
-The release suite covers the shared core, hosted API, MCP adapters, five product
-packages, calibration gates, rendered manuals, the 28-workflow scenario matrix
-and 25 credible real samples. External validation is deliberately limited to
-the founding-customer release cohort; internal tests are not presented as
-independent validation.
+The release suite covers the shared core, hosted API, MCP adapters, eight
+product packages, calibration gates, rendered manuals, the 28-workflow scenario
+matrix and 40 credible real samples across the five-product and three-
+institutional-product matrices. External validation is limited to the
+founding-customer release cohort and founding institutional pilots; internal
+tests are not presented as independent validation.
 
 ## Licensing
 

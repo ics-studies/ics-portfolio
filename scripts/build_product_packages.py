@@ -112,6 +112,73 @@ PYTHON_PRODUCTS = (
             ),
         ),
     ),
+    PythonProduct(
+        distribution="ics-igt-sovereign",
+        version="0.1.0",
+        package="ics_igt_sovereign",
+        mit_arbiter_product_id="igt-sovereign",
+        description="Intergenerational decision-governance evidence workbench",
+        documentation=ROOT / "docs/IGT_SOVEREIGN.md",
+        dependencies=("ics-cre-os==1.1.0",),
+        scripts=(("igt-sovereign", "ics_igt_sovereign.cli:main"),),
+        smoke_commands=(
+            ("igt-sovereign", "status"),
+            (
+                "igt-sovereign",
+                "mit-arbiter",
+                "assess",
+                "examples/mit-arbiter/bundle.yaml",
+                "--format",
+                "json",
+            ),
+        ),
+    ),
+    PythonProduct(
+        distribution="ics-synbio-guardian",
+        version="0.1.0",
+        package="ics_synbio_guardian",
+        mit_arbiter_product_id="synbio-guardian",
+        description=(
+            "Controlled biosafety evidence and defensive governance workbench"
+        ),
+        documentation=ROOT / "docs/SYNBIO_GUARDIAN.md",
+        dependencies=("ics-cre-os==1.1.0",),
+        scripts=(("synbio-guardian", "ics_synbio_guardian.cli:main"),),
+        smoke_commands=(
+            ("synbio-guardian", "status"),
+            (
+                "synbio-guardian",
+                "mit-arbiter",
+                "assess",
+                "examples/mit-arbiter/bundle.yaml",
+                "--format",
+                "json",
+            ),
+        ),
+    ),
+    PythonProduct(
+        distribution="ics-memetic-firewall",
+        version="0.1.0",
+        package="ics_memetic_firewall",
+        mit_arbiter_product_id="memetic-firewall",
+        description=(
+            "Neutral information-integrity provenance and correction workbench"
+        ),
+        documentation=ROOT / "docs/MEMETIC_FIREWALL.md",
+        dependencies=("ics-cre-os==1.1.0",),
+        scripts=(("memetic-firewall", "ics_memetic_firewall.cli:main"),),
+        smoke_commands=(
+            ("memetic-firewall", "status"),
+            (
+                "memetic-firewall",
+                "mit-arbiter",
+                "assess",
+                "examples/mit-arbiter/bundle.yaml",
+                "--format",
+                "json",
+            ),
+        ),
+    ),
 )
 
 PLUGIN_PRODUCTS = (
@@ -402,7 +469,9 @@ def smoke_test_wheels(wheels: list[Path], smoke_root: Path) -> dict[str, str]:
             (
                 "import importlib.util, pathlib, sys; "
                 "prefix = pathlib.Path(sys.prefix).resolve(); "
-                "names = ('ics_cre_os', 'ics_ds_eos', 'ics_fcp_stack'); "
+                "names = ('ics_cre_os', 'ics_ds_eos', 'ics_fcp_stack', "
+                "'ics_igt_sovereign', 'ics_synbio_guardian', "
+                "'ics_memetic_firewall'); "
                 "origins = [pathlib.Path(importlib.util.find_spec(name).origin)"
                 ".resolve() for name in names]; "
                 "assert all(prefix in origin.parents for origin in origins), origins; "

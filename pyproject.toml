@@ -64,6 +64,9 @@ ics-cre-os-api = "ics_cre_os.api:main"
 ds-eos-pp-grader = "ics_ds_eos.cli:main"
 ds-eos = "ics_ds_eos.cli_unified:main"
 fcp-stack = "ics_fcp_stack.cli:main"
+igt-sovereign = "ics_igt_sovereign.cli:main"
+memetic-firewall = "ics_memetic_firewall.cli:main"
+synbio-guardian = "ics_synbio_guardian.cli:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

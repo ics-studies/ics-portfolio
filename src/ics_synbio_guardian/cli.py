@@ -1,0 +1,79 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from ics_cre_os.mit_arbiter_cli import (
+    add_mit_arbiter_commands,
+    run_mit_arbiter_command,
+)
+from ics_cre_os.serialization import to_json
+
+from . import __version__
+from .engine import review_synbio_record
+from .models import SynBioReviewRecord
+
+
+def _load(path: str) -> dict[str, Any]:
+    if path == "-":
+        raw = sys.stdin.read()
+    else:
+        source = Path(path)
+        if not source.is_file():
+            raise ValueError(f"Input file not found: {source}")
+        raw = source.read_text(encoding="utf-8")
+    value = json.loads(raw)
+    if not isinstance(value, dict):
+        raise TypeError("input JSON must be an object")
+    return value
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="synbio-guardian")
+    commands = parser.add_subparsers(dest="command", required=True)
+    review = commands.add_parser("review")
+    review.add_argument("--input", required=True)
+    commands.add_parser("status")
+    add_mit_arbiter_commands(commands, "synbio-guardian")
+    args = parser.parse_args(argv)
+    if args.command == "mit-arbiter":
+        return run_mit_arbiter_command(args, "synbio-guardian")
+    try:
+        if args.command == "status":
+            print(
+                to_json(
+                    {
+                        "product_id": "synbio-guardian",
+                        "product_version": __version__,
+                        "status": "local_candidate",
+                        "modules": [
+                            "DURC/PEPP Review",
+                            "CSIA-Bio",
+                            "Synthesis Screening Governance",
+                            "Xeno-Impact",
+                            "C-IRB-Bio",
+                        ],
+                        "mit_arbiter_included": True,
+                        "claim_boundary": (
+                            "No biological-safety, legal, ethical or regulatory "
+                            "determination."
+                        ),
+                    },
+                    pretty=True,
+                )
+            )
+            return 0
+        record = SynBioReviewRecord.from_dict(_load(args.input))
+        result = review_synbio_record(record)
+        print(to_json(result, pretty=True))
+        return 0
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        print(f"SynBio-Guardian review failed: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
