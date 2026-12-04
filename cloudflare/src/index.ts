@@ -8,8 +8,11 @@ import {
   esgCommitmentPage,
   fcpStackPage,
   htmlResponse,
+  igtSovereignPage,
   landingPage,
+  memeticFirewallPage,
   privacyPage,
+  synBioGuardianPage,
   termsPage,
   workspacePage,
 } from "./public-pages";
@@ -984,6 +987,15 @@ export default {
     }
     if (request.method === "GET" && path === "/fcp-stack") {
       return htmlResponse(fcpStackPage);
+    }
+    if (request.method === "GET" && path === "/igt-sovereign") {
+      return htmlResponse(igtSovereignPage);
+    }
+    if (request.method === "GET" && path === "/synbio-guardian") {
+      return htmlResponse(synBioGuardianPage);
+    }
+    if (request.method === "GET" && path === "/memetic-firewall") {
+      return htmlResponse(memeticFirewallPage);
     }
     if (request.method === "GET" && path === "/privacy") {
       return htmlResponse(privacyPage);
