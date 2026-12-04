@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Reordered all eight product presentations by current market urgency and
+  purchase readiness while preserving stable product numbers, versions and
+  URLs.
 - Simplified IGT-Sovereign, SynBio-Guardian and Memetic Firewall commercial
   terms to one US$3,500 one-time, 45-day pilot per product, with no
   subscription, seat, usage or separate MIT-Arbiter charge during the standard
