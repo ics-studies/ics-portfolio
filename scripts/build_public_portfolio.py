@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE_DATE = "2026-12-04"
-RELEASE_SLUG = f"{RELEASE_DATE}-v070"
+RELEASE_SLUG = f"{RELEASE_DATE}-institutional-v010"
 OUTPUT = ROOT / f"build/github-portfolio-public-{RELEASE_SLUG}-release"
 
 ROOT_FILES = (
@@ -42,6 +42,10 @@ PUBLIC_DOCS = (
     "DS_EOS_SYSTEM.md",
     "EVIDENCE_PACK_WORKFLOW.md",
     "FCP_STACK.md",
+    "IGT_SOVEREIGN.md",
+    "INSTITUTIONAL_PILOT_OFFER.md",
+    "MEMETIC_FIREWALL.md",
+    "SYNBIO_GUARDIAN.md",
     "LIMITATIONS.md",
     "METHODOLOGY.md",
     "EXTERNAL_AI_VALIDATION_V064.md",
@@ -67,6 +71,9 @@ PUBLIC_MANUALS = tuple(
         (3, "CRE_OS"),
         (4, "DS_EOS"),
         (5, "FCP_STACK"),
+        (6, "IGT_SOVEREIGN"),
+        (7, "SYNBIO_GUARDIAN"),
+        (8, "MEMETIC_FIREWALL"),
     )
 )
 
@@ -180,6 +187,9 @@ def main() -> int:
             "cre-os",
             "ds-eos",
             "fcp-stack",
+            "igt-sovereign",
+            "synbio-guardian",
+            "memetic-firewall",
         ],
         "excluded": [
             "internal calibration data and expected-grade splits",

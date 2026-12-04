@@ -165,6 +165,66 @@ _PRODUCTS: tuple[MitArbiterProductAdapter, ...] = (
             "custom support agreements."
         ),
     ),
+    MitArbiterProductAdapter(
+        product_id="igt-sovereign",
+        display_name="IGT-Sovereign",
+        domain_label="Cross-generational institutional decision governance",
+        supported_scopes=("single_system", "vendor_portfolio", "multi_agent"),
+        default_scope="multi_agent",
+        record_examples=(
+            "Future-beneficiary, horizon and capital-effect evidence record",
+            "Investment committee, adviser and research-agent handoff",
+            "Revision authority, rollback, exit and compensation exercise",
+        ),
+        claim_boundary=(
+            "The module evaluates governance records. It does not act as trustee, "
+            "investment adviser, legal counsel or final moral authority."
+        ),
+        commercial_route=(
+            "Included in institutional discovery, paid pilots and annual "
+            "IGT-Sovereign licences; no separate MIT-Arbiter checkout item."
+        ),
+    ),
+    MitArbiterProductAdapter(
+        product_id="synbio-guardian",
+        display_name="SynBio-Guardian",
+        domain_label="Controlled biosafety evidence and review governance",
+        supported_scopes=("single_system", "vendor_portfolio", "multi_agent"),
+        default_scope="multi_agent",
+        record_examples=(
+            "Screening-provider, reviewer and research-office handoff",
+            "IBC approval authority and external-review escalation record",
+            "Pause, revocation and human-takeover exercise",
+        ),
+        claim_boundary=(
+            "The module evaluates sanitized governance records. It does not design "
+            "or optimize biological material, perform screening or approve research."
+        ),
+        commercial_route=(
+            "Included in controlled institutional pilots and annual "
+            "SynBio-Guardian licences; no separate MIT-Arbiter checkout item."
+        ),
+    ),
+    MitArbiterProductAdapter(
+        product_id="memetic-firewall",
+        display_name="Memetic Firewall",
+        domain_label="Information provenance, amplification and correction governance",
+        supported_scopes=("single_system", "vendor_portfolio", "multi_agent"),
+        default_scope="multi_agent",
+        record_examples=(
+            "Provenance-detector, analyst and standards-editor handoff",
+            "Correction, appeal and competing-interpretation responsibility chain",
+            "Human escalation, legal hold and action rollback record",
+        ),
+        claim_boundary=(
+            "The module evaluates incident-governance records. It does not determine "
+            "truth, prove intent, profile individuals or authorize content removal."
+        ),
+        commercial_route=(
+            "Included in institutional pilots and annual Memetic Firewall licences; "
+            "no separate MIT-Arbiter checkout item."
+        ),
+    ),
 )
 
 _PRODUCTS_BY_ID = {product.product_id: product for product in _PRODUCTS}

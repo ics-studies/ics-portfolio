@@ -7,7 +7,10 @@
     "esg-commitment-audit",
     "cre-os",
     "ds-eos",
-    "fcp-stack"
+    "fcp-stack",
+    "igt-sovereign",
+    "synbio-guardian",
+    "memetic-firewall"
   ],
   "excluded": [
     "internal calibration data and expected-grade splits",
@@ -16,5 +19,5 @@
     "internal legal, commercial and release-review notes",
     "customer data, credentials and unpublished manuscripts"
   ],
-  "file_count": 253
+  "file_count": 276
 }

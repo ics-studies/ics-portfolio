@@ -41,6 +41,7 @@ audit-output/
 outputs/
 .esg-commitment-audit-service/
 .wrangler/
+.superpowers/
 private-backups/
 output/
 review-deliverables-*/
