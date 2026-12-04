@@ -119,12 +119,12 @@ CRE-OS wheel declares both dependencies for normal user installation.
 
 | Component | Release identity |
 |---|---|
-| API Worker | `df59cae3-b58c-4b80-8ac4-852fd34eb6dc` |
+| API Worker | `5cc34134-5621-4aba-8645-a8f553827bba` |
 | Remote MCP Worker | `906bdaf5-2e4d-43be-904c-ae3789c59f25` |
 | Container application | `a0388c88-a4cc-4e89-ab32-cf90acad3dcb` |
 | Container image | `0.7.0-release-2026-12-04-final` |
 | Registry digest | `sha256:caf6787633a7001c78a6371b361e910dcebf9532ff81d8c17e333db3c07e47c6` |
-| Previous API rollback version | `d40561b4-bb1c-4aa5-a3e0-585e796ba4b3` |
+| Previous API rollback version | `df59cae3-b58c-4b80-8ac4-852fd34eb6dc` |
 | Previous MCP rollback version | `9782f2c6-af91-4d4a-a31a-dd340cf1ffd4` |
 
 The pre-release D1 export had SHA-256
@@ -132,6 +132,27 @@ The pre-release D1 export had SHA-256
 and restored with integrity `ok`. Migration `0007_governance_scope.sql` then
 applied successfully. API health and public product pages returned HTTP 200;
 the remote MCP initialization response reported version `0.7.0`.
+
+## Publication verification
+
+The public GitHub releases were created from the verified main-branch commits:
+
+- AI Alignment Revisability Audit:
+  `https://github.com/ics-studies/ai-alignment-revisability-audit/releases/tag/v0.7.0`
+- ESG Commitment Audit:
+  `https://github.com/ics-studies/esg-commitment-audit/releases/tag/v0.7.0`
+- CRE-OS:
+  `https://github.com/ics-studies/cre-os/releases/tag/v1.1.0`
+- DS-EOS:
+  `https://github.com/ics-studies/ds-eos/releases/tag/v0.3.0`
+- FCP-Stack:
+  `https://github.com/ics-studies/fcp-stack/releases/tag/v0.2.0`
+- Portfolio:
+  `https://github.com/ics-studies/ics-portfolio/releases/tag/portfolio-v1.0.5`
+
+GitHub's reported asset digests match the release manifest. The public Gumroad
+pages were re-read after saving and show `VERSION 0.7.0`; prices, quotas, seats,
+refund rules and claim boundaries remain unchanged.
 
 ## Manual and visual evidence
 

@@ -20,11 +20,11 @@ The renamed ESG Commitment Audit service is deployed on Cloudflare:
 - Private R2 bucket: `esg-commitment-audit-reports`
 - Container application: `esg-commitment-audit-api-auditcontainer`
 - Runtime image: `0.7.0-release-2026-12-04-final`
-- API Worker version: `df59cae3-b58c-4b80-8ac4-852fd34eb6dc`
+- API Worker version: `5cc34134-5621-4aba-8645-a8f553827bba`
 - Remote MCP Worker version: `906bdaf5-2e4d-43be-904c-ae3789c59f25`
 - Health reports release: `0.7.0`
 - Previous API version retained for rollback:
-  `d40561b4-bb1c-4aa5-a3e0-585e796ba4b3`
+  `df59cae3-b58c-4b80-8ac4-852fd34eb6dc`
 - Previous remote MCP version retained for rollback:
   `9782f2c6-af91-4d4a-a31a-dd340cf1ffd4`
 
