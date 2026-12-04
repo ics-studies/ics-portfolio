@@ -93,7 +93,7 @@ export const landingPage = page(
   `<article>
     <p class="eyebrow">ICS-TEC / PRODUCT PORTFOLIO</p>
     <h1>Eight decision systems for governance under uncertainty.</h1>
-    <p>Two hosted audits turn policies and sustainability promises into source-linked evidence. CRE-OS provides the shared technical core. DS-EOS and FCP-Stack apply it to deep-space and first-contact decisions. IGT-Sovereign, SynBio-Guardian and Memetic Firewall extend the same discipline to intergenerational capital, biosafety and information integrity.</p>
+    <p>Products are ordered by current market urgency and purchase readiness. Two hosted audits come first, followed by biosafety and information-integrity governance, long-horizon institutional capital, the shared CRE-OS foundation, and the longer-horizon DS-EOS and FCP-Stack systems.</p>
     <div class="actions">
       <a class="button" href="https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit" rel="noopener">Subscribe to AI Audit</a>
       <a class="button secondary" href="https://icsstudies.gumroad.com/l/esg-commitment-audit" rel="noopener">Subscribe to ESG Audit</a>
@@ -116,11 +116,33 @@ export const landingPage = page(
     </div>
     <div class="grid">
       <div class="card product-card">
+        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500 one-time</p>
+        <h3>SynBio-Guardian</h3>
+        <p>Connect policy, screening attestations, containment, external review and named authority without biological payloads.</p>
+        <p class="card-actions"><a href="/synbio-guardian">See SynBio-Guardian</a></p>
+      </div>
+      <div class="card product-card">
+        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500 one-time</p>
+        <h3>Memetic Firewall</h3>
+        <p>Preserve provenance, authorized amplification observations, competing interpretations, correction, appeal and action authority.</p>
+        <p class="card-actions"><a href="/memetic-firewall">See Memetic Firewall</a></p>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card product-card">
+        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500 one-time</p>
+        <h3>IGT-Sovereign</h3>
+        <p>Record future-beneficiary assumptions, uncertainty, capital effects, revision authority, rollback and precedent.</p>
+        <p class="card-actions"><a href="/igt-sovereign">See IGT-Sovereign</a></p>
+      </div>
+      <div class="card product-card">
         <p class="product-meta">Open foundation · v1.1.0</p>
         <h3>CRE-OS</h3>
         <p>Keep evidence, uncertainty, six ICS metrics, constraints, decisions and version history in one reproducible Python contract.</p>
         <p class="card-actions"><a href="/cre-os">See the CRE-OS platform</a></p>
       </div>
+    </div>
+    <div class="grid">
       <div class="card product-card">
         <p class="product-meta">Institutional platform · v0.3.0</p>
         <h3>DS-EOS</h3>
@@ -134,26 +156,6 @@ export const landingPage = page(
         <p class="card-actions"><a href="/fcp-stack">See the FCP-Stack protocol</a></p>
       </div>
     </div>
-    <div class="grid">
-      <div class="card product-card">
-        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500 one-time</p>
-        <h3>IGT-Sovereign</h3>
-        <p>Record future-beneficiary assumptions, uncertainty, capital effects, revision authority, rollback and precedent.</p>
-        <p class="card-actions"><a href="/igt-sovereign">See IGT-Sovereign</a></p>
-      </div>
-      <div class="card product-card">
-        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500 one-time</p>
-        <h3>SynBio-Guardian</h3>
-        <p>Connect policy, screening attestations, containment, external review and named authority without biological payloads.</p>
-        <p class="card-actions"><a href="/synbio-guardian">See SynBio-Guardian</a></p>
-      </div>
-      <div class="card product-card">
-        <p class="product-meta">Institutional pilot · v0.1.0 · US$3,500 one-time</p>
-        <h3>Memetic Firewall</h3>
-        <p>Preserve provenance, authorized amplification observations, competing interpretations, correction, appeal and action authority.</p>
-        <p class="card-actions"><a href="/memetic-firewall">See Memetic Firewall</a></p>
-      </div>
-    </div>
     <h2>Commercial routes</h2>
     <div class="table-wrap">
       <table class="data-table responsive">
@@ -161,12 +163,12 @@ export const landingPage = page(
         <tbody>
           <tr><td data-label="Product">AI Alignment Revisability Audit</td><td data-label="Product type">Review, continuous Monitor, Exit Assurance and Codex/Claude MCP plugin</td><td data-label="Commercial route">From US$99/month</td></tr>
           <tr><td data-label="Product">ESG Commitment Audit</td><td data-label="Product type">Hosted audit and Codex/Claude MCP plugin</td><td data-label="Commercial route">US$29/month founding subscription</td></tr>
+          <tr><td data-label="Product">SynBio-Guardian</td><td data-label="Product type">Controlled biosafety evidence workbench</td><td data-label="Commercial route">US$3,500 one-time, 45-day pilot; no automatic renewal</td></tr>
+          <tr><td data-label="Product">Memetic Firewall</td><td data-label="Product type">Information-integrity evidence workbench</td><td data-label="Commercial route">US$3,500 one-time, 45-day pilot; no automatic renewal</td></tr>
+          <tr><td data-label="Product">IGT-Sovereign</td><td data-label="Product type">Institutional governance workbench</td><td data-label="Commercial route">US$3,500 one-time, 45-day pilot; no automatic renewal</td></tr>
           <tr><td data-label="Product">CRE-OS</td><td data-label="Product type">Open Python foundation</td><td data-label="Commercial route">Integration, connectors, certification, SLA and OEM support</td></tr>
           <tr><td data-label="Product">DS-EOS</td><td data-label="Product type">Institutional decision platform</td><td data-label="Commercial route">Paid pilot, annual licence and expert review</td></tr>
           <tr><td data-label="Product">FCP-Stack</td><td data-label="Product type">Open protocol</td><td data-label="Commercial route">Simulation, exercises, training and institutional support</td></tr>
-          <tr><td data-label="Product">IGT-Sovereign</td><td data-label="Product type">Institutional governance workbench</td><td data-label="Commercial route">US$3,500 one-time, 45-day pilot; no automatic renewal</td></tr>
-          <tr><td data-label="Product">SynBio-Guardian</td><td data-label="Product type">Controlled biosafety evidence workbench</td><td data-label="Commercial route">US$3,500 one-time, 45-day pilot; no automatic renewal</td></tr>
-          <tr><td data-label="Product">Memetic Firewall</td><td data-label="Product type">Information-integrity evidence workbench</td><td data-label="Commercial route">US$3,500 one-time, 45-day pilot; no automatic renewal</td></tr>
         </tbody>
       </table>
     </div>

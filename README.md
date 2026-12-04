@@ -6,20 +6,23 @@ information integrity.**
 The ICS portfolio gives organisations a traceable way to test commitments,
 governance structures, uncertainty and reversibility. AI Alignment
 Revisability Audit and ESG Commitment Audit are the first hosted commercial
-products. CRE-OS is the shared technical foundation and contains the
-cross-product MIT-Arbiter multi-agent governance module. DS-EOS and FCP-Stack
-apply the same evidence discipline to deep-space and first-contact decisions.
+products. They are followed by the current-market institutional products,
+the shared CRE-OS foundation and the longer-horizon DS-EOS and FCP-Stack
+systems.
+
+The product order below reflects current market urgency and purchase readiness.
+It does not change stable product numbers, versions, repository names or URLs.
 
 | Product | Product type | Version | Public route |
 |---|---|---:|---|
 | [AI Alignment Revisability Audit](https://github.com/ics-studies/ai-alignment-revisability-audit) | Review, Monitor, Exit Assurance and Codex/Claude MCP plugin | 0.7.0 | [Release](https://github.com/ics-studies/ai-alignment-revisability-audit/releases/tag/v0.7.0) · [Gumroad](https://icsstudies.gumroad.com/l/ai-alignment-revisability-audit) |
 | [ESG Commitment Audit](https://github.com/ics-studies/esg-commitment-audit) | Hosted audit service and Codex/Claude MCP plugin | 0.7.0 | [Release](https://github.com/ics-studies/esg-commitment-audit/releases/tag/v0.7.0) · [Gumroad](https://icsstudies.gumroad.com/l/esg-commitment-audit) |
+| [SynBio-Guardian](https://github.com/ics-studies/synbio-guardian) | Controlled biosafety evidence workbench | 0.1.0 | [Release](https://github.com/ics-studies/synbio-guardian/releases/tag/v0.1.0) |
+| [Memetic Firewall](https://github.com/ics-studies/memetic-firewall) | Provenance and correction evidence workbench | 0.1.0 | [Release](https://github.com/ics-studies/memetic-firewall/releases/tag/v0.1.0) |
+| [IGT-Sovereign](https://github.com/ics-studies/igt-sovereign) | Intergenerational governance workbench | 0.1.0 | [Release](https://github.com/ics-studies/igt-sovereign/releases/tag/v0.1.0) |
 | [CRE-OS](https://github.com/ics-studies/cre-os) | Open Python foundation and integration layer | 1.1.0 | [Release](https://github.com/ics-studies/cre-os/releases/tag/v1.1.0) |
 | [DS-EOS](https://github.com/ics-studies/ds-eos) | Institutional deep-space decision platform | 0.3.0 | [Release](https://github.com/ics-studies/ds-eos/releases/tag/v0.3.0) |
 | [FCP-Stack](https://github.com/ics-studies/fcp-stack) | Open protocol and exercise infrastructure | 0.2.0 | [Release](https://github.com/ics-studies/fcp-stack/releases/tag/v0.2.0) |
-| [IGT-Sovereign](https://github.com/ics-studies/igt-sovereign) | Intergenerational governance workbench | 0.1.0 | [Release](https://github.com/ics-studies/igt-sovereign/releases/tag/v0.1.0) |
-| [SynBio-Guardian](https://github.com/ics-studies/synbio-guardian) | Controlled biosafety evidence workbench | 0.1.0 | [Release](https://github.com/ics-studies/synbio-guardian/releases/tag/v0.1.0) |
-| [Memetic Firewall](https://github.com/ics-studies/memetic-firewall) | Provenance and correction evidence workbench | 0.1.0 | [Release](https://github.com/ics-studies/memetic-firewall/releases/tag/v0.1.0) |
 
 ## 1. AI Alignment Revisability Audit
 
@@ -80,96 +83,7 @@ $env:ICS_AUDIT_API_KEY = "<ESG API key>"
 [English manual](docs/manuals/english/02_ESG_COMMITMENT_AUDIT_EN_v2.pdf) ·
 [Customer guide](docs/PRODUCT_GUIDE.md)
 
-## 3. CRE-OS
-
-**The shared evidence and uncertainty kernel.**
-
-CRE-OS keeps evidence, assessments, uncertainty, red-line checks, decision
-records and version history in one reproducible contract. Version 1.1.0
-includes six metric contracts, CR-CSP constraints, NDSS decision support, SSTP
-scenario checks, VGT version governance and SemVer-compatible records.
-
-CRE-OS is not a retail subscription. The reference implementation is open; paid
-work covers integration, enterprise connectors, private extensions,
-certification, SLA and OEM support.
-
-```powershell
-python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
-ics-cre-os status
-```
-
-[Release](https://github.com/ics-studies/cre-os/releases/tag/v1.1.0) ·
-[English manual](docs/manuals/english/03_CRE_OS_EN_v2.pdf) ·
-[Integration enquiry](mailto:members@ics-studies.org?subject=CRE-OS%20integration)
-
-## 4. DS-EOS
-
-**Deep-space decision support before an action becomes irreversible.**
-
-DS-EOS organises planetary-protection triage, cosmic-scale impact, physical and
-institutional reversibility, space-resource fairness and decision-review
-evidence into five interoperable modules.
-
-Commercial route: paid pilot, annual institutional licence, mission
-assessment, expert review and professional services. The 0.3.0 package is a
-local reference release and does not claim domain validation, COSPAR compliance
-or launch approval.
-
-```powershell
-python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
-python -m pip install --no-deps "https://github.com/ics-studies/ds-eos/releases/download/v0.3.0/ics_ds_eos-0.3.0-py3-none-any.whl"
-ds-eos status
-```
-
-[Release](https://github.com/ics-studies/ds-eos/releases/tag/v0.3.0) ·
-[English manual](docs/manuals/english/04_DS_EOS_EN_v2.pdf) ·
-[Pilot enquiry](mailto:members@ics-studies.org?subject=DS-EOS%20pilot)
-
-## 5. FCP-Stack
-
-**An open protocol for acting under first-contact uncertainty.**
-
-FCP-Stack links signal assessment, biosignature review, cross-species
-translation, institutional response and international coordination without
-declaring that contact occurred or authorising a reply.
-
-Commercial route: paid simulation, tabletop exercises, training,
-certification, institutional support and custom implementation. The protocol
-itself remains open for scientific and institutional review.
-
-```powershell
-python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
-python -m pip install --no-deps "https://github.com/ics-studies/fcp-stack/releases/download/v0.2.0/ics_fcp_stack-0.2.0-py3-none-any.whl"
-fcp-stack status
-```
-
-[Release](https://github.com/ics-studies/fcp-stack/releases/tag/v0.2.0) ·
-[English manual](docs/manuals/english/05_FCP_STACK_EN_v2.pdf) ·
-[Exercise enquiry](mailto:members@ics-studies.org?subject=FCP-Stack%20exercise)
-
-## 6. IGT-Sovereign
-
-**Make a long-horizon duty to future beneficiaries reviewable.**
-
-IGT-Sovereign connects beneficiary assumptions, evidence, uncertainty, four
-capital dimensions, revision authority, rollback and precedent in one decision
-record.
-
-Commercial route: one **US$3,500** payment for one 45-day standard pilot and up
-to 10 named reviewers. No subscription, usage charge or separate MIT-Arbiter
-charge. At the end, stop or request one annual continuation quote.
-
-```powershell
-python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
-python -m pip install --no-deps "https://github.com/ics-studies/igt-sovereign/releases/download/v0.1.0/ics_igt_sovereign-0.1.0-py3-none-any.whl"
-igt-sovereign status
-```
-
-[Release](https://github.com/ics-studies/igt-sovereign/releases/tag/v0.1.0) ·
-[English manual](docs/manuals/english/06_IGT_SOVEREIGN_EN_v2.pdf) ·
-[Pilot enquiry](mailto:members@ics-studies.org?subject=IGT-Sovereign%20pilot)
-
-## 7. SynBio-Guardian
+## 3. SynBio-Guardian
 
 **Connect biosafety evidence without storing hazardous biological payloads.**
 
@@ -191,7 +105,7 @@ synbio-guardian status
 [English manual](docs/manuals/english/07_SYNBIO_GUARDIAN_EN_v2.pdf) ·
 [Pilot enquiry](mailto:members@ics-studies.org?subject=SynBio-Guardian%20pilot)
 
-## 8. Memetic Firewall
+## 4. Memetic Firewall
 
 **Preserve the evidence behind an information-integrity decision.**
 
@@ -220,6 +134,95 @@ Send one email to
 with the selected product, institution name and intended workflow. ICS replies
 with one fixed-scope confirmation and one invoice. Payment reserves the kickoff
 date. There is no account setup, product subscription or automatic charge.
+
+## 5. IGT-Sovereign
+
+**Make a long-horizon duty to future beneficiaries reviewable.**
+
+IGT-Sovereign connects beneficiary assumptions, evidence, uncertainty, four
+capital dimensions, revision authority, rollback and precedent in one decision
+record.
+
+Commercial route: one **US$3,500** payment for one 45-day standard pilot and up
+to 10 named reviewers. No subscription, usage charge or separate MIT-Arbiter
+charge. At the end, stop or request one annual continuation quote.
+
+```powershell
+python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/igt-sovereign/releases/download/v0.1.0/ics_igt_sovereign-0.1.0-py3-none-any.whl"
+igt-sovereign status
+```
+
+[Release](https://github.com/ics-studies/igt-sovereign/releases/tag/v0.1.0) ·
+[English manual](docs/manuals/english/06_IGT_SOVEREIGN_EN_v2.pdf) ·
+[Pilot enquiry](mailto:members@ics-studies.org?subject=IGT-Sovereign%20pilot)
+
+## 6. CRE-OS
+
+**The shared evidence and uncertainty kernel.**
+
+CRE-OS keeps evidence, assessments, uncertainty, red-line checks, decision
+records and version history in one reproducible contract. Version 1.1.0
+includes six metric contracts, CR-CSP constraints, NDSS decision support, SSTP
+scenario checks, VGT version governance and SemVer-compatible records.
+
+CRE-OS is not a retail subscription. The reference implementation is open; paid
+work covers integration, enterprise connectors, private extensions,
+certification, SLA and OEM support.
+
+```powershell
+python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+ics-cre-os status
+```
+
+[Release](https://github.com/ics-studies/cre-os/releases/tag/v1.1.0) ·
+[English manual](docs/manuals/english/03_CRE_OS_EN_v2.pdf) ·
+[Integration enquiry](mailto:members@ics-studies.org?subject=CRE-OS%20integration)
+
+## 7. DS-EOS
+
+**Deep-space decision support before an action becomes irreversible.**
+
+DS-EOS organises planetary-protection triage, cosmic-scale impact, physical and
+institutional reversibility, space-resource fairness and decision-review
+evidence into five interoperable modules.
+
+Commercial route: paid pilot, annual institutional licence, mission
+assessment, expert review and professional services. The 0.3.0 package is a
+local reference release and does not claim domain validation, COSPAR compliance
+or launch approval.
+
+```powershell
+python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/ds-eos/releases/download/v0.3.0/ics_ds_eos-0.3.0-py3-none-any.whl"
+ds-eos status
+```
+
+[Release](https://github.com/ics-studies/ds-eos/releases/tag/v0.3.0) ·
+[English manual](docs/manuals/english/04_DS_EOS_EN_v2.pdf) ·
+[Pilot enquiry](mailto:members@ics-studies.org?subject=DS-EOS%20pilot)
+
+## 8. FCP-Stack
+
+**An open protocol for acting under first-contact uncertainty.**
+
+FCP-Stack links signal assessment, biosignature review, cross-species
+translation, institutional response and international coordination without
+declaring that contact occurred or authorising a reply.
+
+Commercial route: paid simulation, tabletop exercises, training,
+certification, institutional support and custom implementation. The protocol
+itself remains open for scientific and institutional review.
+
+```powershell
+python -m pip install "https://github.com/ics-studies/cre-os/releases/download/v1.1.0/ics_cre_os-1.1.0-py3-none-any.whl"
+python -m pip install --no-deps "https://github.com/ics-studies/fcp-stack/releases/download/v0.2.0/ics_fcp_stack-0.2.0-py3-none-any.whl"
+fcp-stack status
+```
+
+[Release](https://github.com/ics-studies/fcp-stack/releases/tag/v0.2.0) ·
+[English manual](docs/manuals/english/05_FCP_STACK_EN_v2.pdf) ·
+[Exercise enquiry](mailto:members@ics-studies.org?subject=FCP-Stack%20exercise)
 
 ## Shared architecture
 
