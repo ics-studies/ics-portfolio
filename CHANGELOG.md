@@ -6,6 +6,8 @@
   terms to one US$3,500 one-time, 45-day pilot per product, with no
   subscription, seat, usage or separate MIT-Arbiter charge during the standard
   pilot and no automatic renewal.
+- Documented the complete purchase path as one email, one fixed-scope
+  confirmation and invoice, and one kickoff, without account setup.
 
 ## 0.7.0 — 2026-12-03
 

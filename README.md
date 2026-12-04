@@ -213,6 +213,14 @@ memetic-firewall status
 [English manual](docs/manuals/english/08_MEMETIC_FIREWALL_EN_v2.pdf) ·
 [Pilot enquiry](mailto:members@ics-studies.org?subject=Memetic%20Firewall%20pilot)
 
+## Start an institutional pilot
+
+Send one email to
+[members@ics-studies.org](mailto:members@ics-studies.org?subject=ICS%20Institutional%20Pilot)
+with the selected product, institution name and intended workflow. ICS replies
+with one fixed-scope confirmation and one invoice. Payment reserves the kickoff
+date. There is no account setup, product subscription or automatic charge.
+
 ## Shared architecture
 
 ```text

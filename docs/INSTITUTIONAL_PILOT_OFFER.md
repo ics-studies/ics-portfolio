@@ -31,6 +31,14 @@ The institution makes one choice:
 Annual continuation is never automatic. There is no public tier ladder and no
 separate MIT-Arbiter SKU.
 
+## How to start
+
+Send one email to
+[members@ics-studies.org](mailto:members@ics-studies.org?subject=ICS%20Institutional%20Pilot)
+with the selected product, institution name and intended workflow. ICS replies
+with one fixed-scope confirmation and one invoice. Payment reserves the kickoff
+date. No account creation or separate product subscription is required.
+
 ## Exceptional work
 
 Private or air-gapped deployment, custom connectors, on-site training and
