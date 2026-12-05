@@ -25,12 +25,22 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      failure_signature: ${{ steps.probe.outputs.failure_signature }}
     steps:
       - name: Probe health and customer endpoints
+        id: probe
         shell: bash
         run: |
           set -euo pipefail
+          failure_stage="bootstrap"
+          record_failure() {
+            printf 'failure_signature=%s:%s\n' "$GITHUB_SHA" "$failure_stage" >> "$GITHUB_OUTPUT"
+          }
+          trap 'status=$?; if [[ $status -ne 0 ]]; then record_failure; fi' EXIT
+
           if [[ "${{ inputs.simulate_failure }}" == "true" ]]; then
+            failure_stage="simulation"
             echo "Simulated production-health failure requested."
             exit 1
           fi
@@ -41,11 +51,15 @@ jobs:
           ai_revisability_file="$RUNNER_TEMP/ai-revisability.html"
           ai_revisability_sample_file="$RUNNER_TEMP/ai-revisability-sample.html"
           esg_product_file="$RUNNER_TEMP/esg-product.html"
+          igt_sovereign_file="$RUNNER_TEMP/igt-sovereign.html"
+          synbio_guardian_file="$RUNNER_TEMP/synbio-guardian.html"
+          memetic_firewall_file="$RUNNER_TEMP/memetic-firewall.html"
           cre_os_file="$RUNNER_TEMP/cre-os.html"
           ds_eos_file="$RUNNER_TEMP/ds-eos.html"
           fcp_stack_file="$RUNNER_TEMP/fcp-stack.html"
           landing_file="$RUNNER_TEMP/landing.html"
 
+          failure_stage="health_endpoint"
           health_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
             --max-time 20 --user-agent "$user_agent" \
             --output "$health_file" --write-out '%{http_code}' \
@@ -58,6 +72,7 @@ jobs:
             '.status == "ok" and .service == "esg-commitment-audit" and .version == "0.7.0"' \
             "$health_file"
 
+          failure_stage="activation_page"
           activation_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
             --max-time 20 --user-agent "$user_agent" \
             --output /dev/null --write-out '%{http_code}' \
@@ -65,6 +80,7 @@ jobs:
           printf 'Activation HTTP %s\n' "$activation_status"
           test "$activation_status" = "200"
 
+          failure_stage="workspace_page"
           workspace_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
             --max-time 20 --user-agent "$user_agent" \
             --output "$workspace_file" --write-out '%{http_code}' \
@@ -74,6 +90,7 @@ jobs:
           grep --quiet 'Run and review an audit' "$workspace_file"
           grep --quiet 'AI Alignment Revisability Audit' "$workspace_file"
 
+          failure_stage="ai_revisability_page"
           ai_revisability_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
             --max-time 20 --user-agent "$user_agent" \
             --output "$ai_revisability_file" --write-out '%{http_code}' \
@@ -83,6 +100,7 @@ jobs:
           grep --quiet 'AI Alignment Revisability Audit' "$ai_revisability_file"
           grep --quiet '28 core written controls' "$ai_revisability_file"
 
+          failure_stage="ai_revisability_sample"
           ai_revisability_sample_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
             --max-time 20 --user-agent "$user_agent" \
             --output "$ai_revisability_sample_file" --write-out '%{http_code}' \
@@ -92,6 +110,7 @@ jobs:
           grep --quiet 'AI Alignment Revisability Audit sample' "$ai_revisability_sample_file"
           grep --quiet 'synthetic AI governance policy' "$ai_revisability_sample_file"
 
+          failure_stage="esg_product_page"
           esg_product_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
             --max-time 20 --user-agent "$user_agent" \
             --output "$esg_product_file" --write-out '%{http_code}' \
@@ -101,6 +120,40 @@ jobs:
           grep --quiet 'ESG Commitment Audit | Source-linked sustainability review' "$esg_product_file"
           grep --quiet 'US\$29/month' "$esg_product_file"
 
+          failure_stage="igt_sovereign_page"
+          igt_sovereign_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output "$igt_sovereign_file" --write-out '%{http_code}' \
+            "$base_url/igt-sovereign")"
+          printf 'IGT-Sovereign HTTP %s\n' "$igt_sovereign_status"
+          test "$igt_sovereign_status" = "200"
+          grep --quiet 'IGT-Sovereign | Intergenerational governance evidence' "$igt_sovereign_file"
+          grep --quiet 'Version:</strong> 0.1.0' "$igt_sovereign_file"
+          grep --quiet 'US\$3,500 one-time' "$igt_sovereign_file"
+
+          failure_stage="synbio_guardian_page"
+          synbio_guardian_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output "$synbio_guardian_file" --write-out '%{http_code}' \
+            "$base_url/synbio-guardian")"
+          printf 'SynBio-Guardian HTTP %s\n' "$synbio_guardian_status"
+          test "$synbio_guardian_status" = "200"
+          grep --quiet 'SynBio-Guardian | Controlled biosafety evidence' "$synbio_guardian_file"
+          grep --quiet 'Version:</strong> 0.1.0' "$synbio_guardian_file"
+          grep --quiet 'US\$3,500 one-time' "$synbio_guardian_file"
+
+          failure_stage="memetic_firewall_page"
+          memetic_firewall_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
+            --max-time 20 --user-agent "$user_agent" \
+            --output "$memetic_firewall_file" --write-out '%{http_code}' \
+            "$base_url/memetic-firewall")"
+          printf 'Memetic Firewall HTTP %s\n' "$memetic_firewall_status"
+          test "$memetic_firewall_status" = "200"
+          grep --quiet 'Memetic Firewall | Provenance and correction evidence' "$memetic_firewall_file"
+          grep --quiet 'Version:</strong> 0.1.0' "$memetic_firewall_file"
+          grep --quiet 'US\$3,500 one-time' "$memetic_firewall_file"
+
+          failure_stage="cre_os_page"
           cre_os_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
             --max-time 20 --user-agent "$user_agent" \
             --output "$cre_os_file" --write-out '%{http_code}' \
@@ -110,6 +163,7 @@ jobs:
           grep --quiet 'CRE-OS | Evidence and uncertainty kernel' "$cre_os_file"
           grep --quiet 'Version:</strong> 1.1.0' "$cre_os_file"
 
+          failure_stage="ds_eos_page"
           ds_eos_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
             --max-time 20 --user-agent "$user_agent" \
             --output "$ds_eos_file" --write-out '%{http_code}' \
@@ -119,6 +173,7 @@ jobs:
           grep --quiet 'DS-EOS | Deep-space decision review' "$ds_eos_file"
           grep --quiet 'Version:</strong> 0.3.0' "$ds_eos_file"
 
+          failure_stage="fcp_stack_page"
           fcp_stack_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
             --max-time 20 --user-agent "$user_agent" \
             --output "$fcp_stack_file" --write-out '%{http_code}' \
@@ -128,25 +183,32 @@ jobs:
           grep --quiet 'FCP-Stack | First-contact protocol and exercises' "$fcp_stack_file"
           grep --quiet 'Version:</strong> 0.2.0' "$fcp_stack_file"
 
+          failure_stage="landing_page"
           landing_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
             --max-time 20 --user-agent "$user_agent" \
             --output "$landing_file" --write-out '%{http_code}' \
             "$base_url/")"
           printf 'Landing HTTP %s\n' "$landing_status"
           test "$landing_status" = "200"
-          grep --quiet 'Five decision systems for AI, ESG and long-horizon governance' "$landing_file"
+          grep --quiet 'ICS-TEC / PRODUCT PORTFOLIO' "$landing_file"
+          grep --quiet 'Evidence, not certification.' "$landing_file"
           grep --quiet 'icsstudies.gumroad.com/l/esg-commitment-audit' "$landing_file"
           grep --quiet '14-day fair-use refund guarantee' "$landing_file"
           for product_path in \
             /ai-revisability-audit \
             /esg-commitment-audit \
+            /synbio-guardian \
+            /memetic-firewall \
+            /igt-sovereign \
             /cre-os \
             /ds-eos \
             /fcp-stack
           do
+            failure_stage="landing_product_link:$product_path"
             grep --quiet "href=\"$product_path\"" "$landing_file"
           done
 
+          failure_stage="legacy_recursive_freedom_redirect"
           recursive_freedom_status="$(curl --silent --show-error --retry 3 --retry-delay 2 \
             --max-time 20 --user-agent "$user_agent" \
             --output /dev/null --write-out '%{http_code}' \
@@ -168,9 +230,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          FAILURE_SIGNATURE: ${{ needs.probe.outputs.failure_signature }}
         run: |
           set -euo pipefail
           title="[Production health] Uptime probe failing"
+          failure_signature="${FAILURE_SIGNATURE:-$GITHUB_SHA:unknown}"
           existing="$(
             gh issue list \
               --state open \
@@ -185,6 +249,7 @@ jobs:
               '' \
               "- Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
               "- Commit: $GITHUB_SHA" \
+              "- Failure signature: \`$failure_signature\`" \
               '- Incident owner: Xue Zhi Xin (ICS-TEC)' \
               '- Support route: members@ics-studies.org' \
               '- First response target: within four hours for confirmed availability or data-exposure incidents; otherwise one business day.' \
@@ -193,6 +258,22 @@ jobs:
               'Do not paste API keys, license keys, customer documents or personal data into this issue.'
           )"
           if [[ -n "$existing" ]]; then
+            last_signature="$(
+              gh issue view "$existing" \
+                --json comments \
+                --jq '[.comments[] | select(.author.login == "github-actions") | .body] | last // ""' \
+                | sed -n 's/^- Failure signature: `\(.*\)`$/\1/p' \
+                | tail -n 1
+            )"
+            if [[ "$last_signature" == "$failure_signature" ]]; then
+              echo "Duplicate production-health failure suppressed: $failure_signature"
+              {
+                echo "### Duplicate health alert suppressed"
+                echo
+                echo "The open incident already records failure signature \`$failure_signature\`."
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
             gh issue comment "$existing" --body "$body"
           else
             gh issue create \
@@ -200,3 +281,44 @@ jobs:
               --body "$body" \
               --assignee ics-studies-admin
           fi
+
+  recovery:
+    needs: probe
+    if: success()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Close recovered production incident issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          title="[Production health] Uptime probe failing"
+          existing="$(
+            gh issue list \
+              --state open \
+              --limit 20 \
+              --search "in:title \"$title\"" \
+              --json number \
+              --jq '.[0].number // empty'
+          )"
+          if [[ -z "$existing" ]]; then
+            echo "No open production-health incident to close."
+            exit 0
+          fi
+          body="$(
+            printf '%s\n' \
+              'Production health has recovered.' \
+              '' \
+              "- Recovery run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+              "- Commit: $GITHUB_SHA" \
+              '- The probe now passes the current health and product-page assertions.' \
+              '' \
+              'Closing this incident automatically. A future failure will open a new incident.'
+          )"
+          gh issue close "$existing" --reason completed --comment "$body"
