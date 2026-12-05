@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Updated the production-health probe for the eight-product portfolio,
+  suppressed duplicate comments for the same failure signature, and added
+  automatic incident closure after recovery.
 - Reordered all eight product presentations by current market urgency and
   purchase readiness while preserving stable product numbers, versions and
   URLs.
